@@ -1,0 +1,7 @@
+// Quick fix: Add console logging to VoiceAgent.js postBooking function
+
+// Replace line 592-593 with:
+console.log("Booking payload:", JSON.stringify(payload, null, 2));
+const res = await axios.post("/api/bookings", payload);
+
+// This will show the exact payload being sent in the browser console

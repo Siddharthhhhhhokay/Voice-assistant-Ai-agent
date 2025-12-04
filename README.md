@@ -1,0 +1,148 @@
+# 🎙️ VAIU - Voice AI Restaurant Booking Agent
+
+A full-stack MERN application that uses an intelligent Voice AI agent to handle restaurant table bookings. The agent supports natural language conversations in **English** and **Hindi**, integrates with real-time weather data, manages a visual calendar, and sends automated email confirmations.
+
+## ✨ Key Features
+
+-   **🗣️ Conversational Voice AI**:
+    -   Powered by **Groq API** (Llama 3 70B) for natural understanding.
+    -   Supports **English** and **Hindi** (Bilingual).
+    -   Extracts booking details: Name, Email, Guests, Date, Time, City.
+    -   Handles complex speech patterns (e.g., "my name is...", "at the rate" -> "@").
+
+-   **📧 Dual Email Notifications**:
+    -   **Customer**: Receives a confirmation email with booking ID and weather info.
+    -   **Restaurant Owner**: Receives a detailed notification for every new booking.
+    -   Includes HTML-formatted templates.
+
+-   **📅 Smart Calendar System**:
+    -   Visual monthly calendar showing availability.
+    -   **Real-time Availability Logic**:
+        -   Max **5 bookings per time slot**.
+        -   Max **10 bookings per day**.
+    -   Dates turn **Red** when fully booked.
+
+-   **🌤️ Weather Integration**:
+    -   Fetches real-time weather for the booking location and date.
+    -   Advises on seating (Indoor vs. Outdoor) based on rain/temperature.
+
+## 🛠️ Tech Stack
+
+-   **Frontend**: React.js, Web Speech API (Voice Recognition)
+-   **Backend**: Node.js, Express.js
+-   **Database**: MongoDB (Atlas)
+-   **AI Engine**: Groq SDK (Llama 3)
+-   **Email Service**: Nodemailer (Gmail SMTP)
+-   **Weather**: OpenWeatherMap API
+
+---
+
+## 🚀 Setup & Installation
+
+### 1. Prerequisites
+-   Node.js installed
+-   MongoDB Atlas account (or local MongoDB)
+-   Groq API Key
+-   OpenWeatherMap API Key
+-   Gmail Account with **App Password** (for sending emails)
+
+### 2. Clone the Repository
+```bash
+git clone <repository-url>
+cd vaiu
+```
+
+### 3. Backend Setup
+```bash
+cd server
+npm install
+```
+
+### 4. Frontend Setup
+```bash
+cd ../client
+npm install
+```
+
+---
+
+## ⚙️ Configuration
+
+Create a `.env` file in the root `vaiu` directory (or inside `server` depending on your structure, currently configured to read from root or server).
+
+**`.env` Template:**
+
+```env
+# Server Configuration
+PORT=4000
+
+# Database (Hardcoded in server/index.js for reliability, but good to have here)
+MONGO_URI=your_mongodb_connection_string
+
+# APIs
+GROQ_API_KEY=your_groq_api_key
+WEATHER_KEY=your_openweather_api_key
+
+# Email Configuration (Nodemailer)
+EMAIL_USER=your_gmail_address@gmail.com
+EMAIL_PASSWORD=your_gmail_app_specific_password
+OWNER_EMAIL=restaurant_owner_email@gmail.com
+```
+
+> **Note**: The MongoDB URI is currently hardcoded in `server/index.js` to ensure stable connection during testing. You can revert this to `process.env.MONGO_URI` for production.
+
+---
+
+## 🏃‍♂️ Running the Application
+
+You need to run both the backend and frontend servers.
+
+**1. Start Backend:**
+```bash
+cd server
+npm start
+# Runs on http://localhost:4000
+```
+
+**2. Start Frontend:**
+```bash
+cd client
+npm start
+# Runs on http://localhost:3000
+```
+
+---
+
+## 📝 Recent Updates & Fixes
+
+### ✅ Voice Agent Improvements
+-   **Name Extraction**: Fixed issue where "my name is Siddharth" was saved as the full sentence. Now extracts just "Siddharth".
+-   **Email Parsing**: Added support for spoken symbols.
+    -   "at the rate" → `@`
+    -   "dot" → `.`
+    -   Removes spaces automatically.
+
+### ✅ Booking Logic
+-   **Availability**: Implemented a daily limit of **10 bookings** and a slot limit of **5 bookings**.
+-   **Reliability**: Hardcoded MongoDB connection for stability.
+-   **Feedback**: Frontend now correctly waits for the "Yes" confirmation before sending data to the backend.
+
+### ✅ Integration
+-   **Calendar**: Visual feedback for fully booked dates.
+-   **Emails**: Verified dual delivery to both customer and owner.
+
+---
+
+## 🧪 Testing
+
+You can test the booking flow using the **Debug Input** on the frontend (typing instead of speaking) or by using the voice interface.
+
+**Example Flow:**
+1.  "Book a table for 2 tomorrow at 7 pm in Indore"
+2.  "My name is John Doe"
+3.  "john.doe@gmail.com"
+4.  "Yes" (to confirm)
+
+---
+
+**Developed by VAIU Team**
