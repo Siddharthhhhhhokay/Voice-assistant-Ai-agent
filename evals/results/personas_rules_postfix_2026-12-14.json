@@ -1,0 +1,17 @@
+{
+ "eval": "persona_replay_after_fixes",
+ "date": "2026-12-14",
+ "kind": "SIMULATED. Claude typed the user turns; rules extractor. Regression check of conversations that exposed bugs; NOT held-out (fixes were written after seeing these).",
+ "transcripts": "personas_rules_postfix_2026-12-14/transcripts.jsonl",
+ "replayed": {
+  "P02-0-d0f512": "success, booked",
+  "P02-1-d02dfc": "success, booked",
+  "P04-0-ce52b3": "success, booked (Zoya Khan, no wrong name)",
+  "P05-0-7088b1": "success, no booking (wavering user never got a booking)",
+  "P10-1-17278d": "FAILED: 'yes, that works' was not read as a yes, no booking made"
+ },
+ "counts": {"replayed": 5, "success": 4, "wrong_bookings": 0, "duplicate_bookings": 0},
+ "excluded": {"P02-0-2d6278": "discarded run that exposed the cuisine-in-email regression (sushi matched inside an email); fixed with a test; no end record"},
+ "new_finding_not_fixed": "confirm.py does not accept 'yes, that works' as a yes. Needs a fix and test.",
+ "not_replayed": ["P05-1"]
+}
