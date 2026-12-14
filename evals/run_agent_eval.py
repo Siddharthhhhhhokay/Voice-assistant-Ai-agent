@@ -125,6 +125,7 @@ def main():
     ap.add_argument("--limit", type=int, default=None, help="only the first N conversations of each language")
     ap.add_argument("--out", default=os.path.join(ROOT, "results"))
     ap.add_argument("--tag", default="", help="suffix for the result file name, e.g. postfix, so an earlier run is never overwritten")
+    ap.add_argument("--ids-from", default=None, help="a saved result file; run exactly its completed_ids (for same-ids comparisons)")
     args = ap.parse_args()
     today_d = date(2026, 12, 14)
     today = lambda: today_d  # noqa: E731
@@ -133,6 +134,11 @@ def main():
         with open(os.path.join(ROOT, "conversations", f"{lang}.json"), encoding="utf-8") as f:
             c = json.load(f)
             convs += c[: args.limit] if args.limit else c
+    if args.ids_from:
+        with open(args.ids_from, encoding="utf-8") as f:
+            keep = json.load(f)["completed_ids"]
+        convs = [c for c in convs if c["id"] in set(keep)]
+        assert len(convs) == len(keep), "some ids were not found"
     if args.extractor == "groq":
         from backend.llm import groq_extractor
         from backend.llm.groq_extractor import GroqExtractor

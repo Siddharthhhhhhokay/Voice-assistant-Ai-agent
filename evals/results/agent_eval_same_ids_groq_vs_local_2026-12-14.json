@@ -99,6 +99,22 @@
    "failed_with_a_confirmed_booking": 0,
    "failed_ids": [],
    "source": "agent_eval_rules_postfix_2026-12-14.json"
+  },
+  "ollama_qwen2.5:1.5b_untuned_after_fixes": {
+   "task_success": {
+    "k": 0,
+    "n": 14
+   },
+   "wrong_booking": {
+    "k": 11,
+    "n": 14
+   },
+   "tool_call_accuracy": {
+    "k": 22,
+    "n": 28
+   },
+   "source": "agent_eval_ollama_qwen2.5-1.5b_same14_2026-12-14.json",
+   "note": "untuned base model, same merge rule (model output overrides rules)"
   }
  }
 }
