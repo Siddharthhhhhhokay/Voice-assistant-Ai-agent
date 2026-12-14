@@ -1,7 +1,7 @@
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 console.log('MONGO_URI:', process.env.MONGO_URI ? 'Defined' : 'Undefined');
-console.log('WEATHER_API: Enabled (Hardcoded Key)');
+console.log('WEATHER_KEY: ' + (process.env.WEATHER_KEY ? 'Defined' : 'Undefined') + '');
 
 const express = require('express');
 const mongoose = require('mongoose');
@@ -9,7 +9,6 @@ const cors = require('cors');
 
 const bookingRouter = require('./routes/bookings');
 const parseRouter = require('./routes/parse');
-const aiRouter = require('./routes/ai');
 const weatherRouter = require('./routes/weather'); // NEW
 
 const app = express();
@@ -22,7 +21,6 @@ app.use((req, res, next) => {
 
 app.use('/api/bookings', bookingRouter);
 app.use('/api/parse', parseRouter);
-app.use('/api/ai', aiRouter);
 app.use('/api/weather', weatherRouter); // NEW ROUTE
 
 const PORT = process.env.PORT || 4000;
