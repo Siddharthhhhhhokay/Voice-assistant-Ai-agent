@@ -32,3 +32,7 @@ Each session adds: date, step, what was done, results files written, what's next
 - Blocked: Groq key returns 401. No Groq-agent run, no live personas. Node `/api/parse` is also failing for that reason.
 - Not checked: the personas have never been played (only smoke-tested with the rules extractor in pytest, not recorded).
 - Next: you supply a working GROQ_API_KEY; I run `run_agent_eval.py --extractor groq` (about 400 calls, I will say before) and play the 20 persona conversations (about 100 to 150 calls). Then decide whether to fix the bugs found.
+
+## 2026-12-14: Step 2 continued (free models)
+- Groq key works but the old model is gone and the free tier is 100 requests/day: a full Groq run (about 600 calls) is not possible. Added an Ollama extractor and ran the full 102 conversations locally on `llama3.2:3b`: success 24/102, tool-call 165/183, wrong bookings 74/102. Cause by script: names cut to first names (70 of 74) and some wrong dates. Results: `evals/results/agent_eval_ollama_2026-12-14.json` and `..._analysis_...json`.
+- Not done: Groq eval, live personas (10 personas x 2, harness ready). Not checked: the local-model transcripts were analysed by script, not read by hand.

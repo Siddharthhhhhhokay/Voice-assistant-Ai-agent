@@ -1,0 +1,20 @@
+{
+ "eval": "agent_eval_posthoc_analysis",
+ "date": "2026-12-14",
+ "results_file": "agent_eval_ollama_2026-12-14.json",
+ "how": "Computed by script from the saved failures of the Ollama run, after seeing the results. Descriptive only; it does not change the headline numbers.",
+ "failures": 78,
+ "no_booking_made": 4,
+ "booking_with_wrong_fields_by_which_fields_differ": {
+  "customer_name,date": 33,
+  "customer_name": 32,
+  "customer_name,date,time": 4,
+  "customer_name,time": 3,
+  "customer_name,restaurant_id": 1,
+  "customer_name,date,restaurant_id,time": 1
+ },
+ "only_customer_name_differs": 32,
+ "failures_with_a_wrong_date_time_or_restaurant_or_no_booking": 46,
+ "reading": "The local 3B model shortens full names to a first name ('Priya Shah' saved as 'Priya') and writes Hindi names in Latin letters, which accounts for almost all of the wrong bookings. It also resolves some dates wrongly (for example 'next Friday' saved as 2026-12-23). The simulated user never reads the confirm summary, so these errors are confirmed; a real user might catch them, so the wrong-booking rate here is likely higher than real-user behaviour would give.",
+ "merge_policy_note": "In this agent the LLM's value overrides the rule extractor's whenever the LLM returns one (email always comes from the rules). A weak LLM therefore overrides correct rule results. A rules-first policy was not tried and would be a different agent."
+}

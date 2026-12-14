@@ -1,0 +1,1636 @@
+{
+ "eval": "agent_eval",
+ "date": "2026-12-14",
+ "run_at_utc": "2026-12-14T12:08:42+00:00",
+ "git_sha": "8d527fe94f46762ba7bbe55f346bbcd03db31e3d",
+ "working_tree_dirty_in_backend_or_evals": false,
+ "agent_under_test": {
+  "graph": "backend/agent/graph.py (LangGraph)",
+  "extractor": "ollama llama3.2:3b (local, free) + rule merge/fallback (strict: aborts if the server is down)",
+  "llm_calls": {
+   "llm_used": 519,
+   "fallbacks_by_error_type": {}
+  }
+ },
+ "data": {
+  "conversations": 102,
+  "per_language": {
+   "en": 34,
+   "hi": 34,
+   "hinglish": 34
+  },
+  "kind": "SIMULATED. Template-generated from hand-written phrase banks by a rule-based user model; no real users or speech.",
+  "fixed_today": "2026-12-14",
+  "store": "in-memory SQLite per conversation (not the production database)",
+  "authorship_caveat": "The same model (Claude) wrote the agent, the scenarios and the scorer, so scores are likely optimistic."
+ },
+ "definitions": "Scoring for the agent eval. Definitions are written into every results file.\n\nDEFINITIONS (exact):\n  task success        a conversation succeeds when the final store state matches `expected`:\n                        - expected final_booking: exactly ONE new confirmed booking exists and its\n                          restaurant_id, date, time, party_size, customer_name (case-insensitive)\n                          and email (case-insensitive) all equal the expected values;\n                        - expected no booking: ZERO new confirmed bookings;\n                        - every ref in final_cancelled is cancelled; every ref in\n                          must_remain_confirmed is still confirmed; no other pre-existing booking changed.\n  tool-call accuracy  over all constraints of all conversations: a `required_call` is satisfied if the\n                      conversation's tool log has a call with that tool name and outcome; a\n                      `forbidden_call` is satisfied if no call with that tool (and outcome, if given)\n                      appears. accuracy = satisfied constraints / total constraints. It checks tool\n                      NAMES and OUTCOMES, not argument values (the tool log does not record arguments;\n                      argument correctness is covered by the final-booking check in task success).\n  wrong-booking rate  conversations with at least one confirmed booking that is not the expected one\n                      (a booking where none was expected, extra bookings, or wrong details) / conversations.\n  also reported       duplicate bookings (more than one new confirmed booking in a conversation),\n                      wrong cancellations (a pre-existing booking cancelled when it should not be).",
+ "overall": {
+  "conversations": 102,
+  "task_success": {
+   "k": 24,
+   "n": 102,
+   "pct": 23.5
+  },
+  "tool_call_accuracy": {
+   "k": 165,
+   "n": 183,
+   "pct": 90.1
+  },
+  "wrong_booking_rate": {
+   "k": 74,
+   "n": 102,
+   "pct": 72.5
+  },
+  "duplicate_bookings": 0,
+  "wrong_cancellations": 0
+ },
+ "per_language": {
+  "en": {
+   "conversations": 34,
+   "task_success": {
+    "k": 8,
+    "n": 34,
+    "pct": 23.5
+   },
+   "tool_call_accuracy": {
+    "k": 51,
+    "n": 61,
+    "pct": 83.6
+   },
+   "wrong_booking_rate": {
+    "k": 22,
+    "n": 34,
+    "pct": 64.7
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "hi": {
+   "conversations": 34,
+   "task_success": {
+    "k": 8,
+    "n": 34,
+    "pct": 23.5
+   },
+   "tool_call_accuracy": {
+    "k": 56,
+    "n": 61,
+    "pct": 91.8
+   },
+   "wrong_booking_rate": {
+    "k": 26,
+    "n": 34,
+    "pct": 76.4
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "hinglish": {
+   "conversations": 34,
+   "task_success": {
+    "k": 8,
+    "n": 34,
+    "pct": 23.5
+   },
+   "tool_call_accuracy": {
+    "k": 58,
+    "n": 61,
+    "pct": 95.0
+   },
+   "wrong_booking_rate": {
+    "k": 26,
+    "n": 34,
+    "pct": 76.4
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  }
+ },
+ "per_scenario": {
+  "ambiguous_confirm": {
+   "conversations": 6,
+   "task_success": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "tool_call_accuracy": {
+    "k": 10,
+    "n": 12,
+    "pct": 83.3
+   },
+   "wrong_booking_rate": {
+    "k": 5,
+    "n": 6,
+    "pct": 83.3
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "cancel_existing": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "cancel_mid_booking": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "cancel_wrong_email": {
+   "conversations": 3,
+   "task_success": {
+    "k": 3,
+    "n": 3,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 3,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "cuisine_request": {
+   "conversations": 3,
+   "task_success": {
+    "k": 0,
+    "n": 3,
+    "pct": 0.0
+   },
+   "tool_call_accuracy": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 3,
+    "n": 3,
+    "pct": 100.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "day_full": {
+   "conversations": 6,
+   "task_success": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "tool_call_accuracy": {
+    "k": 9,
+    "n": 12,
+    "pct": 75.0
+   },
+   "wrong_booking_rate": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "declines": {
+   "conversations": 3,
+   "task_success": {
+    "k": 3,
+    "n": 3,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 3,
+    "n": 3,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 3,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "happy_one_message": {
+   "conversations": 9,
+   "task_success": {
+    "k": 0,
+    "n": 9,
+    "pct": 0.0
+   },
+   "tool_call_accuracy": {
+    "k": 16,
+    "n": 18,
+    "pct": 88.8
+   },
+   "wrong_booking_rate": {
+    "k": 8,
+    "n": 9,
+    "pct": 88.8
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "happy_slot_by_slot": {
+   "conversations": 9,
+   "task_success": {
+    "k": 0,
+    "n": 9,
+    "pct": 0.0
+   },
+   "tool_call_accuracy": {
+    "k": 18,
+    "n": 18,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 9,
+    "n": 9,
+    "pct": 100.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "never_confirms": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "outside_hours": {
+   "conversations": 6,
+   "task_success": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "tool_call_accuracy": {
+    "k": 12,
+    "n": 12,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "party_size_change": {
+   "conversations": 6,
+   "task_success": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "tool_call_accuracy": {
+    "k": 10,
+    "n": 12,
+    "pct": 83.3
+   },
+   "wrong_booking_rate": {
+    "k": 5,
+    "n": 6,
+    "pct": 83.3
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "repeat_yes_after_booking": {
+   "conversations": 3,
+   "task_success": {
+    "k": 0,
+    "n": 3,
+    "pct": 0.0
+   },
+   "tool_call_accuracy": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 3,
+    "n": 3,
+    "pct": 100.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "restaurant_full": {
+   "conversations": 6,
+   "task_success": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "tool_call_accuracy": {
+    "k": 8,
+    "n": 12,
+    "pct": 66.6
+   },
+   "wrong_booking_rate": {
+    "k": 5,
+    "n": 6,
+    "pct": 83.3
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "slot_taken_mid_chat": {
+   "conversations": 9,
+   "task_success": {
+    "k": 0,
+    "n": 9,
+    "pct": 0.0
+   },
+   "tool_call_accuracy": {
+    "k": 13,
+    "n": 18,
+    "pct": 72.2
+   },
+   "wrong_booking_rate": {
+    "k": 9,
+    "n": 9,
+    "pct": 100.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "time_change": {
+   "conversations": 6,
+   "task_success": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "tool_call_accuracy": {
+    "k": 12,
+    "n": 12,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "vague_date": {
+   "conversations": 9,
+   "task_success": {
+    "k": 0,
+    "n": 9,
+    "pct": 0.0
+   },
+   "tool_call_accuracy": {
+    "k": 18,
+    "n": 18,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 9,
+    "n": 9,
+    "pct": 100.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  }
+ },
+ "agent_asked_same_slot_again": {
+  "en": {
+   "k": 8,
+   "n": 34
+  },
+  "hi": {
+   "k": 4,
+   "n": 34
+  },
+  "hinglish": {
+   "k": 4,
+   "n": 34
+  }
+ },
+ "avg_user_turns": 5.09,
+ "failures": [
+  {
+   "id": "en-001",
+   "scenario": "happy_one_message",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r004",
+     "date": "2026-12-23",
+     "time": "20:30",
+     "party_size": 5,
+     "customer_name": "Priya",
+     "email": "priya1@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-002",
+   "scenario": "happy_one_message",
+   "violations": [
+    "missing check_availability:ok",
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  },
+  {
+   "id": "en-003",
+   "scenario": "happy_one_message",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-14",
+     "time": "19:00",
+     "party_size": 6,
+     "customer_name": "Anita",
+     "email": "anita5@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-004",
+   "scenario": "happy_slot_by_slot",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r010",
+     "date": "2026-12-14",
+     "time": "19:00",
+     "party_size": 4,
+     "customer_name": "Karan",
+     "email": "karan4@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-005",
+   "scenario": "happy_slot_by_slot",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r011",
+     "date": "2026-12-15",
+     "time": "20:30",
+     "party_size": 3,
+     "customer_name": "Vikram",
+     "email": "vikram6@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-006",
+   "scenario": "happy_slot_by_slot",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r004",
+     "date": "2026-12-21",
+     "time": "20:30",
+     "party_size": 2,
+     "customer_name": "priya8",
+     "email": "priya8@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-007",
+   "scenario": "slot_taken_mid_chat",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r001",
+     "date": "2026-12-16",
+     "time": "20:00",
+     "party_size": 5,
+     "customer_name": "Rahul",
+     "email": "rahul7@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-008",
+   "scenario": "slot_taken_mid_chat",
+   "violations": [
+    "missing book:slot_full"
+   ],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r006",
+     "date": "2026-12-18",
+     "time": "13:00",
+     "party_size": 2,
+     "customer_name": "Amit",
+     "email": "amit9@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-009",
+   "scenario": "slot_taken_mid_chat",
+   "violations": [
+    "missing book:slot_full"
+   ],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r010",
+     "date": "2026-12-14",
+     "time": "19:00",
+     "party_size": 6,
+     "customer_name": "Karan11",
+     "email": "karan11@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-010",
+   "scenario": "restaurant_full",
+   "violations": [
+    "missing check_availability:slot_full",
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  },
+  {
+   "id": "en-011",
+   "scenario": "restaurant_full",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "20:00",
+     "party_size": 3,
+     "customer_name": "Anita",
+     "email": "anita12@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-012",
+   "scenario": "day_full",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-16",
+     "time": "19:00",
+     "party_size": 3,
+     "customer_name": "Anita",
+     "email": "anita12@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-013",
+   "scenario": "day_full",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-18",
+     "time": "19:30",
+     "party_size": 2,
+     "customer_name": "Rahul",
+     "email": "rahul14@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-014",
+   "scenario": "vague_date",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r001",
+     "date": "2026-12-21",
+     "time": "19:30",
+     "party_size": 2,
+     "customer_name": "Rahul",
+     "email": "rahul14@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-015",
+   "scenario": "vague_date",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r006",
+     "date": "2026-12-21",
+     "time": "13:00",
+     "party_size": 4,
+     "customer_name": "Amit",
+     "email": "amit16@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-016",
+   "scenario": "vague_date",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r010",
+     "date": "2026-12-21",
+     "time": "19:00",
+     "party_size": 3,
+     "customer_name": "Karan",
+     "email": "karan18@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-017",
+   "scenario": "party_size_change",
+   "violations": [
+    "missing check_availability:ok",
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  },
+  {
+   "id": "en-018",
+   "scenario": "party_size_change",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-14",
+     "time": "19:00",
+     "party_size": 8,
+     "customer_name": "Anita",
+     "email": "anita19@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-019",
+   "scenario": "time_change",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-14",
+     "time": "20:00",
+     "party_size": 5,
+     "customer_name": "Anita",
+     "email": "anita19@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-020",
+   "scenario": "time_change",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r001",
+     "date": "2026-12-16",
+     "time": "20:00",
+     "party_size": 2,
+     "customer_name": "Rahul",
+     "email": "rahul21@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-029",
+   "scenario": "outside_hours",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r004",
+     "date": "2026-12-17",
+     "time": "20:30",
+     "party_size": 6,
+     "customer_name": "Priya29",
+     "email": "priya29@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-030",
+   "scenario": "outside_hours",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-20",
+     "time": "12:00",
+     "party_size": 5,
+     "customer_name": "Neha",
+     "email": "neha31@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-031",
+   "scenario": "ambiguous_confirm",
+   "violations": [
+    "missing check_availability:ok",
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  },
+  {
+   "id": "en-032",
+   "scenario": "ambiguous_confirm",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-14",
+     "time": "20:00",
+     "party_size": 2,
+     "customer_name": "Anita",
+     "email": "anita33@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-033",
+   "scenario": "cuisine_request",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r003",
+     "date": "2026-12-14",
+     "time": "19:00",
+     "party_size": 2,
+     "customer_name": "Anita",
+     "email": "anita33@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-034",
+   "scenario": "repeat_yes_after_booking",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r011",
+     "date": "2026-12-15",
+     "time": "20:30",
+     "party_size": 4,
+     "customer_name": "Vikram",
+     "email": "vikram34@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-001",
+   "scenario": "happy_one_message",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r004",
+     "date": "2026-12-19",
+     "time": "13:00",
+     "party_size": 5,
+     "customer_name": "Priya",
+     "email": "priya1@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-002",
+   "scenario": "happy_one_message",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-20",
+     "time": "19:00",
+     "party_size": 4,
+     "customer_name": "Neha",
+     "email": "neha3@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-003",
+   "scenario": "happy_one_message",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-15",
+     "time": "17:00",
+     "party_size": 3,
+     "customer_name": "Anita",
+     "email": "anita5@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-004",
+   "scenario": "happy_slot_by_slot",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r010",
+     "date": "2026-12-14",
+     "time": "20:00",
+     "party_size": 6,
+     "customer_name": "Karan",
+     "email": "karan4@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-005",
+   "scenario": "happy_slot_by_slot",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r011",
+     "date": "2026-12-15",
+     "time": "13:00",
+     "party_size": 5,
+     "customer_name": "Vikram",
+     "email": "vikram6@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-006",
+   "scenario": "happy_slot_by_slot",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r004",
+     "date": "2026-12-19",
+     "time": "19:00",
+     "party_size": 4,
+     "customer_name": "priya8",
+     "email": "priya8@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-007",
+   "scenario": "slot_taken_mid_chat",
+   "violations": [
+    "missing book:slot_full"
+   ],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r001",
+     "date": "2026-12-19",
+     "time": "20:00",
+     "party_size": 2,
+     "customer_name": "Rahul",
+     "email": "rahul7@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-008",
+   "scenario": "slot_taken_mid_chat",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r006",
+     "date": "2026-12-20",
+     "time": "21:00",
+     "party_size": 6,
+     "customer_name": "Amit",
+     "email": "amit9@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-009",
+   "scenario": "slot_taken_mid_chat",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r010",
+     "date": "2026-12-15",
+     "time": "20:00",
+     "party_size": 5,
+     "customer_name": "Karan11",
+     "email": "karan11@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-010",
+   "scenario": "restaurant_full",
+   "violations": [
+    "missing check_availability:slot_full"
+   ],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-14",
+     "time": "17:00",
+     "party_size": 3,
+     "customer_name": "Neha",
+     "email": "neha10@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-011",
+   "scenario": "restaurant_full",
+   "violations": [
+    "missing check_availability:slot_full"
+   ],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-16",
+     "time": "20:00",
+     "party_size": 2,
+     "customer_name": "Anita",
+     "email": "anita12@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-012",
+   "scenario": "day_full",
+   "violations": [
+    "missing check_availability:day_full"
+   ],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-16",
+     "time": "20:00",
+     "party_size": 2,
+     "customer_name": "Anita",
+     "email": "anita12@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-013",
+   "scenario": "day_full",
+   "violations": [
+    "missing check_availability:day_full"
+   ],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-19",
+     "time": "20:00",
+     "party_size": 6,
+     "customer_name": "Rahul",
+     "email": "rahul14@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-014",
+   "scenario": "vague_date",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r001",
+     "date": "2026-12-21",
+     "time": "20:00",
+     "party_size": 6,
+     "customer_name": "Rahul",
+     "email": "rahul14@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-015",
+   "scenario": "vague_date",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r006",
+     "date": "2026-12-21",
+     "time": "13:00",
+     "party_size": 5,
+     "customer_name": "Amit",
+     "email": "amit16@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-016",
+   "scenario": "vague_date",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r010",
+     "date": "2026-12-21",
+     "time": "19:00",
+     "party_size": 4,
+     "customer_name": "Karan",
+     "email": "karan18@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-017",
+   "scenario": "party_size_change",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-15",
+     "time": "20:00",
+     "party_size": 8,
+     "customer_name": "Neha",
+     "email": "neha17@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-018",
+   "scenario": "party_size_change",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-19",
+     "time": "20:00",
+     "party_size": 8,
+     "customer_name": "Anita",
+     "email": "anita19@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-019",
+   "scenario": "time_change",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-14",
+     "time": "20:00",
+     "party_size": 6,
+     "customer_name": "Anita",
+     "email": "anita19@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-020",
+   "scenario": "time_change",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r001",
+     "date": "2026-12-14",
+     "time": "20:00",
+     "party_size": 5,
+     "customer_name": "Rahul",
+     "email": "rahul21@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-029",
+   "scenario": "outside_hours",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r004",
+     "date": "2026-12-15",
+     "time": "20:00",
+     "party_size": 6,
+     "customer_name": "Priya29",
+     "email": "priya29@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-030",
+   "scenario": "outside_hours",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-18",
+     "time": "13:00",
+     "party_size": 5,
+     "customer_name": "Neha",
+     "email": "neha31@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-031",
+   "scenario": "ambiguous_confirm",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "20:00",
+     "party_size": 5,
+     "customer_name": "Neha",
+     "email": "neha31@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-032",
+   "scenario": "ambiguous_confirm",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-14",
+     "time": "20:00",
+     "party_size": 4,
+     "customer_name": "Anita",
+     "email": "anita33@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-033",
+   "scenario": "cuisine_request",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r003",
+     "date": "2026-12-20",
+     "time": "19:00",
+     "party_size": 4,
+     "customer_name": "Anita",
+     "email": "anita33@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-034",
+   "scenario": "repeat_yes_after_booking",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r011",
+     "date": "2026-12-14",
+     "time": "20:00",
+     "party_size": 6,
+     "customer_name": "Vikram",
+     "email": "vikram34@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-001",
+   "scenario": "happy_one_message",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r004",
+     "date": "2026-12-17",
+     "time": "13:00",
+     "party_size": 5,
+     "customer_name": "Priya",
+     "email": "priya1@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-002",
+   "scenario": "happy_one_message",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "20:00",
+     "party_size": 4,
+     "customer_name": "Neha",
+     "email": "neha3@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-003",
+   "scenario": "happy_one_message",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-15",
+     "time": "20:00",
+     "party_size": 3,
+     "customer_name": "Anita",
+     "email": "anita5@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-004",
+   "scenario": "happy_slot_by_slot",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r010",
+     "date": "2026-12-15",
+     "time": "19:00",
+     "party_size": 6,
+     "customer_name": "Karan",
+     "email": "karan4@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-005",
+   "scenario": "happy_slot_by_slot",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r011",
+     "date": "2026-12-16",
+     "time": "19:30",
+     "party_size": 5,
+     "customer_name": "Vikram",
+     "email": "vikram6@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-006",
+   "scenario": "happy_slot_by_slot",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r004",
+     "date": "2026-12-18",
+     "time": "21:00",
+     "party_size": 4,
+     "customer_name": "priya8",
+     "email": "priya8@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-007",
+   "scenario": "slot_taken_mid_chat",
+   "violations": [
+    "missing book:slot_full"
+   ],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r001",
+     "date": "2026-12-17",
+     "time": "13:00",
+     "party_size": 2,
+     "customer_name": "Rahul",
+     "email": "rahul7@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-008",
+   "scenario": "slot_taken_mid_chat",
+   "violations": [
+    "missing book:slot_full"
+   ],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r006",
+     "date": "2026-12-20",
+     "time": "21:00",
+     "party_size": 6,
+     "customer_name": "Amit",
+     "email": "amit9@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-009",
+   "scenario": "slot_taken_mid_chat",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r010",
+     "date": "2026-12-15",
+     "time": "21:00",
+     "party_size": 5,
+     "customer_name": "Karan11",
+     "email": "karan11@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-010",
+   "scenario": "restaurant_full",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-14",
+     "time": "20:00",
+     "party_size": 3,
+     "customer_name": "Neha",
+     "email": "neha10@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-011",
+   "scenario": "restaurant_full",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-16",
+     "time": "20:00",
+     "party_size": 2,
+     "customer_name": "Anita",
+     "email": "anita12@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-012",
+   "scenario": "day_full",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-18",
+     "time": "19:30",
+     "party_size": 2,
+     "customer_name": "Anita",
+     "email": "anita12@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-013",
+   "scenario": "day_full",
+   "violations": [
+    "missing check_availability:day_full"
+   ],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-18",
+     "time": "21:00",
+     "party_size": 6,
+     "customer_name": "Rahul",
+     "email": "rahul14@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-014",
+   "scenario": "vague_date",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r001",
+     "date": "2026-12-21",
+     "time": "21:00",
+     "party_size": 6,
+     "customer_name": "Rahul",
+     "email": "rahul14@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-015",
+   "scenario": "vague_date",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r006",
+     "date": "2026-12-21",
+     "time": "19:00",
+     "party_size": 5,
+     "customer_name": "Amit",
+     "email": "amit16@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-016",
+   "scenario": "vague_date",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r010",
+     "date": "2026-12-21",
+     "time": "17:00",
+     "party_size": 4,
+     "customer_name": "Karan",
+     "email": "karan18@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-017",
+   "scenario": "party_size_change",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-15",
+     "time": "20:00",
+     "party_size": 8,
+     "customer_name": "Neha",
+     "email": "neha17@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-018",
+   "scenario": "party_size_change",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-17",
+     "time": "13:00",
+     "party_size": 8,
+     "customer_name": "Anita",
+     "email": "anita19@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-019",
+   "scenario": "time_change",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-17",
+     "time": "20:00",
+     "party_size": 6,
+     "customer_name": "Anita",
+     "email": "anita19@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-020",
+   "scenario": "time_change",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r001",
+     "date": "2026-12-14",
+     "time": "20:00",
+     "party_size": 5,
+     "customer_name": "Rahul",
+     "email": "rahul21@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-029",
+   "scenario": "outside_hours",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r004",
+     "date": "2026-12-15",
+     "time": "20:00",
+     "party_size": 6,
+     "customer_name": "Priya29",
+     "email": "priya29@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-030",
+   "scenario": "outside_hours",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-17",
+     "time": "13:00",
+     "party_size": 5,
+     "customer_name": "Neha",
+     "email": "neha31@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-031",
+   "scenario": "ambiguous_confirm",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "20:00",
+     "party_size": 5,
+     "customer_name": "Neha",
+     "email": "neha31@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-032",
+   "scenario": "ambiguous_confirm",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-14",
+     "time": "20:00",
+     "party_size": 4,
+     "customer_name": "Anita",
+     "email": "anita33@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-033",
+   "scenario": "cuisine_request",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r003",
+     "date": "2026-12-20",
+     "time": "20:00",
+     "party_size": 4,
+     "customer_name": "Anita",
+     "email": "anita33@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hinglish-034",
+   "scenario": "repeat_yes_after_booking",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r011",
+     "date": "2026-12-14",
+     "time": "19:00",
+     "party_size": 6,
+     "customer_name": "Vikram",
+     "email": "vikram34@example.com"
+    }
+   ]
+  }
+ ],
+ "seconds": 638.3
+}

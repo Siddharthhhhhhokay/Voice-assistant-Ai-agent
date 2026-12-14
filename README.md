@@ -179,3 +179,19 @@ Source: [`evals/results/agent_eval_rules_2026-12-14.json`](evals/results/agent_e
 What the table does not show: the agent asked the same slot again in 22/34 English, 27/34 Hindi and 11/34 Hinglish conversations, and all 7 wrong bookings are one Hinglish name-parsing bug ("X ke naam se" saved as "Se").
 
 Not yet measured: the Groq-backed agent (needs a working `GROQ_API_KEY`) and the Claude-played personas.
+
+
+### Same conversations, agent with a local LLM extractor (Ollama `llama3.2:3b`, free, run on this Mac)
+
+Same caveats as above (simulated users, same author, likely optimistic for the agent but the simulated user never reads the confirm summary, so wrong details get confirmed). Commit `8d527fe9`; 519 model calls, 0 fallbacks.
+
+| Language | Task success | Tool-call accuracy | Wrong-booking rate |
+|---|---|---|---|
+| English | 8/34 (23.5%) | 51/61 (83.6%) | 22/34 (64.7%) |
+| Hindi | 8/34 (23.5%) | 56/61 (91.8%) | 26/34 (76.4%) |
+| Hinglish | 8/34 (23.5%) | 58/61 (95.0%) | 26/34 (76.4%) |
+| All | 24/102 (23.5%) | 165/183 (90.1%) | 74/102 (72.5%) |
+
+Source: [`evals/results/agent_eval_ollama_2026-12-14.json`](evals/results/agent_eval_ollama_2026-12-14.json), analysis of why in [`agent_eval_ollama_analysis_2026-12-14.json`](evals/results/agent_eval_ollama_analysis_2026-12-14.json) (written after seeing the results). The small model shortens full names to first names and gets some dates wrong; it is worse than the rule extractor here.
+
+Groq run: not done. The new key works, but `llama-3.3-70b-versatile` no longer exists on Groq and the free tier allows only 100 requests per day on `openai/gpt-oss-20b`, too few for the 102 conversations (about 600 calls).
