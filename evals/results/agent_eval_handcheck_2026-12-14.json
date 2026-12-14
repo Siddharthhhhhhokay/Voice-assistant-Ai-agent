@@ -1,0 +1,112 @@
+{
+ "eval": "agent_eval_handcheck",
+ "date": "2026-12-14",
+ "results_file": "agent_eval_rules_2026-12-14.json",
+ "checked_by": "Claude, in this session, by reading the saved transcripts. NOT checked by the user or any other human.",
+ "method": "Seeded random sample (seed 20261214): one conversation per scenario (17) plus 3 more random successes = 20. Each transcript was read and the scorer's verdict compared with what the transcript shows. Separately, every one of the 7 scorer failures was compared field by field with the expected booking by script.",
+ "sample_ids": [
+  "en-031",
+  "hi-024",
+  "hi-027",
+  "en-026",
+  "en-033",
+  "en-013",
+  "en-023",
+  "en-002",
+  "hi-005",
+  "hinglish-021",
+  "en-029",
+  "hinglish-018",
+  "hinglish-034",
+  "en-010",
+  "en-008",
+  "en-019",
+  "en-014",
+  "hinglish-020",
+  "hi-033",
+  "hi-001"
+ ],
+ "sample_size": 20,
+ "scorer_verdicts_confirmed_correct": 20,
+ "scorer_verdicts_disputed": 0,
+ "failures_compared_by_script": [
+  {
+   "id": "hinglish-003",
+   "differences": {
+    "customer_name": [
+     "Anita Rao",
+     "Se"
+    ]
+   },
+   "n_new_confirmed": 1
+  },
+  {
+   "id": "hinglish-006",
+   "differences": {
+    "customer_name": [
+     "Priya Shah",
+     "Se"
+    ]
+   },
+   "n_new_confirmed": 1
+  },
+  {
+   "id": "hinglish-009",
+   "differences": {
+    "customer_name": [
+     "Karan Mehta",
+     "Se"
+    ]
+   },
+   "n_new_confirmed": 1
+  },
+  {
+   "id": "hinglish-013",
+   "differences": {
+    "customer_name": [
+     "Rahul Verma",
+     "Se"
+    ]
+   },
+   "n_new_confirmed": 1
+  },
+  {
+   "id": "hinglish-014",
+   "differences": {
+    "customer_name": [
+     "Rahul Verma",
+     "Se"
+    ]
+   },
+   "n_new_confirmed": 1
+  },
+  {
+   "id": "hinglish-017",
+   "differences": {
+    "customer_name": [
+     "Neha Gupta",
+     "Se"
+    ]
+   },
+   "n_new_confirmed": 1
+  },
+  {
+   "id": "hinglish-029",
+   "differences": {
+    "customer_name": [
+     "Priya Shah",
+     "Se"
+    ]
+   },
+   "n_new_confirmed": 1
+  }
+ ],
+ "observations_not_patched": [
+  "Hinglish: 'X ke naam se' is saved as the name 'Se' (7 of 34 Hinglish conversations; the only cause of failures in this run). The wrong name is shown in the confirm summary, so the simulated user, who does not read it, confirms it.",
+  "The agent asked for the same slot again in 22/34 English, 27/34 Hindi and 11/34 Hinglish conversations (phrasings it could not parse, e.g. 'on the 20th', 'noon', Devanagari weekdays, \"It's Priya\"). The simulated user then rephrases once more plainly, so a success here can include one or more repeated questions.",
+  "cancel_mid_booking: 'never mind, cancel this' during a booking is read as 'cancel an existing booking' and the agent asks for a booking ID. The scenario passes because no booking is made; it does not test recovery.",
+  "A short Hinglish reply with no marker words ('dosto se pooch ke batata hoon') is detected as English and the agent answers in English.",
+  "After a completed booking a repeated 'haan' starts a new booking conversation ('Which city?'). No second booking is made."
+ ],
+ "limits": "20 of 102 conversations read plus the 7 failures scripted: that is a sample, not a full audit. The same model wrote the agent, the scenarios and the scorer. Offer: the user can read any conversation in agent_eval_rules_2026-12-14.transcripts.jsonl, and the sample ids are listed above."
+}

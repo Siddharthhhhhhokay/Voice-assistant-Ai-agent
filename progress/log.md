@@ -24,3 +24,11 @@ Each session adds: date, step, what was done, results files written, what's next
 - Not checked: the React client was not run against the new backend (only response shapes compared with the client code); no live Groq call; Node server not started; emails not ported.
 - Results files: none. No resume number from this step.
 - Next: your review, then step 2.
+
+## 2026-12-14: Step 2 agent evals (partly done, awaiting your review and a Groq key)
+- Built 102 simulated conversations (34 per language, 17 scenarios incl. slot taken mid-chat, restaurant full, day full, vague date, party/time change, never confirms, cancel), scorer with written definitions, runner, 10 personas and a persona harness. 170 tests pass.
+- Results file: `evals/results/agent_eval_rules_2026-12-14.json` (+ transcripts, + hand-check). Rules extractor: task success 95/102, tool-call accuracy 183/183, wrong bookings 7/102. All 7 failures are one Hinglish bug: "X ke naam se" saved as name "Se". Simulated users, same author for agent, scenarios and scorer: likely optimistic.
+- The agent asked the same slot again in 22/34 EN, 27/34 HI, 11/34 Hinglish conversations; the success numbers include that friction.
+- Blocked: Groq key returns 401. No Groq-agent run, no live personas. Node `/api/parse` is also failing for that reason.
+- Not checked: the personas have never been played (only smoke-tested with the rules extractor in pytest, not recorded).
+- Next: you supply a working GROQ_API_KEY; I run `run_agent_eval.py --extractor groq` (about 400 calls, I will say before) and play the 20 persona conversations (about 100 to 150 calls). Then decide whether to fix the bugs found.

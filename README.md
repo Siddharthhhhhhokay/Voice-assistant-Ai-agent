@@ -159,3 +159,23 @@ uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requi
 .venv/bin/python -m pytest
 ```
 Restaurant data is synthetic. See `PLAN.md` for the plan and `context/architecture.md` for how it works.
+
+
+---
+
+## Results (agent evals, step 2)
+
+**Read this first:** these numbers are on **simulated** conversations (102 template-generated EN/HI/Hinglish conversations with a rule-based simulated user, no real users or speech), run on the agent with the **rule-based extractor (no LLM)**. The same model wrote the agent, the scenarios and the scorer, so the scores are likely optimistic. Commit `a81a787e`, fixed date 2026-12-14. Percentages are computed from the counts and truncated, never rounded up.
+
+| Language | Task success | Tool-call accuracy | Wrong-booking rate |
+|---|---|---|---|
+| English | 34/34 (100.0%) | 61/61 (100.0%) | 0/34 (0.0%) |
+| Hindi | 34/34 (100.0%) | 61/61 (100.0%) | 0/34 (0.0%) |
+| Hinglish | 27/34 (79.4%) | 61/61 (100.0%) | 7/34 (20.5%) |
+| All | 95/102 (93.1%) | 183/183 (100.0%) | 7/102 (6.8%) |
+
+Source: [`evals/results/agent_eval_rules_2026-12-14.json`](evals/results/agent_eval_rules_2026-12-14.json) (definitions and per-scenario numbers inside; transcripts in the `.transcripts.jsonl` next to it; hand-check in [`agent_eval_handcheck_2026-12-14.json`](evals/results/agent_eval_handcheck_2026-12-14.json), checked by Claude in-session, not by a human).
+
+What the table does not show: the agent asked the same slot again in 22/34 English, 27/34 Hindi and 11/34 Hinglish conversations, and all 7 wrong bookings are one Hinglish name-parsing bug ("X ke naam se" saved as "Se").
+
+Not yet measured: the Groq-backed agent (needs a working `GROQ_API_KEY`) and the Claude-played personas.
