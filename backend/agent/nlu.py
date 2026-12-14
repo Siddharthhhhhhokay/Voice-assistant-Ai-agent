@@ -22,6 +22,18 @@ WEEKDAYS = {
     "monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3, "friday": 4, "saturday": 5, "sunday": 6,
     "somvar": 0, "mangalvar": 1, "budhvar": 2, "guruvar": 3, "shukravar": 4, "shanivar": 5, "ravivar": 6,
 }
+HI_WEEKDAYS = {  # matched as substrings: \b does not work with Devanagari vowel signs
+    "सोमवार": 0, "मंगलवार": 1, "बुधवार": 2, "गुरुवार": 3, "बृहस्पतिवार": 3, "शुक्रवार": 4, "शनिवार": 5, "रविवार": 6, "इतवार": 6,
+    "मंडे": 0, "ट्यूज़डे": 1, "ट्यूसडे": 1, "वेडनेसडे": 2, "थर्सडे": 3, "फ्राइडे": 4, "फ्रायडे": 4, "सैटरडे": 5, "सैटर्डे": 5, "संडे": 6,
+    "itwar": 6, "itvar": 6, "shaniwar": 5, "raviwar": 6, "somwar": 0, "budhwar": 2, "shukrawar": 4, "guruwar": 3,
+}
+MONTHS = {
+    "january": 1, "jan": 1, "february": 2, "feb": 2, "march": 3, "april": 4, "june": 6, "july": 7, "august": 8,
+    "aug": 8, "september": 9, "sept": 9, "sep": 9, "october": 10, "oct": 10, "november": 11, "nov": 11, "december": 12, "dec": 12,
+    "जनवरी": 1, "फरवरी": 2, "मार्च": 3, "अप्रैल": 4, "मई": 5, "जून": 6, "जुलाई": 7, "अगस्त": 8, "सितंबर": 9, "सितम्बर": 9,
+    "अक्टूबर": 10, "नवंबर": 11, "नवम्बर": 11, "दिसंबर": 12, "दिसम्बर": 12,
+}
+DATE_NUMS = {"बीस": 20, "bees": 20, "पच्चीस": 25, "pachchis": 25, "तीस": 30, "tees": 30, "पंद्रह": 15, "pandrah": 15}
 DEVANAGARI_CITIES = {
     "इंदौर": "indore", "मुंबई": "mumbai", "दिल्ली": "delhi", "बैंगलोर": "bangalore", "पुणे": "pune",
     "जयपुर": "jaipur", "हैदराबाद": "hyderabad", "चेन्नई": "chennai", "कोलकाता": "kolkata", "अहमदाबाद": "ahmedabad",
@@ -57,11 +69,57 @@ def extract_date(text: str, today: date) -> Optional[str]:
         return (today + timedelta(days=1)).isoformat()
     if re.search(r"\btoday\b|\btonight\b|\baaj\b|आज", t):
         return today.isoformat()
+    explicit = _explicit_day(t, today)
+    if explicit:
+        return explicit
     for name, wd in WEEKDAYS.items():
         if re.search(rf"\b{name}\b", t):
             delta = (wd - today.weekday()) % 7 or 7
             return (today + timedelta(days=delta)).isoformat()
+    for name, wd in HI_WEEKDAYS.items():
+        if name in t:
+            delta = (wd - today.weekday()) % 7 or 7
+            return (today + timedelta(days=delta)).isoformat()
     return None
+
+
+def _explicit_day(t: str, today: date) -> Optional[str]:
+    """'19 tarikh', '19 तारीख', '19th', '19 december', 'december 19', 'बीस तारीख'. Past dates roll forward."""
+    month_alt = "|".join(sorted(MONTHS, key=len, reverse=True))
+    day_alt = r"(\d{1,2}|" + "|".join(DATE_NUMS) + ")"
+    day = month = None
+    m = re.search(rf"{day_alt}\s*(?:st|nd|rd|th)?\s*(?:of\s+)?({month_alt})", t)
+    if m:
+        day, month = m.group(1), MONTHS[m.group(2)]
+    else:
+        m = re.search(rf"({month_alt})\s+{day_alt}(?:st|nd|rd|th)?\b", t)
+        if m:
+            day, month = m.group(2), MONTHS[m.group(1)]
+        else:
+            m = re.search(rf"{day_alt}\s*(?:tarikh|tareekh|taarikh|तारीख|तारीक|तरीख)|\b(\d{{1,2}})(?:st|nd|rd|th)\b", t)
+            if m:
+                day = m.group(1) or m.group(2)
+    if day is None:
+        return None
+    d = int(day) if day.isdigit() else DATE_NUMS[day]
+    try:
+        if month:
+            cand = date(today.year, month, d)
+            if cand < today:
+                cand = date(today.year + 1, month, d)
+        else:
+            y, mo = today.year, today.month
+            while True:
+                try:
+                    cand = date(y, mo, d)
+                except ValueError:
+                    cand = None
+                if cand and cand >= today:
+                    break
+                y, mo = (y + 1, 1) if mo == 12 else (y, mo + 1)
+        return cand.isoformat()
+    except ValueError:
+        return None
 
 
 def _apply_period(h: int, text: str) -> int:
@@ -134,6 +192,9 @@ def extract_party(text: str, asking_party: bool = False) -> Optional[int]:
         rf"(?:hum|हम)\s+{_NUM}\b",
         rf"table for\s+{_NUM}",
         rf"\btotal\s+{_NUM}\b",
+        rf"\b{_NUM}\s+of\s+us\b",
+        rf"\bwe(?:'re| are)\s+{_NUM}\b(?!\s*(?:pm|am|:|baje))",
+        rf"\bthere(?:'ll| will)? (?:be|are)\s+{_NUM}\b(?!\s*(?:pm|am|:|baje))",
         rf"\b{_NUM}\s+nahi,?\s+{_NUM}\s+log",
     ]
     for p in pats:
@@ -160,25 +221,52 @@ def extract_city(text: str) -> Optional[str]:
     return None
 
 
+# cuisines people ask for that no seed restaurant serves: recognised so the agent can say so instead of ignoring them
+ASKABLE_CUISINES = ["sushi", "pizza", "italian", "thai", "mexican", "japanese", "korean", "burger", "seafood", "vegan", "steak", "french"]
+
+
 def extract_cuisine(text: str) -> Optional[str]:
     t = text.lower()
-    for c in CUISINES:
+    for c in CUISINES + ASKABLE_CUISINES:
         if c in t:
             return c
     return None
 
 
+NOT_NAMES = {"looking", "trying", "going", "just", "not", "so", "here", "fine", "good", "calling", "wondering", "hoping",
+             "planning", "from", "in", "at", "a", "an", "the", "for", "with", "booking", "want", "wanting", "also", "sorry",
+             "sure", "happy", "ok", "okay", "thinking", "interested", "ready", "free", "available", "coming", "bringing"}
+_W = r"[A-Za-zऀ-ॿ]+"
+
+
 def extract_name(text: str, asking_name: bool = False) -> Optional[str]:
+    stop = {"and", "aur", "hai", "he", "है", "email", "my", "for", "se", "ke", "ka", "ki", "mein", "me"}
+    # "Zoya Khan ke naam se": a capitalised (or Devanagari) name right before "ke naam se"
+    m = re.search(rf"((?:[A-Z][a-z]+|[ऀ-ॿ]+)(?:\s+(?:[A-Z][a-z]+|[ऀ-ॿ]+))?)\s+(?:ke|के)\s+(?:naam|नाम)\s+(?:se|से)", text)
+    if not m:
+        m = re.search(rf"({_W})\s+ke\s+naam\s+se", text, re.I)
+        if m and m.group(1).lower() in stop | NOT_NAMES:
+            m = None
+    if m:
+        return " ".join(w.capitalize() for w in m.group(1).split())
+    # "Name Dev Patel", "name: Sam Roy"
+    m = re.search(r"\b[Nn]ame\s*:?\s+((?:[A-Z][a-z]+)(?:\s+[A-Z][a-z]+)?)", text)
+    if m and m.group(1).split()[0].lower() not in stop | NOT_NAMES | {"is", "under"}:
+        return m.group(1)
+    # a correction such as "that's not my name, it's Sam Roy"
+    if re.search(r"\bname\b|\bnaam\b", text, re.I):
+        m = re.search(rf"\b(?:it's|its|it is|call me)\s+({_W}(?:\s+{_W})?)", text, re.I)
+        if m and m.group(1).split()[0].lower() not in stop | NOT_NAMES:
+            return " ".join(w.capitalize() for w in m.group(1).split())
     pats = [
         r"(?:my name is|name is|this is|i am|i'm)\s+([A-Za-zऀ-ॿ]+(?:\s+[A-Za-zऀ-ॿ]+)?)",
         r"(?:mera naam|मेरा नाम|naam)\s+([A-Za-zऀ-ॿ]+(?:\s+[A-Za-zऀ-ॿ]+)?)",
     ]
-    stop = {"and", "aur", "hai", "he", "है", "email", "my", "for"}
     for p in pats:
         m = re.search(p, text, re.I)
         if m:
             words = [w for w in m.group(1).split() if w.lower() not in stop]
-            if words:
+            if words and words[0].lower() not in NOT_NAMES and not (p.startswith("(?:my") and words[0].lower().endswith("ing")):
                 return " ".join(w.capitalize() for w in words)
     if asking_name and re.fullmatch(r"[A-Za-zऀ-ॿ]+(?:\s+[A-Za-zऀ-ॿ]+){0,2}", text.strip()):
         return " ".join(w.capitalize() for w in text.split())

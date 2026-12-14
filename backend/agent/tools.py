@@ -77,7 +77,7 @@ class BookingTools:
             ok, reason, slot, _day, r = self.store.availability(inp.restaurant_id, inp.date, inp.time)
         except RestaurantNotFound:
             return _err("unknown_restaurant", "no such restaurant")
-        alts = [] if ok else self.store.free_times(inp.restaurant_id, inp.date)
+        alts = [] if ok else self.store.free_times(inp.restaurant_id, inp.date, near=inp.time)
         return _ok(CheckAvailabilityOutput(available=ok, reason=reason, slot_bookings=slot,
                                            slot_capacity=r["slot_capacity"], alternative_times=alts))
 
@@ -101,7 +101,7 @@ class BookingTools:
             return _err("unknown_restaurant", "no such restaurant")
         except (SlotFull, DayFull) as e:
             code = "slot_full" if isinstance(e, SlotFull) else "day_full"
-            return _err(code, "no capacity left", alternative_times=self.store.free_times(inp.restaurant_id, inp.date))
+            return _err(code, "no capacity left", alternative_times=self.store.free_times(inp.restaurant_id, inp.date, near=inp.time))
         return _ok(BookOutput(booking_id=booking["booking_id"], status="confirmed", replayed=replayed,
                               restaurant_id=booking["restaurant_id"], date=booking["date"],
                               time=booking["time"], party_size=booking["party_size"]))

@@ -124,6 +124,7 @@ def main():
     ap.add_argument("--extractor", choices=["rules", "groq", "ollama"], default="rules")
     ap.add_argument("--limit", type=int, default=None, help="only the first N conversations of each language")
     ap.add_argument("--out", default=os.path.join(ROOT, "results"))
+    ap.add_argument("--tag", default="", help="suffix for the result file name, e.g. postfix, so an earlier run is never overwritten")
     args = ap.parse_args()
     today_d = date(2026, 12, 14)
     today = lambda: today_d  # noqa: E731
@@ -186,7 +187,8 @@ def main():
         "seconds": round(time.time() - started, 1),
     }
     os.makedirs(args.out, exist_ok=True)
-    tag = f"agent_eval_{args.extractor}_{stamp}"
+    tag = f"agent_eval_{args.extractor}{'_' + args.tag if args.tag else ''}_{stamp}"
+    assert not os.path.exists(os.path.join(args.out, tag + ".json")), f"{tag}.json exists: use --tag, never overwrite a recorded run"
     with open(os.path.join(args.out, tag + ".json"), "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
     with open(os.path.join(args.out, tag + ".transcripts.jsonl"), "w", encoding="utf-8") as f:

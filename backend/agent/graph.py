@@ -23,7 +23,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 
 from backend.agent.confirm import ConfirmationGate, classify
-from backend.agent.nlu import detect_language
+from backend.agent.nlu import detect_language, extract_email
 from backend.agent.prompts.templates import say
 from backend.agent.tools import BookingTools
 from backend.booking.idempotency import idempotency_key, proposal_hash
@@ -58,7 +58,7 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
     def route(state):
         # a fresh turn: nothing is confirmed yet
         detected, prev = detect_language(state["user_text"]), state.get("lang")
-        if detected == "en" and prev in ("hi", "hinglish") and len(state["user_text"].split()) <= 3:
+        if detected == "en" and prev in ("hi", "hinglish") and (len(state["user_text"].split()) <= 3 or extract_email(state["user_text"])):
             detected = prev  # short replies ("yes", "Rahul") keep the conversation's language
         return {"confirmed": False, "reply": "", "booking": None, "tool_log": [], "lang": detected,
                 "slots": state.get("slots") or {}}
@@ -108,8 +108,9 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
                                                    "party_size": slots["party_size"], "limit": 5})
         log = log + [("search_restaurants", found.ok, found.error.code if found.error else None)]
         restaurants = found.data["restaurants"] if found.ok else []
+        dropped_cuisine = None
         if not restaurants and slots.get("cuisine"):
-            slots.pop("cuisine")  # nothing for that cuisine: fall back to any restaurant in the city
+            dropped_cuisine = slots.pop("cuisine")  # nothing for that cuisine: fall back to any restaurant in the city
             found = tools.call("search_restaurants", {"city": slots["city"], "party_size": slots["party_size"]})
             restaurants = found.data["restaurants"] if found.ok else []
         if not restaurants:
@@ -141,8 +142,11 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
                                   proposal["party_size"], proposal["customer_name"], proposal["email"])
                 proposal["hash"] = h
                 gate.register(h)
-                return {"reply": say(lang, "summary", restaurant=r["name"], city=r["city"], date=slots["date"],
-                                     time=slots["time"], party_size=slots["party_size"], name=slots["customer_name"]),
+                summary = say(lang, "summary", restaurant=r["name"], city=r["city"], date=slots["date"],
+                              time=slots["time"], party_size=slots["party_size"], name=slots["customer_name"])
+                if dropped_cuisine:
+                    summary = say(lang, "no_cuisine", cuisine=dropped_cuisine, city=r["city"]) + " " + summary
+                return {"reply": summary,
                         "stage": "awaiting_confirm", "proposal": proposal, "asking": None, "slots": slots,
                         "tool_log": log}
             if first_alternatives is None:

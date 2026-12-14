@@ -122,15 +122,14 @@ class BookingStore:
             return False, "day_full", slot, day, r
         return True, "ok", slot, day, r
 
-    def free_times(self, restaurant_id, date, limit=3):
-        out = []
-        for t in SLOT_GRID:
-            ok, *_ = self.availability(restaurant_id, date, t)
-            if ok:
-                out.append(t)
-            if len(out) >= limit:
-                break
-        return out
+    def free_times(self, restaurant_id, date, limit=3, near=None):
+        """Free slots that day. With `near` ("HH:MM") the closest ones to that time come first-picked, shown in time order."""
+        free = [t for t in SLOT_GRID if self.availability(restaurant_id, date, t)[0]]
+        if near:
+            mins = lambda t: int(t[:2]) * 60 + int(t[3:5])  # noqa: E731
+            free = sorted(free, key=lambda t: abs(mins(t) - mins(near)))[:limit]
+            return sorted(free)
+        return free[:limit]
 
     def get_booking(self, booking_id):
         with self._lock:
