@@ -1,0 +1,104 @@
+{
+ "eval": "same_ids_comparison",
+ "date": "2026-12-14",
+ "ids": [
+  "en-001",
+  "hi-001",
+  "hinglish-001",
+  "en-002",
+  "hi-002",
+  "hinglish-002",
+  "en-003",
+  "hi-003",
+  "hinglish-003",
+  "en-004",
+  "hi-004",
+  "hinglish-004",
+  "en-005",
+  "hi-005"
+ ],
+ "n": 14,
+ "kind": "SIMULATED, Claude-written conversations; first 5 per language (4 Hinglish...), the ids Groq finished before the free-tier daily limit. Numbers for other runs are read from their saved transcripts, not re-run.",
+ "merge_rule": "unchanged in all LLM runs: the model value overrides the rule value, so the model output overrides the rules.",
+ "caveats": [
+  "n=14: one conversation is about 7 points",
+  "failed_with_a_confirmed_booking is a proxy for wrong bookings (a booking exists but the conversation failed), not the scorer wrong-booking metric",
+  "the small model failed all 14; the 102-conversation run got 24/102, so these first ids are not representative of its overall score",
+  "rules_after_fixes were fixed after seeing these conversations: not held out"
+ ],
+ "results": {
+  "groq_openai/gpt-oss-20b": {
+   "task_success": {
+    "k": 8,
+    "n": 14
+   },
+   "failed_with_a_confirmed_booking": 3,
+   "failed_ids": [
+    "en-001",
+    "hi-001",
+    "hinglish-001",
+    "en-004",
+    "hi-004",
+    "hi-005"
+   ],
+   "source": "agent_eval_groq_2026-12-14.json"
+  },
+  "ollama_llama3.2:3b_after_fixes": {
+   "task_success": {
+    "k": 0,
+    "n": 14
+   },
+   "failed_with_a_confirmed_booking": 13,
+   "failed_ids": [
+    "en-001",
+    "hi-001",
+    "hinglish-001",
+    "en-002",
+    "hi-002",
+    "hinglish-002",
+    "en-003",
+    "hi-003",
+    "hinglish-003",
+    "en-004",
+    "hi-004",
+    "hinglish-004",
+    "en-005",
+    "hi-005"
+   ],
+   "source": "agent_eval_ollama_postfix_2026-12-14.json"
+  },
+  "ollama_llama3.2:3b_before_fixes": {
+   "task_success": {
+    "k": 0,
+    "n": 14
+   },
+   "failed_with_a_confirmed_booking": 13,
+   "failed_ids": [
+    "en-001",
+    "hi-001",
+    "hinglish-001",
+    "en-002",
+    "hi-002",
+    "hinglish-002",
+    "en-003",
+    "hi-003",
+    "hinglish-003",
+    "en-004",
+    "hi-004",
+    "hinglish-004",
+    "en-005",
+    "hi-005"
+   ],
+   "source": "agent_eval_ollama_2026-12-14.json"
+  },
+  "rules_after_fixes": {
+   "task_success": {
+    "k": 14,
+    "n": 14
+   },
+   "failed_with_a_confirmed_booking": 0,
+   "failed_ids": [],
+   "source": "agent_eval_rules_postfix_2026-12-14.json"
+  }
+ }
+}
