@@ -97,3 +97,11 @@ def test_cuisine_is_not_read_out_of_an_email_or_inside_a_word():
     assert E.extract("sushila.p02a@example.com").cuisine is None
     assert E.extract("chinesey weekend").cuisine is None
     assert E.extract("we want sushi").cuisine == "sushi"
+
+
+def test_yes_that_works_is_yes():
+    from backend.agent.confirm import classify
+    for t in ["yes, that works", "yes that's fine", "yes thank you"]:
+        assert classify(t) == "yes", t
+    for t in ["that works but make it 8", "maybe that works", "no, that doesn't work"]:
+        assert classify(t) != "yes", t

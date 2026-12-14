@@ -21,7 +21,7 @@ STRONG_YES = {
 }
 FILLER_YES = {
     "please", "plz", "go", "ahead", "book", "it", "that", "is", "sounds", "good", "perfect", "great",
-    "kar", "karo", "do", "dijiye", "kijiye", "hai", "he", "the", "its", "all", "right", "and", "now", "s", "ab", "bas",
+    "kar", "karo", "do", "dijiye", "kijiye", "hai", "he", "the", "its", "all", "right", "and", "now", "s", "ab", "bas", "works", "work", "fine", "thanks", "thank", "you",
     "कर", "करो", "दो", "दीजिए", "कीजिए", "है", "बुक",
 }
 NO_WORDS = {
