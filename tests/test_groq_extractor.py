@@ -70,3 +70,41 @@ def test_strict_mode_aborts_on_auth_error():
     soft = GroqExtractor(today, client=FakeClient(error=AuthenticationError("401")))
     soft.extract("tomorrow 7 pm for 2")
     assert soft.stats["fallback"] == {"AuthenticationError": 1}
+
+
+# ---- local model extractor (no server needed: the HTTP client is faked) ----
+import httpx  # noqa: E402
+
+from backend.llm.ollama_extractor import OllamaExtractor  # noqa: E402
+
+
+class FakeHttp:
+    def __init__(self, content=None, exc=None):
+        self.content, self.exc, self.calls = content, exc, []
+
+    def post(self, url, json=None):
+        self.calls.append((url, json))
+        if self.exc:
+            raise self.exc
+        req = httpx.Request("POST", url)
+        return httpx.Response(200, json={"message": {"content": self.content}}, request=req)
+
+
+def test_ollama_extractor_uses_model_json_and_asks_for_json_at_temperature_zero():
+    h = FakeHttp('{"date": "2026-12-18", "party_size": 3}')
+    ex = OllamaExtractor(today, http=h)
+    s = ex.extract("next Friday for 3")
+    assert (s.date, s.party_size) == ("2026-12-18", 3) and ex.stats["llm_used"] == 1
+    url, body = h.calls[0]
+    assert url.endswith("/api/chat") and body["format"] == "json" and body["options"]["temperature"] == 0
+
+
+def test_ollama_falls_back_and_counts_and_strict_aborts_when_server_is_down():
+    import pytest
+
+    soft = OllamaExtractor(today, http=FakeHttp(exc=httpx.ConnectError("down")))
+    s = soft.extract("tomorrow 7 pm for 2")
+    assert s.party_size == 2 and soft.stats["fallback"] == {"ConnectError": 1}
+    strict = OllamaExtractor(today, http=FakeHttp(exc=httpx.ConnectError("down")), strict=True)
+    with pytest.raises(httpx.ConnectError):
+        strict.extract("hello")

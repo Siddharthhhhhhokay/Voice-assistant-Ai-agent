@@ -121,26 +121,30 @@ def git_sha():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--extractor", choices=["rules", "groq"], default="rules")
+    ap.add_argument("--extractor", choices=["rules", "groq", "ollama"], default="rules")
     ap.add_argument("--limit", type=int, default=None, help="only the first N conversations of each language")
     ap.add_argument("--out", default=os.path.join(ROOT, "results"))
     args = ap.parse_args()
     today_d = date(2026, 12, 14)
     today = lambda: today_d  # noqa: E731
-    if args.extractor == "groq":
-        from backend.llm.groq_extractor import GroqExtractor
     convs = []
     for lang in ("en", "hi", "hinglish"):
         with open(os.path.join(ROOT, "conversations", f"{lang}.json"), encoding="utf-8") as f:
             c = json.load(f)
             convs += c[: args.limit] if args.limit else c
     if args.extractor == "groq":
-        key = os.environ.get("GROQ_API_KEY")
-        if not key:
+        from backend.llm import groq_extractor
+        from backend.llm.groq_extractor import GroqExtractor
+        if not os.environ.get("GROQ_API_KEY"):
             sys.exit("GROQ_API_KEY is not set. Export it (do not print it). Aborting: nothing was called.")
-        print(f"About to make roughly {len(convs) * 4} Groq free-tier calls (about 4 per conversation).")
+        print(f"About to make roughly {len(convs) * 6} Groq free-tier calls (about 6 per conversation). Free tier allows 100 requests per day on this model.")
         factory = lambda t: GroqExtractor(t, strict=True)  # noqa: E731
-        label = "groq llama-3.3-70b-versatile + rule fallback (strict: aborts on auth errors)"
+        label = f"groq {groq_extractor.MODEL} + rule merge/fallback (strict: aborts on auth errors)"
+    elif args.extractor == "ollama":
+        from backend.llm import ollama_extractor
+        from backend.llm.ollama_extractor import OllamaExtractor
+        factory = lambda t: OllamaExtractor(t, strict=True)  # noqa: E731
+        label = f"ollama {ollama_extractor.OLLAMA_MODEL} (local, free) + rule merge/fallback (strict: aborts if the server is down)"
     else:
         factory = lambda t: RuleExtractor(t)  # noqa: E731
         label = "rules (deterministic RuleExtractor, no LLM)"
@@ -166,7 +170,7 @@ def main():
         "eval": "agent_eval", "date": stamp, "run_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "git_sha": sha, "working_tree_dirty_in_backend_or_evals": dirty,
         "agent_under_test": {"graph": "backend/agent/graph.py (LangGraph)", "extractor": label,
-                             "llm_calls": {"llm_used": llm_used, "fallbacks_by_error_type": dict(fallback)} if args.extractor == "groq" else None},
+                             "llm_calls": {"llm_used": llm_used, "fallbacks_by_error_type": dict(fallback)} if args.extractor != "rules" else None},
         "data": {"conversations": len(results), "per_language": {l: by_lang[l]["conversations"] for l in by_lang},
                  "kind": "SIMULATED. Template-generated from hand-written phrase banks by a rule-based user model; no real users or speech.",
                  "fixed_today": "2026-12-14", "store": "in-memory SQLite per conversation (not the production database)",

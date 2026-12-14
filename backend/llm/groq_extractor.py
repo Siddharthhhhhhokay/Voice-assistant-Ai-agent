@@ -12,7 +12,8 @@ from typing import Optional
 from backend.agent.nlu import RuleExtractor, extract_email
 from backend.agent.schemas import Slots
 
-MODEL = "llama-3.3-70b-versatile"
+# llama-3.3-70b-versatile is no longer offered on Groq (checked 2026-12-14). Free-tier model, override with GROQ_MODEL.
+MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
 
 PROMPT = """You extract restaurant-booking details from one user message. The user may write English, Hindi
 (Devanagari) or Hinglish (Hindi in Roman letters). Today's date is {today}.
@@ -25,7 +26,7 @@ The agent last asked about: {asking}."""
 
 class GroqExtractor:
     # errors that mean the run is not measuring Groq at all
-    FATAL = ("AuthenticationError", "PermissionDeniedError")
+    FATAL = ("AuthenticationError", "PermissionDeniedError")  # also a dead local server, see OllamaExtractor
 
     def __init__(self, today=date.today, client=None, strict=False):
         self.today = today
@@ -41,16 +42,18 @@ class GroqExtractor:
             self._client = Groq(api_key=os.environ["GROQ_API_KEY"])
         return self._client
 
+    def _complete(self, system: str, user: str) -> str:
+        resp = self._get_client().chat.completions.create(
+            model=MODEL, temperature=0, max_tokens=1200, reasoning_effort="low",
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+        )
+        return resp.choices[0].message.content or ""
+
     def extract(self, text: str, asking: Optional[str] = None) -> Slots:
         base = self.rules.extract(text, asking)
         try:
-            resp = self._get_client().chat.completions.create(
-                model=MODEL, temperature=0,
-                messages=[{"role": "system", "content": PROMPT.format(today=self.today().isoformat(), asking=asking or "nothing")},
-                          {"role": "user", "content": text}],
-            )
-            raw = resp.choices[0].message.content or ""
-            raw = re.sub(r"```(?:json)?", "", raw).strip()
+            system = PROMPT.format(today=self.today().isoformat(), asking=asking or "nothing")
+            raw = re.sub(r"```(?:json)?", "", self._complete(system, text)).strip()
             data = json.loads(raw)
             llm = Slots.model_validate({k: v for k, v in data.items() if v is not None})
         except Exception as e:  # any failure: use the rules, never crash a turn (but count it)
