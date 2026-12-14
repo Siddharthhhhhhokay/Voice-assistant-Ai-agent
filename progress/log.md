@@ -1,8 +1,6 @@
 # Progress log
-
-Newest entry at the bottom. One entry per session: date, step, what was done, what is next, open problems.
+Each session adds: date, step, what was done, results files written, what's next.
 
 ## 2026-12-14: Repo setup
-- Created CLAUDE.md, PLAN.md, steps/00-06, context/*, progress/log.md, two slash commands, and empty code folders with .gitkeep.
-- No existing code touched.
-- Next: step 0 (audit).
+- Step: setup. Created plan, steps, context, commands and empty code folders; no existing code touched. Results files: none.
+- Next: step 0 audit, then stop for go-ahead.

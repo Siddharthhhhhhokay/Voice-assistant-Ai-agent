@@ -1,1 +1,2 @@
-Run all evals. Save each result as a dated JSON in evals/results/ that says how it was measured. Update the README results table from those files only. Report anything that got worse compared with the previous results.
+Run every eval script in evals/ that exists. Save dated JSON to evals/results/ with how each number was measured.
+Update the README results table from those files only. Report the numbers and anything that got worse.

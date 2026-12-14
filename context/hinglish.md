@@ -54,3 +54,6 @@ Code-mixed phrases for dates, times and party sizes. Use them to write the eval 
 
 ## Scripts
 Speech-to-text may return Devanagari ("कल शाम सात बजे"), Roman ("kal shaam saat baje") or both mixed. Step 4 must fix one normalisation rule before scoring.
+
+## Notes
+Add real failures here as they show up (from the plan file).

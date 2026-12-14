@@ -1,8 +1,6 @@
 # Decisions
-
-Newest at the bottom. Format: date, decision, why.
+One entry per choice: date, decision, why, alternatives rejected.
 
 ## 2026-12-14: Repo setup
-- Setup adds only folders and plan files. No existing code is moved or changed.
-- Free tiers only (Groq, Gemini, free Colab). Why: no budget for paid APIs.
-- Resume numbers come only from dated JSON in `evals/results/`. Why: every claim must be checkable.
+- Decision: setup adds only folders and plan files; no existing code moved or changed. Why: keep the current app working. Alternatives rejected: restructuring now.
+- Decision: use the plan files from the user's vaiu-plan 2 folder as the source of truth. Why: they are the user's own version. Alternatives rejected: the first draft written in this session.

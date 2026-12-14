@@ -1,19 +1,5 @@
-# Step 3: Fine-tune
-
-Goal: a small open model that does intent and slot extraction.
-
-## Build
-- An intent + slot dataset in `finetune/data/` with a held-out test split. Say plainly how it was made (synthetic, hand-written, or mixed).
-- LoRA-tune a ~1.5B open model on free Colab.
-- Compare with Groq LLaMA on the same held-out split: intent accuracy, slot F1, latency, cost.
-- `finetune/model_card.md`: data, method, results, limits.
-
-## Rules
-- The test split is never used for training or tuning.
-- No paid compute. Free Colab and free API tiers only.
-- Results go to a dated JSON in `evals/results/`.
-
-## Done when
-- Results JSON and model card exist.
-- Tests cover the data loading and scoring code.
-- The user has reviewed.
+# Step 3: Fine-tune a small model
+- Build an intent + slot dataset in finetune/data/ (train/val/test split; test never seen in training).
+- LoRA-tune a small open model (e.g. Qwen2.5-1.5B) in train_lora.ipynb on free Colab.
+- eval_compare.py: fine-tuned vs Groq LLaMA on the same test set: exact-match accuracy, slot F1, latency, cost per 1k.
+- Write model_card.md (data, size, method, limits). Save results to evals/results/.
