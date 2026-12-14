@@ -4,7 +4,7 @@ const router = express.Router();
 const Groq = require("groq-sdk");
 
 // IMPORTANT: Move this to .env file!
-const groq = new Groq({ apiKey: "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" });
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 router.post('/', async (req, res) => {
     try {

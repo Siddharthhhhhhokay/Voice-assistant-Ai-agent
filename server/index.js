@@ -27,7 +27,7 @@ app.use('/api/weather', weatherRouter); // NEW ROUTE
 
 const PORT = process.env.PORT || 4000;
 
-const MONGO_URI = "mongodb+srv://siddharth_db:KHUSHIPATEL@vaiuaiagent.fvxn1ee.mongodb.net/vaiu_db?retryWrites=true&w=majority&appName=vaiuaiagent";
+const MONGO_URI = process.env.MONGO_URI;
 
 mongoose.connect(MONGO_URI)
   .then(() => {

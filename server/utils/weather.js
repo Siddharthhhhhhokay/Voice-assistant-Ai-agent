@@ -1,7 +1,7 @@
 const axios = require('axios');
 
-// Hardcoded key as requested
-const WEATHER_API_KEY = "295385732a598263636dd70cc09c7773";
+// Key comes from .env (WEATHER_KEY)
+const WEATHER_API_KEY = process.env.WEATHER_KEY;
 
 async function getForecastForCoords(dateStr, lat, lon) {
     try {
