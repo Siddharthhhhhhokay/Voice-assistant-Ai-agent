@@ -43,3 +43,30 @@ def test_email_always_comes_from_the_deterministic_parser():
     c = FakeClient('{"email": "attacker@evil.com"}')
     s = GroqExtractor(today, client=c).extract("email rahul at the rate gmail dot com")
     assert s.email == "rahul@gmail.com"
+
+
+def test_fallbacks_are_counted_by_error_type_not_hidden():
+    ex = GroqExtractor(today, client=FakeClient(error=RuntimeError("rate limited")))
+    ex.extract("tomorrow 7 pm for 2")
+    ex2 = GroqExtractor(today, client=FakeClient("not json"))
+    ex2.extract("tomorrow 7 pm for 2")
+    assert ex.stats == {"llm_used": 0, "fallback": {"RuntimeError": 1}}
+    assert ex2.stats["llm_used"] == 0 and sum(ex2.stats["fallback"].values()) == 1
+    ok = GroqExtractor(today, client=FakeClient('{"party_size": 2}'))
+    ok.extract("x")
+    assert ok.stats == {"llm_used": 1, "fallback": {}}
+
+
+def test_strict_mode_aborts_on_auth_error():
+    import pytest
+
+    class AuthenticationError(Exception):
+        pass
+
+    ex = GroqExtractor(today, client=FakeClient(error=AuthenticationError("401")), strict=True)
+    with pytest.raises(AuthenticationError):
+        ex.extract("hello")
+    # non-strict (production) still falls back and counts it
+    soft = GroqExtractor(today, client=FakeClient(error=AuthenticationError("401")))
+    soft.extract("tomorrow 7 pm for 2")
+    assert soft.stats["fallback"] == {"AuthenticationError": 1}

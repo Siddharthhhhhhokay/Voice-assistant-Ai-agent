@@ -120,7 +120,7 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
         for r in restaurants:
             res = tools.call("check_availability", {"restaurant_id": r["id"], "date": slots["date"],
                                                     "time": slots["time"], "party_size": slots["party_size"]})
-            log = log + [("check_availability", res.ok, res.error.code if res.error else None)]
+            log = log + [("check_availability", res.ok, res.error.code if res.error else res.data["reason"])]
             if not res.ok:
                 code = res.error.code
                 if code == "date_in_past":
@@ -242,4 +242,4 @@ class BookingAgent:
         out = self.graph.invoke({"session_id": session_id, "user_text": text},
                                 config={"configurable": {"thread_id": session_id}})
         return {"reply": out["reply"], "stage": out.get("stage", "collecting"), "booking": out.get("booking"),
-                "tool_log": out.get("tool_log", [])}
+                "asking": out.get("asking"), "tool_log": out.get("tool_log", [])}

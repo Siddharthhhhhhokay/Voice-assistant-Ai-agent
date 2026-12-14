@@ -9,8 +9,6 @@ import re
 from datetime import date
 from typing import Optional
 
-from pydantic import ValidationError
-
 from backend.agent.nlu import RuleExtractor, extract_email
 from backend.agent.schemas import Slots
 
@@ -26,10 +24,15 @@ The agent last asked about: {asking}."""
 
 
 class GroqExtractor:
-    def __init__(self, today=date.today, client=None):
+    # errors that mean the run is not measuring Groq at all
+    FATAL = ("AuthenticationError", "PermissionDeniedError")
+
+    def __init__(self, today=date.today, client=None, strict=False):
         self.today = today
         self.rules = RuleExtractor(today)
         self._client = client
+        self.strict = strict  # evals set this: abort on auth errors instead of silently using the rules
+        self.stats = {"llm_used": 0, "fallback": {}}  # fallback reasons are error type names only
 
     def _get_client(self):
         if self._client is None:
@@ -50,8 +53,13 @@ class GroqExtractor:
             raw = re.sub(r"```(?:json)?", "", raw).strip()
             data = json.loads(raw)
             llm = Slots.model_validate({k: v for k, v in data.items() if v is not None})
-        except (ValidationError, ValueError, KeyError, Exception):  # any failure: use the rules, never crash a turn
+        except Exception as e:  # any failure: use the rules, never crash a turn (but count it)
+            name = type(e).__name__
+            if self.strict and name in self.FATAL:
+                raise
+            self.stats["fallback"][name] = self.stats["fallback"].get(name, 0) + 1
             return base
+        self.stats["llm_used"] += 1
         merged = base.model_dump()
         for k, v in llm.model_dump().items():
             if v not in (None, False) and k != "email":
