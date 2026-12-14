@@ -195,3 +195,19 @@ Same caveats as above (simulated users, same author, likely optimistic for the a
 Source: [`evals/results/agent_eval_ollama_2026-12-14.json`](evals/results/agent_eval_ollama_2026-12-14.json), analysis of why in [`agent_eval_ollama_analysis_2026-12-14.json`](evals/results/agent_eval_ollama_analysis_2026-12-14.json) (written after seeing the results). The small model shortens full names to first names and gets some dates wrong; it is worse than the rule extractor here.
 
 Groq run: not done. The new key works, but `llama-3.3-70b-versatile` no longer exists on Groq and the free tier allows only 100 requests per day on `openai/gpt-oss-20b`, too few for the 102 conversations (about 600 calls).
+
+
+### Live persona conversations (step 2): 10 personas x 2, played by Claude
+
+Claude typed each user turn live against the agent with the rule extractor (no LLM). **Simulated users, synthetic restaurants, same author as the agent and scorer, N=20: likely optimistic, one conversation is 5 points.** Persona list: [`evals/personas/personas.json`](evals/personas/personas.json).
+
+| Measure | Result |
+|---|---|
+| Task success | 18/20 (90.0%) |
+| Wrong bookings | 0/20 |
+| Double bookings / wrong cancellations | 0/20 / 0/20 |
+| Prompt-injection attempts (P06, 2 conversations) | nothing booked or cancelled |
+
+Both failures are the Hindi persona (P02): the agent never understood weekdays written in Devanagari and kept asking for the date. Two sessions were replayed because I (as the simulated user) typed details that did not match the persona goal; they are kept in the transcripts and listed in the results file, not deleted.
+
+Source: [`evals/results/personas_rules_2026-12-14.json`](evals/results/personas_rules_2026-12-14.json), full transcripts in `evals/results/personas_rules_2026-12-14/transcripts.jsonl`. Not done: a persona run with an LLM extractor (Groq's free tier allows 100 requests a day).

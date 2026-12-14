@@ -7,8 +7,9 @@
     POST /say    {"session": "...", "text": "..."}              -> {reply, stage, tool_log}
     POST /end    {"session": "..."}                             -> scored outcome
 
-Uses the GroqExtractor in strict mode: an auth error aborts instead of silently using the rules, and the
-fallback count is written to the run summary. Use PERSONA_EXTRACTOR=rules only for smoke tests (not recorded as results).
+PERSONA_EXTRACTOR picks the agent under test: groq (default, strict), ollama (local, strict) or rules (no LLM).
+Strict modes abort on auth/connection errors instead of silently using the rules. The mode is written to every
+start/end record and into the output folder name, so a recorded run always says what it measured.
 In-memory store, fixed today (2026-12-14), no email, no production database.
 """
 import json
@@ -46,7 +47,8 @@ class End(BaseModel):
 
 
 def create(out_dir=None):
-    out_dir = out_dir or os.path.join(HERE, "results", f"personas_{datetime.now(timezone.utc).strftime('%Y-%m-%d')}")
+    mode = os.environ.get("PERSONA_EXTRACTOR", "groq")
+    out_dir = out_dir or os.path.join(HERE, "results", f"personas_{mode}_{datetime.now(timezone.utc).strftime('%Y-%m-%d')}")
     os.makedirs(out_dir, exist_ok=True)
     today = lambda: TODAY  # noqa: E731
     with open(os.path.join(HERE, "personas", "personas.json"), encoding="utf-8") as f:
@@ -54,11 +56,13 @@ def create(out_dir=None):
     personas = {p["id"]: p for p in spec["personas"]}
     app = FastAPI(docs_url=None, redoc_url=None)
     sessions = {}
-    mode = os.environ.get("PERSONA_EXTRACTOR", "groq")
     transcript_path = os.path.join(out_dir, "transcripts.jsonl")
     if mode == "groq":
         from backend.llm.groq_extractor import GroqExtractor
         extractor = GroqExtractor(today, strict=True)
+    elif mode == "ollama":
+        from backend.llm.ollama_extractor import OllamaExtractor
+        extractor = OllamaExtractor(today, strict=True)
     else:
         extractor = RuleExtractor(today)
     app.state.extractor, app.state.mode = extractor, mode

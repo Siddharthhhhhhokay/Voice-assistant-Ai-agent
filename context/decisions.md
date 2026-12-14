@@ -45,3 +45,8 @@ One entry per choice: date, decision, why, alternatives rejected.
 - Only free options are used: Groq free tier and a local Ollama model (already installed, no download). Groq `GROQ_MODEL` is now configurable, default `openai/gpt-oss-20b`, `reasoning_effort=low`. Two Groq calls spent so far in this step (4 including the probes).
 - Local `llama3.2:3b` ran the full 102-conversation eval (about 640 s, 519 model calls, 0 fallbacks): 24/102 success, 74/102 wrong bookings, mainly first-name-only names and some wrong dates. The merge policy lets the LLM override correct rule results; not changed. Step 3 compares a fine-tuned model with "Groq LLaMA": that model is gone, so the comparison needs a different Groq baseline (decide in step 3).
 - One gpt-oss-20b extraction sample read "saade aath baje raat" as 18:30 instead of 20:30. One sample only, not a result.
+
+## 2026-12-14: Personas played with the rules agent
+- Played 10 personas x 2 live (Claude as the user) against the rule-extractor agent, because Groq's free tier (100 requests/day) cannot cover live play and the local 3B model was already shown to be worse. Result: 18/20 success, 0 wrong bookings, 0 double bookings, injection attempts changed nothing. Recorded in `evals/results/personas_rules_2026-12-14.json`.
+- My simulated-user mistakes (wrong name or time typed vs the persona goal) were caught by the scorer in 2 conversations; I replayed them and kept both records, flagged. Lesson: read the persona goal before typing, the harness does not show it.
+- Findings are reported, not patched, so the sets stay held out: Devanagari weekdays, "10 of us", "ke naam se" -> "Se", yes phrases rejected, full-slot alternatives not nearest the requested time, unavailable cuisine ignored silently.
