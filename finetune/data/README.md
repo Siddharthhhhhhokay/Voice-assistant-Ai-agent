@@ -1,0 +1,15 @@
+# Intent + slot dataset (step 3)
+
+**Synthetic.** Built by `finetune/build_dataset.py` from templates and word pools written by Claude, plus 61 hand-written test messages. No real users, no real speech. Labels are the values the generator chose, not the output of any extractor.
+
+| Split | Examples | Source |
+|---|---|---|
+| train | 1800 | templates, train pools |
+| val | 240 | templates, train pools (closed phrase pools such as yes/no may repeat train phrases; open-ended text never does) |
+| test | 361 | 300 from templates with **different template families, names and yes/no/other phrases** than train/val, plus 61 hand-written |
+
+Task: given today's date (fixed 2026-12-14, a Monday), the slot the assistant just asked about (or none) and the user's message, output `{"intent": ..., "slots": {...}}`. Intents: book, answer_slot, change_detail, confirm_yes, confirm_no, cancel, other. Slots: city, cuisine, date (ISO), time (HH:MM), party_size, customer_name, email, booking_id. Languages: English, Hindi (Devanagari), Hinglish.
+
+Checks the build enforces: no test message text in train/val; no test-pool name in train/val; hand-written test texts not in train/val.
+
+Limits: test messages in the template part share the generator's overall style, so an accuracy on them is likely higher than on real users; the 61 hand-written ones are the harder part and are reported separately. Intent mix is skewed to `book`; `change_detail` has only a few examples in val. Counts: see `stats.json`. The test split was not looked at while writing the training templates beyond writing its own pools, and must not be used for training or tuning.
