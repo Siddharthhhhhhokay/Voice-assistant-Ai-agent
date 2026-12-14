@@ -11,3 +11,11 @@ One entry per choice: date, decision, why, alternatives rejected.
 - Secrets handling (gitignore, untrack `.env`, remove hardcoded keys, rotate) is proposed but not done. Why: needs your yes; key rotation is yours.
 - Nothing pushed. Why: secrets are in git history and the remote name differs from the `gh` repo name.
 - The audit ran no code. Why: server start and several scripts touch production Atlas, Groq quota and real email.
+
+## 2026-12-14: Decisions after the audit (user answers)
+- Secrets: fixed now (commit ae8a43a). `.env` untracked, `.gitignore` and `.env.example` added, hardcoded Groq, Mongo and OpenWeather values replaced by env vars after checking they equalled the `.env` values. Why: keys in git. Not done: rotation (user) and history rewrite. Alternatives rejected: rewriting history (repo is private; rotation is enough).
+- Remote is `siddharth-makwana/Voice-assistant-Ai-agent`; `origin` updated. Nothing pushed.
+- Simulated users: Claude plays them in-session, Groq free tier runs the agent. Why: no API cost. Consequence: personas are not independent of the author, so say "Claude-simulated" and record that on every result.
+- Layout: `client/` and `server/` stay; Python `backend/` beside them.
+- Cleanup commit cd93ab3: untracked `server/node_modules`, removed dead VoiceAgent copies and fix scripts, fixed README markers. All stay in git history.
+- Python 3.12.15 via uv in `.venv` (git-ignored).

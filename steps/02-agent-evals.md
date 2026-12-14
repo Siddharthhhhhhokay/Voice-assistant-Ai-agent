@@ -9,6 +9,6 @@
 ## Simulated users
 - Write N Claude-simulated user personas in evals/personas/ (pick N before running, e.g. 20): language mix,
   patience, how vague they are, whether they change their mind or try to break the agent.
-- Each persona runs several full conversations against the live agent (Groq free tier), not scripted turns.
+- Claude, in the session, plays each persona turn by turn against the live agent (Groq free tier); no API cost for the user side. These are not scripted turns, and each transcript is saved.
 - Report per-persona and overall task success, turns to complete, wrong bookings.
 - Record N exactly in the results file. The resume says that exact N, "simulated", never "N+".

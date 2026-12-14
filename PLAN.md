@@ -46,10 +46,13 @@ Changes from the first layout: `frontend/` is `client/`; added `server/`; the re
 | 5 | Opik free tier limits. Traces must not carry keys or emails. Attack set is written by us, so the block rate is only on our set. |
 | 6 | Resume bullets can only use numbers that exist in `evals/results/`. Secrets in git history must be dealt with before any public push. |
 
-## Open decisions (need your answer)
-1. Secrets: add a root `.gitignore`, untrack `.env` (`git rm --cached`), add `.env.example`, and remove hardcoded keys from server files? The keys already in git history should be rotated by you. Nothing was changed yet.
-2. Push: `origin` is `Siddharthhhhhhokay/Voice-assistant-Ai-agent`; `gh` reports the repo as `siddharth-makwana/Voice-assistant-Ai-agent` (private). Which should be the remote? Nothing has been pushed.
-3. Simulated personas: use Groq/Gemini free tier as the simulated user instead of Claude (CLAUDE.md says free tiers only)?
-4. Layout: keep `client/` and `server/` in place and add a new Python `backend/` as above?
-5. Cleanup: remove tracked `server/node_modules`, dead VoiceAgent copies and the one-off fix scripts, and fix the README conflict markers, in a separate commit?
-6. Which Python (3.10+) to use for the venv: install via Homebrew or pyenv?
+## Decisions made (2026-12-14, see context/decisions.md)
+1. Secrets fixed: `.gitignore`, `.env` untracked, `.env.example`, keys read from env. Old values are still in git history: **rotate the Groq key, Mongo password, OpenWeather key and Gmail app password yourself.**
+2. Remote: `origin` = `siddharth-makwana/Voice-assistant-Ai-agent`. Nothing pushed yet.
+3. Simulated users are played by Claude in the session (no API cost). The agent under test uses Groq free tier. The resume says "Claude-simulated".
+4. `client/` and `server/` stay; new Python `backend/` beside them.
+5. Cleanup done as its own commit.
+6. Python 3.12.15 in `.venv` (created with uv, git-ignored).
+
+## Still open
+- Remaining hygiene found in the audit, not yet fixed: `parse.js` returns stack traces to the client; `/api/ai` is an open Groq proxy; request bodies (with emails) are logged; client shows `DEBUG:` messages. Fix when step 1 touches these routes, or say if you want it sooner.

@@ -11,3 +11,8 @@ Each session adds: date, step, what was done, results files written, what's next
 - Key findings: `.env` tracked in git with no `.gitignore`; keys hardcoded in server files; no idempotency; confirm step set but never read in the voice flow; daily limit not enforced; no restaurant data; STT is browser-only.
 - Results files: none.
 - Next: your go-ahead and answers to the open decisions in `PLAN.md`, then step 1.
+
+## 2026-12-14: Post-audit fixes (your answers)
+- Secrets fix commit, then separate cleanup commit; origin set to siddharth-makwana repo; Python 3.12.15 venv in `.venv`. Nothing pushed. Results files: none.
+- Server files were syntax-checked with `node --check` only; the server was not started. Behaviour should be unchanged because env values matched the old hardcoded ones.
+- Next: your go-ahead for step 1.
