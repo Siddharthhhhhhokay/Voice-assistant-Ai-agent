@@ -40,3 +40,8 @@ Each session adds: date, step, what was done, results files written, what's next
 ## 2026-12-14: Step 2 personas
 - Played all 20 persona conversations live against the rules agent: 18/20 success, 0 wrong bookings. Two failures (both P02: Hindi weekday words and day-number dates not understood). Two sessions replayed after my own simulator errors; one early end record excluded. Results: `evals/results/personas_rules_2026-12-14.json`.
 - Not done: Groq or local-LLM persona run; fixing the findings. Step 2 awaits your review.
+
+## 2026-12-14: Fixes, replays, step 3 data
+- Fixed the eval findings (Hindi dates, names, cuisine in email, yes phrases incl. "yes, that works"). Rules rerun 102/102, local 3B unchanged at 24/102 (74/102 wrong bookings), persona replay 5/5: all regression checks, not held out. Results: `*_postfix_2026-12-14.json`.
+- Step 3 data: intent+slot set with `check_availability` (train 1800, val 240, test 306), plus your 58-utterance Hinglish held-out set (test only). Zomato Bangalore seed (300 restaurants) built, not wired in; licence unverified. Step 5 injection set written, not run.
+- Not done: Groq eval, training, injection run, Hinglish held-out date normalisation and `area` slot. Pushed to origin.

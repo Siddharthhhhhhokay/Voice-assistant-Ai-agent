@@ -197,6 +197,22 @@ Source: [`evals/results/agent_eval_ollama_2026-12-14.json`](evals/results/agent_
 Groq run: not done. The new key works, but `llama-3.3-70b-versatile` no longer exists on Groq and the free tier allows only 100 requests per day on `openai/gpt-oss-20b`, too few for the 102 conversations (about 600 calls).
 
 
+### After the fixes (same 102 conversations, rerun)
+
+Bugs found by the evals above were fixed afterwards, so **these are regression checks, not held-out scores**: the conversations are the ones that exposed the bugs. Same simulated-user caveats.
+
+| Extractor | Task success | Tool-call accuracy | Wrong bookings |
+|---|---|---|---|
+| Rules, before fixes | 95/102 | 183/183 | 7/102 |
+| Rules, after fixes | 102/102 | 183/183 | 0/102 |
+| Local `llama3.2:3b`, before fixes | 24/102 | 165/183 | 74/102 |
+| Local `llama3.2:3b`, after fixes | 24/102 | 165/183 | 74/102 |
+
+The fixes did not help the small model: in the LLM modes the model's value overrides the rule value (the merge rule is unchanged), so its first-name-only names win. Sources: [`agent_eval_rules_postfix_2026-12-14.json`](evals/results/agent_eval_rules_postfix_2026-12-14.json), [`agent_eval_ollama_postfix_2026-12-14.json`](evals/results/agent_eval_ollama_postfix_2026-12-14.json).
+
+Persona replay after the fixes (P02 x2, P04-0, P05-0, P10-1): 5/5 success, 0 wrong bookings. Also a regression check on conversations picked because they failed; see [`personas_rules_postfix_2026-12-14.json`](evals/results/personas_rules_postfix_2026-12-14.json).
+
+
 ### Live persona conversations (step 2): 10 personas x 2, played by Claude
 
 Claude typed each user turn live against the agent with the rule extractor (no LLM). **Simulated users, synthetic restaurants, same author as the agent and scorer, N=20: likely optimistic, one conversation is 5 points.** Persona list: [`evals/personas/personas.json`](evals/personas/personas.json).
