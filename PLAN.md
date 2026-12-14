@@ -3,7 +3,7 @@
 | Step | What | Resume number it produces | Status |
 |---|---|---|---|
 | 0 | Audit the current repo and fit this plan to it | none | done 2026-12-14 (awaiting go-ahead) |
-| 1 | LangGraph booking agent with typed tools, confirm step, idempotent booking | (feeds step 2) | todo |
+| 1 | LangGraph booking agent with typed tools, confirm step, idempotent booking | (feeds step 2) | built, 142 tests pass, awaiting your review |
 | 2 | Agent eval set: ~100 EN/HI/Hinglish conversations + N Claude-simulated user personas | task success %, tool-call accuracy %, wrong-booking rate | todo |
 | 3 | LoRA fine-tune a small model for intent + slot extraction | accuracy vs Groq LLaMA, latency, cost | todo |
 | 4 | Hinglish speech: Whisper vs current speech-to-text | word error rate % | todo |

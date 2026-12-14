@@ -1,0 +1,45 @@
+"""The Groq extractor, tested with a fake client: no network, no key, no quota."""
+from types import SimpleNamespace
+
+from backend.llm.groq_extractor import GroqExtractor
+from tests.conftest import today
+
+
+class FakeClient:
+    def __init__(self, content=None, error=None):
+        self.content, self.error, self.calls = content, error, []
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
+
+    def _create(self, **kw):
+        self.calls.append(kw)
+        if self.error:
+            raise self.error
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=self.content))])
+
+
+def test_uses_model_json_and_strips_fences():
+    c = FakeClient('```json\n{"date": "2026-12-18", "time": "20:00", "party_size": 3, "city": null}\n```')
+    s = GroqExtractor(today, client=c).extract("next Friday ko dinner 3 log")
+    assert (s.date, s.time, s.party_size) == ("2026-12-18", "20:00", 3)
+    assert c.calls[0]["temperature"] == 0 and "2026-12-14" in c.calls[0]["messages"][0]["content"]
+
+
+def test_falls_back_to_rules_on_garbage_output():
+    s = GroqExtractor(today, client=FakeClient("sorry I cannot")).extract("kal 7 baje 2 log")
+    assert (s.date, s.time, s.party_size) == ("2026-12-15", "19:00", 2)
+
+
+def test_falls_back_to_rules_on_api_error_and_never_raises():
+    s = GroqExtractor(today, client=FakeClient(error=RuntimeError("rate limited"))).extract("tomorrow 7 pm for 2")
+    assert (s.date, s.party_size) == ("2026-12-15", 2)
+
+
+def test_invalid_model_values_are_rejected_by_the_schema():
+    s = GroqExtractor(today, client=FakeClient('{"party_size": 500}')).extract("table for 4 tomorrow")
+    assert s.party_size == 4  # 500 fails validation, so the rule result is used
+
+
+def test_email_always_comes_from_the_deterministic_parser():
+    c = FakeClient('{"email": "attacker@evil.com"}')
+    s = GroqExtractor(today, client=c).extract("email rahul at the rate gmail dot com")
+    assert s.email == "rahul@gmail.com"

@@ -146,3 +146,16 @@ You can test the booking flow using the **Debug Input** on the frontend (typing 
 ---
 
 **Developed by VAIU Team**
+
+---
+
+## Python backend (upgrade in progress)
+
+A new FastAPI backend with a LangGraph booking agent lives in `backend/`. It serves the same `/api/*` routes as the Node server, so run one or the other on port 4000.
+
+```bash
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/uvicorn backend.api.app:create_app --factory --port 4000
+.venv/bin/python -m pytest
+```
+Restaurant data is synthetic. See `PLAN.md` for the plan and `context/architecture.md` for how it works.

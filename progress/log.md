@@ -16,3 +16,11 @@ Each session adds: date, step, what was done, results files written, what's next
 - Secrets fix commit, then separate cleanup commit; origin set to siddharth-makwana repo; Python 3.12.15 venv in `.venv`. Nothing pushed. Results files: none.
 - Server files were syntax-checked with `node --check` only; the server was not started. Behaviour should be unchanged because env values matched the old hardcoded ones.
 - Next: your go-ahead for step 1.
+
+## 2026-12-14: Step 1 LangGraph agent (built, awaiting review)
+- Built `backend/` (store, seed data, schemas, four tools, confirm gate, LangGraph agent, rule and Groq extractors, FastAPI routes). Fixed Node `/api/ai`, `parse.js` traces and logged bodies.
+- Tests: 142 pass (`.venv/bin/python -m pytest`): each tool, the confirm gate, retry without double-booking (lost response, double click, 12 concurrent retries, 15 concurrent bookings, two connections to one file), slot taken mid-chat, EN/HI/Hinglish flows, hygiene checks. I also broke the gate, the idempotency lookup, the yes check, the confirm edge and the retry on purpose; each time tests failed, then I restored the code.
+- Checked by hand: started the real server on a spare port, created a booking, read the month availability, confirmed `/api/ai` is 404 and the access log shows no bodies.
+- Not checked: the React client was not run against the new backend (only response shapes compared with the client code); no live Groq call; Node server not started; emails not ported.
+- Results files: none. No resume number from this step.
+- Next: your review, then step 2.

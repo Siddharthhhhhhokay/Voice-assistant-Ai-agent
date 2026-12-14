@@ -82,3 +82,31 @@ Repo hygiene
 15. 2,671 files under `server/node_modules` are tracked.
 16. Dead files: three `VoiceAgent` copies, root `fix_*`, `repair_*`, `restore_*`, `apply_email_patches.js`, `debug_instructions.txt`, and `server/fix_*.js`.
 17. The client has `DEBUG:` messages shown to the user in the weather flow.
+
+---
+
+# Step 1 additions (2026-12-14)
+
+New Python backend in `backend/`, beside the untouched `client/` and `server/`. Run it instead of the Node server (same port the client proxies to):
+```
+.venv/bin/uvicorn backend.api.app:create_app --factory --port 4000
+.venv/bin/python -m pytest
+```
+Database: SQLite (`VAIU_DB` path, default in-memory). It never touches Atlas. Restaurants are 12 synthetic seed rows (`backend/booking/seed.py`).
+
+```
+user text -> LangGraph (backend/agent/graph.py), one invocation per turn, state kept per session
+  route -> understand (extractor: Groq with rule fallback) -> plan (search_restaurants, check_availability)
+        -> shows proposal, stage=awaiting_confirm
+  next turn: route -> confirm (classify yes/no/unclear; any changed detail voids the proposal)
+        -> book (only on a clear yes) -> tools.book -> store.book (one BEGIN IMMEDIATE transaction)
+```
+- **Confirm gate:** two layers. The graph reaches `book` only from the confirm node's yes edge. The `book` tool also refuses unless `ConfirmationGate` holds a confirmation for exactly that proposal hash. Unclear replies such as "haan, par time badal do" never count as yes.
+- **Idempotency:** key = hash(session, proposal). A partial unique index on confirmed rows plus the in-transaction lookup make a retry return the original booking (`replayed: true`). Retrying the same key after a cancel books again (new confirmed row allowed).
+- **Capacity:** 5 per slot and 10 per day per restaurant, both enforced, atomically.
+- **Validation:** every tool input is a Pydantic model (`extra="forbid"`); errors list field names and messages, never input values.
+- **Cancel:** needs booking id and the booking's email. Wrong id and wrong email give the same answer.
+
+Audit findings addressed in the new backend and Node server: no `/api/ai` proxy (Node route deleted); error responses carry no trace or message; request bodies and emails are not logged (Node `parse.js` and `bookings.js` too); idempotency; atomic capacity; daily limit enforced; server-side confirm gate on the agent path; cancel needs the booking email; dates are plain `YYYY-MM-DD` strings (no timezone shift).
+
+Not done in the new backend: customer and owner emails (the Node server still sends them), and the agent's cancel path has no separate confirm turn.

@@ -19,3 +19,15 @@ One entry per choice: date, decision, why, alternatives rejected.
 - Layout: `client/` and `server/` stay; Python `backend/` beside them.
 - Cleanup commit cd93ab3: untracked `server/node_modules`, removed dead VoiceAgent copies and fix scripts, fixed README markers. All stay in git history.
 - Python 3.12.15 via uv in `.venv` (git-ignored).
+
+## 2026-12-14: Step 1 design (built, awaiting review)
+- Python backend in `backend/` serves the client's existing `/api/*` shapes; client unchanged. Why: keep the app working. Rejected: editing the client.
+- SQLite store with BEGIN IMMEDIATE transactions and a partial unique index on the idempotency key. Why: local, free, atomic. Rejected: Mongo (production data), in-memory dict (not safe across connections).
+- Confirm gate in the graph and again in the book tool (proposal hash). Why: a graph or LLM mistake must not book. A reply counts as yes only if it is a clear affirmative with nothing else.
+- The old form's Send button posts to `/api/bookings`; that explicit click counts as the confirmation on that route, and the key comes from the payload so a double click books once. **Needs your review**: it is the one path that is not a spoken confirm turn.
+- Cancel requires the booking's email (the old API had none). Changes the API; the client has no cancel UI. `GET /api/bookings` masks emails.
+- Slot-full responses suggest alternative times on the same day (old app suggested dates in the month and emailed the user). Emails not ported yet.
+- Agent cancel has no separate confirm turn. Open question for you.
+- `/api/weather` now returns `reason` equal to `seating`; the client compares `reason === "indoor"`, which the old Node `reason` text never matched, so seating advice in Hindi/English was always "outdoor" text before.
+- Groq extractor (`backend/llm/groq_extractor.py`) always merges with the rule extractor and takes email only from the deterministic parser. Tested with a fake client only: no live Groq call was made and no quota used.
+- Node fixes: removed `routes/ai.js` and its mount (client never called it); parse.js returns a generic error; bodies and error objects are no longer logged.
