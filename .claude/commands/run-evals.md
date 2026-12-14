@@ -1,0 +1,1 @@
+Run all evals. Save each result as a dated JSON in evals/results/ that says how it was measured. Update the README results table from those files only. Report anything that got worse compared with the previous results.

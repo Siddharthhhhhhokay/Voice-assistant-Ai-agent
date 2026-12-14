@@ -1,0 +1,1 @@
+Read CLAUDE.md, PLAN.md, progress/log.md and context/decisions.md. Do the next step marked `todo` in PLAN.md, following its file in steps/. Update PLAN.md and progress/log.md (and context/decisions.md if you decided anything). Then stop for review.
