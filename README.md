@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # 🎙️ VAIU - Voice AI Restaurant Booking Agent
 
 A full-stack MERN application that uses an intelligent Voice AI agent to handle restaurant table bookings. The agent supports natural language conversations in **English** and **Hindi**, integrates with real-time weather data, manages a visual calendar, and sends automated email confirmations.
@@ -147,7 +146,3 @@ You can test the booking flow using the **Debug Input** on the frontend (typing 
 ---
 
 **Developed by VAIU Team**
-=======
-# Voice-assistant-Ai-agent
-VAIU is a smart Voice AI agent for restaurant bookings, powered by MERN &amp; Groq (Llama 3). It understands English &amp; Hindi, managing reservations via natural conversation. Key features: real-time availability checks, weather integration, visual calendar, and automated email confirmations for both customers and owners.
->>>>>>> 5786848bbb53b6a09d2a41105a7dc8762725b1e3
