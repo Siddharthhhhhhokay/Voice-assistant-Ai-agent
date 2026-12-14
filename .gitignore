@@ -19,3 +19,8 @@ __pycache__/
 .claude/worktrees/
 
 backend/data/
+
+# large raw datasets, never commit (seed_data/build_zomato_seed.py reads them in place)
+zomato*.csv
+*.csv.zip
+data/raw/
