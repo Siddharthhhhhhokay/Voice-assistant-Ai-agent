@@ -151,8 +151,22 @@ def main():
         label = "rules (deterministic RuleExtractor, no LLM)"
     started = time.time()
     results = []
+    stopped = None
+    if args.extractor == "groq":  # interleave languages so a quota stop still covers all three
+        by = {l: [c for c in convs if c["language"] == l] for l in ("en", "hi", "hinglish")}
+        convs = [c for grp in zip(*by.values()) for c in grp]
     for conv in convs:
-        results.append(run_conversation(conv, factory, today))
+        try:
+            results.append(run_conversation(conv, factory, today))
+        except Exception as e:  # noqa: BLE001
+            if type(e).__name__ != "DailyLimitReached":
+                raise
+            stopped = {"reason": "Groq free-tier rate/daily limit", "cut_off_id": conv["id"],
+                       "note": "this conversation was cut off mid-way: it is NOT scored and NOT counted as a failure"}
+            print(f"Rate limit reached at {conv['id']}; stopping cleanly with {len(results)} finished conversations.")
+            break
+    if not results:
+        sys.exit("No conversation finished; nothing to record.")
     by_lang = {lang: aggregate([r for r in results if r["language"] == lang]) for lang in ("en", "hi", "hinglish")}
     by_scn = defaultdict(list)
     for r in results:
@@ -185,6 +199,9 @@ def main():
         "failures": [{"id": r["id"], "scenario": r["scenario"], "violations": r["violations"], "new_confirmed": r["new_confirmed"]}
                      for r in results if not r["success"]],
         "seconds": round(time.time() - started, 1),
+        "completed_ids": [r["id"] for r in results],
+        "not_run_ids": [c["id"] for c in convs if c["id"] not in {r["id"] for r in results}],
+        "stopped_early": stopped,
     }
     os.makedirs(args.out, exist_ok=True)
     tag = f"agent_eval_{args.extractor}{'_' + args.tag if args.tag else ''}_{stamp}"

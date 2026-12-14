@@ -24,9 +24,13 @@ cancel (true only if the user wants to cancel a booking).
 The agent last asked about: {asking}."""
 
 
+class DailyLimitReached(Exception):
+    """Raised in strict mode when the free-tier quota is used up; the eval stops and records finished ids."""
+
+
 class GroqExtractor:
     # errors that mean the run is not measuring Groq at all
-    FATAL = ("AuthenticationError", "PermissionDeniedError")  # also a dead local server, see OllamaExtractor
+    FATAL = ("AuthenticationError", "PermissionDeniedError", "DailyLimitReached")  # also a dead local server, see OllamaExtractor
 
     def __init__(self, today=date.today, client=None, strict=False):
         self.today = today
@@ -43,6 +47,20 @@ class GroqExtractor:
         return self._client
 
     def _complete(self, system: str, user: str) -> str:
+        import time
+        for attempt in range(4):
+            try:
+                return self._complete_once(system, user)
+            except Exception as e:  # noqa: BLE001
+                if type(e).__name__ != "RateLimitError" or not self.strict:
+                    raise
+                msg = str(e).lower()
+                if "per day" in msg or "tokens per day" in msg or attempt == 3:
+                    raise DailyLimitReached(type(e).__name__) from None  # stop the run cleanly
+                time.sleep(20 * (attempt + 1))  # per-minute limit: wait and retry the same call
+        raise DailyLimitReached("RateLimitError")
+
+    def _complete_once(self, system: str, user: str) -> str:
         resp = self._get_client().chat.completions.create(
             model=MODEL, temperature=0, max_tokens=1200, reasoning_effort="low",
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],

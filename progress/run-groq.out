@@ -1,0 +1,6 @@
+About to make roughly 612 Groq free-tier calls (about 6 per conversation). Free tier allows 100 requests per day on this model.
+Rate limit reached at hinglish-005; stopping cleanly with 14 finished conversations.
+agent_eval_groq_2026-12-14: task success 8/14, tool-call 22/28, wrong-booking 3/14
+  en: success 3/5  tool 10/10  wrong 2/5
+  hi: success 2/5  tool 4/10  wrong 0/5
+  hinglish: success 3/4  tool 8/8  wrong 1/4
