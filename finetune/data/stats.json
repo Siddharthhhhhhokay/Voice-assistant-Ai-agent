@@ -2,17 +2,17 @@
  "train": {
   "n": 1800,
   "by_intent": {
-   "book": 1021,
+   "book": 1022,
    "answer_slot": 241,
    "change_detail": 156,
-   "confirm_yes": 82,
+   "confirm_yes": 81,
    "confirm_no": 54,
    "cancel": 196,
    "other": 50
   },
   "by_language": {
-   "en": 573,
-   "hinglish": 550,
+   "en": 574,
+   "hinglish": 549,
    "hi": 677
   }
  },

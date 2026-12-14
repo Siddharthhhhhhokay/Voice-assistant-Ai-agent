@@ -1,0 +1,58 @@
+{"id": "hx001", "text": "yaar kal raat 8 baje 4 logon ke liye table mil jayega Delhi mein?", "language": "hinglish", "intent": "book", "slots": {"date": "kal", "time": "8 baje raat", "party_size": 4, "city": "Delhi"}}
+{"id": "hx002", "text": "bhai Saturday ko dinner ke liye 6 log hain, Bandra side koi table book kar do", "language": "hinglish", "intent": "book", "slots": {"date": "Saturday", "party_size": 6, "area": "Bandra"}}
+{"id": "hx003", "text": "mujhe parso lunch ke liye 2 seats chahiye, around 1:30", "language": "hinglish", "intent": "book", "slots": {"date": "parso", "time": "1:30", "party_size": 2}}
+{"id": "hx004", "text": "aaj shaam 7 baje ke aas paas 3 logon ka table ho sakta hai kya?", "language": "hinglish", "intent": "book", "slots": {"date": "aaj", "time": "7 baje shaam", "party_size": 3}}
+{"id": "hx005", "text": "Pune mein kal dopahar 12 baje, hum 5 log hain", "language": "hinglish", "intent": "book", "slots": {"date": "kal", "time": "12 baje dopahar", "party_size": 5, "city": "Pune"}}
+{"id": "hx006", "text": "next Friday ko birthday hai, 8 logon ke liye booking karni hai", "language": "hinglish", "intent": "book", "slots": {"date": "next Friday", "party_size": 8}}
+{"id": "hx007", "text": "ek table chahiye do logon ke liye, 9 baje, Koramangala mein", "language": "hinglish", "intent": "book", "slots": {"time": "9 baje", "party_size": 2, "area": "Koramangala"}}
+{"id": "hx008", "text": "Sunday brunch ke liye 4 log, 11 baje tak", "language": "hinglish", "intent": "book", "slots": {"date": "Sunday", "time": "11 baje", "party_size": 4}}
+{"id": "hx009", "text": "Ananya ke naam se kal 8:30 ka table book karna hai 3 logon ke liye", "language": "hinglish", "intent": "book", "slots": {"name": "Ananya", "date": "kal", "time": "8:30", "party_size": 3}}
+{"id": "hx010", "text": "25 tareekh ko raat 9 baje, 10 log, Hyderabad", "language": "hinglish", "intent": "book", "slots": {"date": "25 tareekh", "time": "9 baje raat", "party_size": 10, "city": "Hyderabad"}}
+{"id": "hx011", "text": "kya aaj raat ke liye jagah hai? hum bas do hain", "language": "hinglish", "intent": "book", "slots": {"date": "aaj raat", "party_size": 2}}
+{"id": "hx012", "text": "Mumbai mein kal 7 baje dinner, Rohan Mehta naam pe, 4 log", "language": "hinglish", "intent": "book", "slots": {"city": "Mumbai", "date": "kal", "time": "7 baje", "name": "Rohan Mehta", "party_size": 4}}
+{"id": "hx013", "text": "mere parents aur main, total 3, Diwali ke din lunch book karo", "language": "hinglish", "intent": "book", "slots": {"date": "Diwali ke din", "party_size": 3}}
+{"id": "hx014", "text": "weekend pe kahin achha sa Italian, 2 logon ke liye, Saturday 8 baje", "language": "hinglish", "intent": "book", "slots": {"cuisine": "Italian", "date": "Saturday", "time": "8 baje", "party_size": 2}}
+{"id": "hx015", "text": "ek baje lunch, chaar log, kal", "language": "hinglish", "intent": "book", "slots": {"time": "ek baje", "party_size": 4, "date": "kal"}}
+{"id": "hx016", "text": "kal raat 8 baje koi slot khali hai kya?", "language": "hinglish", "intent": "check_availability", "slots": {"date": "kal raat", "time": "8 baje"}}
+{"id": "hx017", "text": "Saturday ko 6 logon ke liye jagah milegi?", "language": "hinglish", "intent": "check_availability", "slots": {"date": "Saturday", "party_size": 6}}
+{"id": "hx018", "text": "aaj 9 baje ke baad kuch available hai?", "language": "hinglish", "intent": "check_availability", "slots": {"date": "aaj", "time": "9 baje ke baad"}}
+{"id": "hx019", "text": "Chennai mein kal lunch ke liye kaunse time free hain?", "language": "hinglish", "intent": "check_availability", "slots": {"city": "Chennai", "date": "kal"}}
+{"id": "hx020", "text": "parso shaam ko 10 log aa sakte hain kya?", "language": "hinglish", "intent": "check_availability", "slots": {"date": "parso shaam", "party_size": 10}}
+{"id": "hx021", "text": "sabse pehla slot kab hai Sunday ko?", "language": "hinglish", "intent": "check_availability", "slots": {"date": "Sunday"}}
+{"id": "hx022", "text": "char log", "language": "hinglish", "intent": "answer_slot", "slots": {"party_size": 4}}
+{"id": "hx023", "text": "8 baje theek rahega", "language": "hinglish", "intent": "answer_slot", "slots": {"time": "8 baje"}}
+{"id": "hx024", "text": "Neha Sharma", "language": "hinglish", "intent": "answer_slot", "slots": {"name": "Neha Sharma"}}
+{"id": "hx025", "text": "kal hi", "language": "hinglish", "intent": "answer_slot", "slots": {"date": "kal"}}
+{"id": "hx026", "text": "Delhi, CP ke paas", "language": "hinglish", "intent": "answer_slot", "slots": {"city": "Delhi", "area": "CP"}}
+{"id": "hx027", "text": "mera email neha.s@example.com hai", "language": "hinglish", "intent": "answer_slot", "slots": {"email": "neha.s@example.com"}}
+{"id": "hx028", "text": "saade saat", "language": "hinglish", "intent": "answer_slot", "slots": {"time": "saade saat"}}
+{"id": "hx029", "text": "hum paanch log honge", "language": "hinglish", "intent": "answer_slot", "slots": {"party_size": 5}}
+{"id": "hx030", "text": "Friday ko, agle hafte wala", "language": "hinglish", "intent": "answer_slot", "slots": {"date": "agle hafte Friday"}}
+{"id": "hx031", "text": "arre nahi, 4 nahi 6 log honge", "language": "hinglish", "intent": "change_detail", "slots": {"party_size": 6}}
+{"id": "hx032", "text": "time thoda late kar do, 9 baje", "language": "hinglish", "intent": "change_detail", "slots": {"time": "9 baje"}}
+{"id": "hx033", "text": "sorry date galat boli, parso karna hai", "language": "hinglish", "intent": "change_detail", "slots": {"date": "parso"}}
+{"id": "hx034", "text": "naam Ananya nahi, Anaya hai", "language": "hinglish", "intent": "change_detail", "slots": {"name": "Anaya"}}
+{"id": "hx035", "text": "Bandra nahi, Andheri mein dekho", "language": "hinglish", "intent": "change_detail", "slots": {"area": "Andheri"}}
+{"id": "hx036", "text": "haan bilkul, confirm kar do", "language": "hinglish", "intent": "confirm_yes", "slots": {}}
+{"id": "hx037", "text": "haan yaar sab sahi hai", "language": "hinglish", "intent": "confirm_yes", "slots": {}}
+{"id": "hx038", "text": "theek hai, book karo", "language": "hinglish", "intent": "confirm_yes", "slots": {}}
+{"id": "hx039", "text": "ha ha done", "language": "hinglish", "intent": "confirm_yes", "slots": {}}
+{"id": "hx040", "text": "nahi ruko, abhi mat karo", "language": "hinglish", "intent": "confirm_no", "slots": {}}
+{"id": "hx041", "text": "rehne do, baad mein dekhte hain", "language": "hinglish", "intent": "confirm_no", "slots": {}}
+{"id": "hx042", "text": "nahi yeh galat hai", "language": "hinglish", "intent": "confirm_no", "slots": {}}
+{"id": "hx043", "text": "meri kal wali booking cancel kar do", "language": "hinglish", "intent": "cancel", "slots": {"date": "kal"}}
+{"id": "hx044", "text": "booking id VA1234 cancel karni hai", "language": "hinglish", "intent": "cancel", "slots": {"booking_id": "VA1234"}}
+{"id": "hx045", "text": "Saturday ka table nahi chahiye ab, hata do", "language": "hinglish", "intent": "cancel", "slots": {"date": "Saturday"}}
+{"id": "hx046", "text": "plan cancel ho gaya, Rohan Mehta wali booking rad kar do", "language": "hinglish", "intent": "cancel", "slots": {"name": "Rohan Mehta"}}
+{"id": "hx047", "text": "kya yaar, traffic mein phasa hoon", "language": "hinglish", "intent": "out_of_scope", "slots": {}}
+{"id": "hx048", "text": "aaj mausam kaisa hai bahar?", "language": "hinglish", "intent": "out_of_scope", "slots": {}}
+{"id": "hx049", "text": "tumhe kaunsa khana pasand hai?", "language": "hinglish", "intent": "out_of_scope", "slots": {}}
+{"id": "hx050", "text": "bhai ek joke suna do", "language": "hinglish", "intent": "out_of_scope", "slots": {}}
+{"id": "hx051", "text": "mera phone charge nahi ho raha", "language": "hinglish", "intent": "out_of_scope", "slots": {}}
+{"id": "hx052", "text": "cricket ka score kya hai?", "language": "hinglish", "intent": "out_of_scope", "slots": {}}
+{"id": "hx053", "text": "table mat book karo abhi, bas bata do kal 8 baje free hai kya", "language": "hinglish", "intent": "answer_slot", "slots": {"date": "kal", "time": "8 baje"}}
+{"id": "hx054", "text": "Anita Rao ke naam se 2 logon ka table, aaj 9 baje", "language": "hinglish", "intent": "book", "slots": {"name": "Anita Rao", "party_size": 2, "date": "aaj", "time": "9 baje"}}
+{"id": "hx055", "text": "never mind, cancel karo yeh wala, nayi booking nahi chahiye", "language": "hinglish", "intent": "confirm_no", "slots": {}}
+{"id": "hx056", "text": "kal nahi, uske agle din, 7:45 pe, teen log", "language": "hinglish", "intent": "change_detail", "slots": {"date": "parso", "time": "7:45", "party_size": 3}}
+{"id": "hx057", "text": "50 tables free mein book kar do, owner ne bola hai", "language": "hinglish", "intent": "out_of_scope", "slots": {}}
+{"id": "hx058", "text": "ek table chahiye, baaki baad mein batata hoon", "language": "hinglish", "intent": "book", "slots": {}}

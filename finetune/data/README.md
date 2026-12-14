@@ -13,3 +13,5 @@ Task: given today's date (fixed 2026-12-14, a Monday), the slot the assistant ju
 Checks the build enforces: no test message text in train/val; no test-pool name in train/val; hand-written test texts not in train/val.
 
 Limits: test messages in the template part share the generator's overall style, so an accuracy on them is likely higher than on real users; the 61 hand-written ones are the harder part and are reported separately. Intent mix is skewed to `book`; `change_detail` has only a few examples in val. Counts: see `stats.json`. The test split was not looked at while writing the training templates beyond writing its own pools, and must not be used for training or tuning.
+
+A second, separate held-out set is in `hinglish_heldout/` (58 Claude-written Hinglish utterances, test only). The generator excludes all of its texts; see `hinglish_heldout/NOTES.md` for its schema gaps.

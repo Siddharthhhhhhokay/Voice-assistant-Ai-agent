@@ -16,6 +16,8 @@ import os
 import random
 from datetime import date, timedelta
 
+import re
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "data")
 TODAY = date(2026, 12, 14)  # Monday
@@ -85,6 +87,21 @@ CANCEL_TRAIN = ["cancel my booking {b}, email {e}", "please cancel {b}, {e}", "b
 CANCEL_TEST = ["need to drop my reservation {b}, it was under {e}", "{b} wala booking hata do, {e}", "कृपया {b} कैंसल कर दें, {e}", "cancel {b} for {e} please"]
 CANCEL_BARE_TRAIN = ["I want to cancel my booking", "cancel booking", "booking cancel karni hai", "बुकिंग रद्द करनी है"]
 CANCEL_BARE_TEST = ["need to cancel a reservation", "mujhe apni booking hatani hai", "मुझे बुकिंग कैंसल करवानी है"]
+
+
+def _norm(t):
+    return re.sub(r"\W+", " ", t.lower()).strip()
+
+
+def _held_out():
+    """Texts of the separate Hinglish held-out set: nothing equal to them may be generated into any split."""
+    path = os.path.join(OUT, "hinglish_heldout", "hinglish_test.jsonl")
+    if not os.path.exists(path):
+        return set()
+    return {_norm(json.loads(l)["text"]) for l in open(path, encoding="utf-8") if l.strip()}
+
+
+HELD = _held_out()
 
 
 def iso(offset):
@@ -207,6 +224,8 @@ def build(n, split, seed, seen):
     out, local = [], set()
     while len(out) < n:
         ex = gen(rng, split)
+        if _norm(ex["text"]) in HELD:
+            continue
         key = ex["text"].strip().lower()
         closed = ex["intent"] in ("confirm_yes", "confirm_no", "other") or (ex["intent"] == "cancel" and not ex["slots"])
         if key in seen or key in local:  # open-ended texts never repeat across splits; closed phrase pools may repeat train/val only
@@ -241,6 +260,7 @@ def main():
         assert not any(nm in e["text"] for nm in test_names), f"test-pool name in train: {e['text']}"
     for e in data["train"] + data["val"] + data["test"]:
         assert e["intent"] in INTENTS
+        assert _norm(e["text"]) not in HELD, f"held-out Hinglish text found in the dataset: {e['text']}"
     for split, rows in data.items():
         for i, e in enumerate(rows):
             e["id"] = f"{split}-{i:04d}"
