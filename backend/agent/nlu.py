@@ -226,9 +226,9 @@ ASKABLE_CUISINES = ["sushi", "pizza", "italian", "thai", "mexican", "japanese", 
 
 
 def extract_cuisine(text: str) -> Optional[str]:
-    t = text.lower()
+    t = EMAIL_FIND.sub(" ", text.lower())  # an address like sushila@... must not count as a cuisine
     for c in CUISINES + ASKABLE_CUISINES:
-        if c in t:
+        if re.search(rf"\b{re.escape(c)}\b", t):
             return c
     return None
 

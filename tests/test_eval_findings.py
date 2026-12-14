@@ -91,3 +91,9 @@ def test_hindi_date_flow_ends_in_a_booking(agent):
     out = _say(agent, "s4", "जयपुर में रविवार को 1 बजे 3 लोग", "Isha Reddy", "isha@example.com")
     assert out["stage"] == "awaiting_confirm"
     assert agent.chat("s4", "हाँ")["stage"] == "done"
+
+
+def test_cuisine_is_not_read_out_of_an_email_or_inside_a_word():
+    assert E.extract("sushila.p02a@example.com").cuisine is None
+    assert E.extract("chinesey weekend").cuisine is None
+    assert E.extract("we want sushi").cuisine == "sushi"

@@ -1,0 +1,8 @@
+{"event": "start", "session": "P02-0-2d6278", "persona": "P02", "conv": 0, "brief": "Family dinner for 6 in Indore on Saturday evening 7", "goal": {"city": "indore", "date": "2026-12-19", "time": "19:00", "party_size": 6, "customer_name": "सुशीला देवी", "email": "sushila.p02a@example.com"}, "extractor": "rules"}
+{"event": "turn", "session": "P02-0-2d6278", "user": "नमस्ते बेटा, मुझे परिवार के साथ खाने के लिए मेज़ बुक करनी है", "agent": "किस शहर में बुकिंग करनी है?", "stage": "collecting", "tools": []}
+{"event": "turn", "session": "P02-0-2d6278", "user": "इंदौर में", "agent": "किस तारीख के लिए बुकिंग करनी है?", "stage": "collecting", "tools": []}
+{"event": "turn", "session": "P02-0-2d6278", "user": "इस शनिवार को", "agent": "किस समय के लिए बुकिंग करनी है?", "stage": "collecting", "tools": []}
+{"event": "turn", "session": "P02-0-2d6278", "user": "शाम को सात बजे", "agent": "कितने लोगों के लिए?", "stage": "collecting", "tools": []}
+{"event": "turn", "session": "P02-0-2d6278", "user": "छह लोग", "agent": "बुकिंग किस नाम से करनी है?", "stage": "collecting", "tools": []}
+{"event": "turn", "session": "P02-0-2d6278", "user": "सुशीला देवी", "agent": "आपका ईमेल क्या है?", "stage": "collecting", "tools": []}
+{"event": "turn", "session": "P02-0-2d6278", "user": "sushila.p02a@example.com", "agent": "indore में sushi नहीं मिला, इसलिए दूसरा रेस्टोरेंट चुना है। कृपया पुष्टि करें: indore में Saffron Courtyard, 2026-12-19 को 19:00 बजे, 6 लोगों के लिए, नाम सुशीला देवी. बुक कर दूं? (हाँ / नहीं)", "stage": "awaiting_confirm", "tools": [["search_restaurants", true, null], ["check_availability", true, "ok"]]}

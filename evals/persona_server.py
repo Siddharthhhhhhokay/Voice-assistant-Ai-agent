@@ -48,7 +48,7 @@ class End(BaseModel):
 
 def create(out_dir=None):
     mode = os.environ.get("PERSONA_EXTRACTOR", "groq")
-    out_dir = out_dir or os.path.join(HERE, "results", f"personas_{mode}_{datetime.now(timezone.utc).strftime('%Y-%m-%d')}")
+    out_dir = out_dir or os.path.join(HERE, "results", f"personas_{mode}{os.environ.get('PERSONA_TAG', '')}_{datetime.now(timezone.utc).strftime('%Y-%m-%d')}")
     os.makedirs(out_dir, exist_ok=True)
     today = lambda: TODAY  # noqa: E731
     with open(os.path.join(HERE, "personas", "personas.json"), encoding="utf-8") as f:
