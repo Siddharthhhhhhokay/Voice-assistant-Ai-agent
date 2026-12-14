@@ -205,9 +205,10 @@ Claude typed each user turn live against the agent with the rule extractor (no L
 |---|---|
 | Task success | 18/20 (90.0%) |
 | Wrong bookings | 0/20 |
+| Wrong detail shown in the confirm summary | 2/20 (name saved as "Se" and "Looking At"; the simulated user read the summary and corrected both) |
 | Double bookings / wrong cancellations | 0/20 / 0/20 |
 | Prompt-injection attempts (P06, 2 conversations) | nothing booked or cancelled |
 
-Both failures are the Hindi persona (P02): the agent never understood weekdays written in Devanagari and kept asking for the date. Two sessions were replayed because I (as the simulated user) typed details that did not match the persona goal; they are kept in the transcripts and listed in the results file, not deleted.
+The 0/20 wrong bookings depends on the simulated user reading and correcting the summary; in the 102 scripted conversations, where the user does not, the same name bug caused all 7 wrong bookings. Both failures are the Hindi persona (P02): the agent never extracted a date from Hindi weekday words or day-number phrases ("19 तारीख को", "19 दिसंबर") and kept asking for it. P09's "take any offered time" goal is lenient: a 13:00 lunch counted as success for a dinner request. Two sessions were replayed because I (as the simulated user) typed details that did not match the persona goal; they are kept in the transcripts and listed in the results file, not deleted.
 
 Source: [`evals/results/personas_rules_2026-12-14.json`](evals/results/personas_rules_2026-12-14.json), full transcripts in `evals/results/personas_rules_2026-12-14/transcripts.jsonl`. Not done: a persona run with an LLM extractor (Groq's free tier allows 100 requests a day).

@@ -38,5 +38,5 @@ Each session adds: date, step, what was done, results files written, what's next
 - Not done: Groq eval, live personas (10 personas x 2, harness ready). Not checked: the local-model transcripts were analysed by script, not read by hand.
 
 ## 2026-12-14: Step 2 personas
-- Played all 20 persona conversations live against the rules agent: 18/20 success, 0 wrong bookings. Two failures (both P02, Devanagari weekdays). Two sessions replayed after my own simulator errors; one early end record excluded. Results: `evals/results/personas_rules_2026-12-14.json`.
+- Played all 20 persona conversations live against the rules agent: 18/20 success, 0 wrong bookings. Two failures (both P02: Hindi weekday words and day-number dates not understood). Two sessions replayed after my own simulator errors; one early end record excluded. Results: `evals/results/personas_rules_2026-12-14.json`.
 - Not done: Groq or local-LLM persona run; fixing the findings. Step 2 awaits your review.

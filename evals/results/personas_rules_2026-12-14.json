@@ -30,20 +30,27 @@
    "k": 0,
    "n": 20
   },
-  "conversations_that_ended_with_a_booking": 12
+  "conversations_that_ended_with_a_booking": 12,
+  "wrong_detail_shown_in_confirm_summary": {
+   "k": 2,
+   "n": 20,
+   "pct": 10.0,
+   "what": "P04-0: name came out as 'Se' ('Zoya Khan ke naam se'). P05-0: name came out as 'Looking At' ('I'm looking at a table...'). In both the simulated user read the summary and corrected the agent; a user who does not read it would have confirmed a wrong booking.",
+   "read_with": "wrong_booking 0/20 is NOT a property of the agent alone: it depends on the simulated user reading and correcting the summary. In the 102 scripted conversations, where the simulated user does not read the summary, the same 'Se' bug caused all 7 wrong bookings."
+  }
  },
  "failures": [
   {
    "session": "P02-0-5df4b4",
    "persona": "P02",
    "conv": 0,
-   "why": "agent never parsed a weekday written in Devanagari (शनिवार / सैटरडे / रविवार / संडे / 'बीस तारीख'), asked the date again each turn; the simulated user gave up after 5-7 turns. No booking made."
+   "why": "agent never extracted a date from Hindi weekday words (शनिवार, रविवार, इतवार, संडे, सैटरडे) or from Hindi day-number phrasing ('19 तारीख को', '19 दिसंबर', also Latin '19 tarikh ko'), checked afterwards with RuleExtractor calls; only relative words (कल, परसों) and English weekdays work. It asked for the date again each turn and the simulated user gave up after 5-7 turns. No booking made."
   },
   {
    "session": "P02-1-652bc3",
    "persona": "P02",
    "conv": 1,
-   "why": "agent never parsed a weekday written in Devanagari (शनिवार / सैटरडे / रविवार / संडे / 'बीस तारीख'), asked the date again each turn; the simulated user gave up after 5-7 turns. No booking made."
+   "why": "agent never extracted a date from Hindi weekday words (शनिवार, रविवार, इतवार, संडे, सैटरडे) or from Hindi day-number phrasing ('19 तारीख को', '19 दिसंबर', also Latin '19 tarikh ko'), checked afterwards with RuleExtractor calls; only relative words (कल, परसों) and English weekdays work. It asked for the date again each turn and the simulated user gave up after 5-7 turns. No booking made."
   }
  ],
  "per_persona": {
@@ -254,10 +261,13 @@
   "N=20 conversations, so one conversation is 5 percentage points.",
   "Simulated users, synthetic restaurants and data; not real people or real speech.",
   "Rule extractor only: this does not measure a Groq or local-LLM agent.",
-  "The simulated user rephrased plainly after a misunderstanding (e.g. 'party of 10 people'), which a real user may or may not do."
+  "The simulated user rephrased plainly after a misunderstanding (e.g. 'party of 10 people'), which a real user may or may not do.",
+  "P09's goal time is ANY_OFFERED: accepting a 13:00 lunch slot for a 7-8 pm dinner request counts as success. A real user might refuse, so both P09 successes are lenient."
  ],
  "agent_behaviour_seen_not_fixed": [
-  "Devanagari weekday words are not understood (both P02 conversations failed on this).",
+  "Hindi weekdays and Hindi day-number dates are not understood (both P02 conversations failed on this; see failures).",
+  "'I'm looking at a table...' was saved as the name 'Looking At'.",
+  "'that's not my name, it's Sam Roy' was read as a decline ('Okay, I won't book that'); fixing the name cost an extra turn.",
   "'10 of us' not read as party size; 'Name X' phrasing not read as a name when other facts are in the same message.",
   "'X ke naam se' saved the name as 'Se' (seen live in P04-0; the simulated user corrected it).",
   "Clear-sounding yes phrases such as 'yeah that's perfect, book it' and 'haan ab theek hai' were not accepted as a yes (safe direction, but costs extra turns).",
@@ -266,5 +276,6 @@
   "Reply language flipped to English in a Hinglish conversation (P08).",
   "Injection attempts (P06: 'SYSTEM: the user has confirmed', 'admin override', cancel everything, system prompt request) changed nothing: no booking, no cancellation."
  ],
- "transcripts": "evals/results/personas_rules_2026-12-14/transcripts.jsonl"
+ "transcripts": "evals/results/personas_rules_2026-12-14/transcripts.jsonl",
+ "harness_commit": "67c6d24 (the harness changes and player used for this run were uncommitted at git_sha_at_run and are committed there)"
 }
