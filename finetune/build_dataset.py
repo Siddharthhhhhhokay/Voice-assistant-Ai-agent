@@ -21,7 +21,7 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "data")
 TODAY = date(2026, 12, 14)  # Monday
-INTENTS = ["book", "answer_slot", "change_detail", "confirm_yes", "confirm_no", "cancel", "other"]
+INTENTS = ["book", "check_availability", "answer_slot", "change_detail", "confirm_yes", "confirm_no", "cancel", "other"]
 
 CITIES = {"indore": ("Indore", "इंदौर"), "mumbai": ("Mumbai", "मुंबई"), "delhi": ("Delhi", "दिल्ली"),
           "bangalore": ("Bangalore", "बैंगलोर"), "pune": ("Pune", "पुणे"), "jaipur": ("Jaipur", "जयपुर"),
@@ -66,6 +66,17 @@ BOOK_TEST = {  # disjoint families
     "hinglish": ["bhai {c} mein {d} {t} ek table mil jayega, {p}", "{d} {t} dinner plan hai {c} mein, {p}, reserve kar dena",
                  "{p} aa rahe hain {d} {t}, {c} mein jagah dilwao"],
     "hi": ["भाई {c} में {d} {t} एक मेज़ मिल जाएगी, {p}", "{d} {t} खाने का प्लान है {c} में, {p}, बुकिंग कर देना", "{p} आ रहे हैं {d} {t}, {c} में जगह दिलवाइए"],
+}
+CHECK_TRAIN = {
+    "en": ["is there a table free {d} at {t}?", "any availability {d} {t} for {p} in {c}?", "what times are free {d}?", "do you have space for {p} {d}?",
+           "are you open for {p} in {c} {d}?"],
+    "hinglish": ["{d} {t} koi slot khali hai kya?", "{c} mein {d} {p} ke liye jagah milegi?", "{d} kaunse time free hain?", "{d} {t} table free hai?"],
+    "hi": ["{d} {t} कोई स्लॉट खाली है क्या?", "{p} के लिए {d} जगह मिलेगी?", "{c} में {d} कौन से समय खाली हैं?", "{d} {t} टेबल खाली है?"],
+}
+CHECK_TEST = {
+    "en": ["can you check if {c} has room {d}, {t}, {p}", "anything open {d} around {t}?", "would {p} fit in {d}?"],
+    "hinglish": ["bata sakte ho {d} {t} pe {c} mein table free hai?", "{p} aa sakte hain kya {d}?", "{d} ke liye availability dekho, {p}"],
+    "hi": ["बता सकते हैं {d} {t} पर {c} में टेबल खाली है?", "{p} आ सकते हैं क्या {d}?", "{d} के लिए उपलब्धता देखिए, {p}"],
 }
 YES_TRAIN = ["yes", "yeah", "yes please", "yes go ahead", "ok book it", "sure", "confirm", "haan", "haan kar do", "haan book kar do", "theek hai book karo",
              "हाँ", "हाँ कर दो", "जी हाँ", "ठीक है बुक कर दो", "yes that's right", "bilkul"]
@@ -133,12 +144,12 @@ def gen(rng, split):
     names = TRAIN_NAMES if train_like else TEST_NAMES
     book_t = BOOK_TRAIN if train_like else BOOK_TEST
     lang = pick_lang(rng)
-    kind = rng.choices(["book", "answer_slot", "change_detail", "confirm_yes", "confirm_no", "cancel", "other"], [30, 20, 10, 14, 10, 8, 8])[0]
+    kind = rng.choices(["book", "check_availability", "answer_slot", "change_detail", "confirm_yes", "confirm_no", "cancel", "other"], [26, 8, 20, 10, 14, 10, 8, 8])[0]
     ex = {"language": lang, "asking": None, "intent": kind, "slots": {}}
     dates = {"en": DATES_EN, "hinglish": DATES_HING, "hi": DATES_HI}[lang]
-    if kind == "book":
+    if kind in ("book", "check_availability"):
         parts = {"c": rng.choice(list(CITIES)), "d": rng.choice(dates), "t": rng.choice(TIMES[lang]), "n": rng.randint(2, 12)}
-        tmpl = rng.choice(book_t[lang])
+        tmpl = rng.choice((book_t if kind == "book" else (CHECK_TRAIN if train_like else CHECK_TEST))[lang])
         slots = {}
         text = tmpl.format(c=city_text(rng, lang, parts["c"]), d=parts["d"][0], t=parts["t"][0],
                            p=rng.choice(PARTY_WORDS[lang]).format(n=parts["n"]))
@@ -149,11 +160,11 @@ def gen(rng, split):
         if "{p}" in tmpl:
             # recover n from the text that was formatted: it is parts["n"], the template picks one of PARTY_WORDS
             slots["party_size"] = parts["n"]
-        if rng.random() < 0.2:
+        if kind == "book" and rng.random() < 0.2:
             cu = rng.choice(CUISINES)
             text += rng.choice([f", {cu} food", f" ({cu})"]) if lang == "en" else f", {cu}"
             slots["cuisine"] = cu
-        if rng.random() < 0.25:
+        if kind == "book" and rng.random() < 0.25:
             f, l, h = rng.choice(names)
             nm = h if lang == "hi" else f"{f} {l}"
             text += rng.choice([f", name {nm}", f", under {nm}"]) if lang == "en" else (f", {nm} ke naam se" if lang == "hinglish" else f", {nm} के नाम से")

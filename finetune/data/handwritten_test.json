@@ -614,5 +614,65 @@
   "intent": "other",
   "slots": {},
   "asking": null
+ },
+ {
+  "text": "is anything free this Saturday around 8 for six people?",
+  "language": "en",
+  "intent": "check_availability",
+  "slots": {
+   "date": "2026-12-19",
+   "time": "20:00",
+   "party_size": 6
+  },
+  "asking": null
+ },
+ {
+  "text": "do you have any tables left tomorrow night in Mumbai",
+  "language": "en",
+  "intent": "check_availability",
+  "slots": {
+   "date": "2026-12-15",
+   "city": "mumbai"
+  },
+  "asking": null
+ },
+ {
+  "text": "which times are open on Friday?",
+  "language": "en",
+  "intent": "check_availability",
+  "slots": {
+   "date": "2026-12-18"
+  },
+  "asking": null
+ },
+ {
+  "text": "kal raat 9 baje ke baad kuch khali hai kya Pune mein",
+  "language": "hinglish",
+  "intent": "check_availability",
+  "slots": {
+   "date": "2026-12-15",
+   "city": "pune"
+  },
+  "asking": null
+ },
+ {
+  "text": "Sunday ko 8 logon ke liye jagah mil jayegi kya?",
+  "language": "hinglish",
+  "intent": "check_availability",
+  "slots": {
+   "date": "2026-12-20",
+   "party_size": 8
+  },
+  "asking": null
+ },
+ {
+  "text": "कल शाम को 4 लोगों के लिए कोई टेबल खाली होगी?",
+  "language": "hi",
+  "intent": "check_availability",
+  "slots": {
+   "date": "2026-12-15",
+   "party_size": 4
+  },
+  "asking": null
  }
 ]

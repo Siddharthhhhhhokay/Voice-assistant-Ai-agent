@@ -2,53 +2,56 @@
  "train": {
   "n": 1800,
   "by_intent": {
-   "book": 1022,
-   "answer_slot": 241,
-   "change_detail": 156,
+   "book": 843,
+   "check_availability": 204,
+   "answer_slot": 214,
+   "change_detail": 160,
    "confirm_yes": 81,
    "confirm_no": 54,
-   "cancel": 196,
+   "cancel": 194,
    "other": 50
   },
   "by_language": {
-   "en": 574,
-   "hinglish": 549,
+   "en": 580,
+   "hinglish": 543,
    "hi": 677
   }
  },
  "val": {
   "n": 240,
   "by_intent": {
-   "book": 108,
-   "answer_slot": 15,
-   "change_detail": 4,
+   "book": 92,
+   "check_availability": 12,
+   "answer_slot": 12,
+   "change_detail": 6,
    "confirm_yes": 41,
-   "confirm_no": 22,
-   "cancel": 28,
-   "other": 22
+   "confirm_no": 28,
+   "cancel": 30,
+   "other": 19
   },
   "by_language": {
-   "en": 78,
-   "hinglish": 61,
-   "hi": 101
+   "en": 66,
+   "hinglish": 74,
+   "hi": 100
   }
  },
  "test": {
-  "n": 300,
+  "n": 306,
   "by_intent": {
-   "book": 135,
-   "answer_slot": 35,
-   "change_detail": 33,
-   "confirm_yes": 31,
-   "confirm_no": 21,
-   "cancel": 22,
+   "book": 107,
+   "check_availability": 31,
+   "answer_slot": 27,
+   "change_detail": 34,
+   "confirm_yes": 34,
+   "confirm_no": 19,
+   "cancel": 31,
    "other": 23
   },
   "by_language": {
-   "en": 93,
-   "hinglish": 98,
-   "hi": 109
+   "en": 99,
+   "hinglish": 86,
+   "hi": 121
   }
  },
- "test_handwritten": 61
+ "test_handwritten": 67
 }
