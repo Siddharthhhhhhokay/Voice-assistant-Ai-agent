@@ -2,7 +2,7 @@
 
 | Step | What | Resume number it produces | Status |
 |---|---|---|---|
-| 0 | Audit the current repo and fit this plan to it | none | todo |
+| 0 | Audit the current repo and fit this plan to it | none | done 2026-12-14 (awaiting go-ahead) |
 | 1 | LangGraph booking agent with typed tools, confirm step, idempotent booking | (feeds step 2) | todo |
 | 2 | Agent eval set: ~100 EN/HI/Hinglish conversations + N Claude-simulated user personas | task success %, tool-call accuracy %, wrong-booking rate | todo |
 | 3 | LoRA fine-tune a small model for intent + slot extraction | accuracy vs Groq LLaMA, latency, cost | todo |
@@ -10,26 +10,46 @@
 | 5 | Safety + tracing: prompt-injection tests, Opik traces | injection block rate %, refusal rate % | todo |
 | 6 | README, demo video, resume bullets | none | todo |
 
-## Target layout
+## Target layout (fitted to the real code by step 0)
+Existing code stays where it is. `frontend/` becomes the existing `client/`; the Node server stays in `server/` and keeps running until the Python backend matches it.
 ```
 vaiu/
-  CLAUDE.md  PLAN.md  steps/
-  frontend/                 current web app
-  backend/
-    api/                    FastAPI routes
+  CLAUDE.md  PLAN.md  steps/  context/  progress/
+  client/                   existing React app (unchanged)
+  server/                   existing Node/Express app (unchanged, stays runnable)
+  backend/                  NEW Python (FastAPI), serves the same /api/* routes the client calls
+    api/                    routes
     agent/                  graph.py, state.py, tools.py, schemas.py, prompts/
-    booking/                store.py, idempotency.py
+    booking/                store.py, idempotency.py  (local SQLite or in-memory; never Atlas)
     llm/                    Groq client + fine-tuned model client
-    speech/                 Whisper STT, current STT, TTS
+    speech/                 Whisper STT, current STT adapter, TTS
     safety/                 injection checks, refusals
     tracing.py              Opik
   evals/
-    conversations/          test cases
+    conversations/  personas/
     run_agent_eval.py  run_injection_eval.py  run_wer_eval.py
     results/                dated JSON, the only source for resume numbers
   finetune/
     data/  train_lora.ipynb  eval_compare.py  model_card.md
-  tests/
+  tests/                    pytest
   docker-compose.yml  .env.example  README.md
 ```
-Step 0 may change this layout to fit the existing code. Record any change here.
+Changes from the first layout: `frontend/` is `client/`; added `server/`; the restaurant data store is new (the app has none); the new backend must not touch the Atlas database or send real email in tests and evals.
+
+## Risks per step
+| Step | Risk |
+|---|---|
+| 1 | The app has no restaurant data, so `search_restaurants` needs a small seed set (synthetic, say so). System Python is 3.9.6; current LangGraph needs a newer Python, so a venv with 3.10+ is required. The existing confirm step is not wired (see architecture), so the agent defines the real confirm gate. Keep the client working by matching the `/api/*` shapes, or by a small client change that you approve. |
+| 2 | "Claude-simulated personas" conflicts with the no-paid-API rule (see Open decisions). Groq free-tier rate limits cap how many full conversations can run per day; say before bulk runs. Simulated users mean every number must be labelled simulated. |
+| 3 | 16 GB Apple M5: LoRA on a 1.5B model is possible locally but slow; free Colab is the plan. Colab session limits and the intent+slot dataset being synthetic (the test set may be easier than real speech). |
+| 4 | The current STT is the browser Web Speech API: no API and no audio-file input, so the comparison needs a recorded browser session or Chrome fake-audio capture (unverified). Whisper large runs slowly on CPU; use a small model locally or Colab. Need Hinglish recordings (self-recorded or synthetic TTS; label which). |
+| 5 | Opik free tier limits. Traces must not carry keys or emails. Attack set is written by us, so the block rate is only on our set. |
+| 6 | Resume bullets can only use numbers that exist in `evals/results/`. Secrets in git history must be dealt with before any public push. |
+
+## Open decisions (need your answer)
+1. Secrets: add a root `.gitignore`, untrack `.env` (`git rm --cached`), add `.env.example`, and remove hardcoded keys from server files? The keys already in git history should be rotated by you. Nothing was changed yet.
+2. Push: `origin` is `Siddharthhhhhhokay/Voice-assistant-Ai-agent`; `gh` reports the repo as `siddharth-makwana/Voice-assistant-Ai-agent` (private). Which should be the remote? Nothing has been pushed.
+3. Simulated personas: use Groq/Gemini free tier as the simulated user instead of Claude (CLAUDE.md says free tiers only)?
+4. Layout: keep `client/` and `server/` in place and add a new Python `backend/` as above?
+5. Cleanup: remove tracked `server/node_modules`, dead VoiceAgent copies and the one-off fix scripts, and fix the README conflict markers, in a separate commit?
+6. Which Python (3.10+) to use for the venv: install via Homebrew or pyenv?
