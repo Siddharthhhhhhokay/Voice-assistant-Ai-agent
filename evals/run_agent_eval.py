@@ -121,7 +121,7 @@ def git_sha():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--extractor", choices=["rules", "groq", "ollama"], default="rules")
+    ap.add_argument("--extractor", choices=["rules", "groq", "ollama", "lora"], default="rules")
     ap.add_argument("--limit", type=int, default=None, help="only the first N conversations of each language")
     ap.add_argument("--out", default=os.path.join(ROOT, "results"))
     ap.add_argument("--tag", default="", help="suffix for the result file name, e.g. postfix, so an earlier run is never overwritten")
@@ -147,6 +147,10 @@ def main():
         print(f"About to make roughly {len(convs) * 6} Groq free-tier calls (about 6 per conversation). Free tier allows 100 requests per day on this model.")
         factory = lambda t: GroqExtractor(t, strict=True)  # noqa: E731
         label = f"groq {groq_extractor.MODEL} + rule merge/fallback (strict: aborts on auth errors)"
+    elif args.extractor == "lora":
+        from backend.llm.lora_extractor import LoraExtractor
+        factory = lambda t: LoraExtractor(t, strict=True)  # noqa: E731
+        label = "lora: Qwen2.5-1.5B-Instruct + our LoRA adapter (local, transformers+peft) + rule merge/fallback; model output overrides the rules, same merge as the other LLM runs"
     elif args.extractor == "ollama":
         from backend.llm import ollama_extractor
         from backend.llm.ollama_extractor import OllamaExtractor

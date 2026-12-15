@@ -24,3 +24,6 @@ backend/data/
 zomato*.csv
 *.csv.zip
 data/raw/
+
+# fine-tune weights
+finetune/adapter/

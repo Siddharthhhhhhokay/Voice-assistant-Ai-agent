@@ -1,0 +1,27 @@
+{
+ "base": "Qwen/Qwen2.5-1.5B-Instruct",
+ "epochs": 3,
+ "lr": 0.0002,
+ "lora_r": 16,
+ "train_n": 1800,
+ "val_n": 240,
+ "val_exact_match": "240/240",
+ "valid_json": "240/240",
+ "batch": 2,
+ "grad_accum": 8,
+ "effective_batch": 16,
+ "steps": 339,
+ "train_loss_per_epoch": [
+  0.0059,
+  0.0006,
+  0.0001
+ ],
+ "val_loss_per_epoch": [
+  0.0011,
+  0.0002,
+  0.0001
+ ],
+ "train_minutes_approx": 23,
+ "hardware": "Colab free T4",
+ "note": "val numbers are on our synthetic val split; see evals/results for test"
+}

@@ -115,6 +115,25 @@
    },
    "source": "agent_eval_ollama_qwen2.5-1.5b_same14_2026-12-14.json",
    "note": "untuned base model, same merge rule (model output overrides rules)"
+  },
+  "lora_finetuned_qwen2.5-1.5b": {
+   "task_success": {
+    "k": 11,
+    "n": 14,
+    "pct": 78.5
+   },
+   "tool_call_accuracy": {
+    "k": 28,
+    "n": 28,
+    "pct": 100.0
+   },
+   "wrong_booking": {
+    "k": 3,
+    "n": 14,
+    "pct": 21.4
+   },
+   "source": "agent_eval_lora_lora_qwen2.5-1.5b_same14_2026-12-15.json",
+   "note": "our LoRA adapter, same merge rule (model output overrides rules). Trained on synthetic train split, not on these conversations."
   }
  }
 }

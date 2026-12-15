@@ -105,3 +105,16 @@ def test_yes_that_works_is_yes():
         assert classify(t) == "yes", t
     for t in ["that works but make it 8", "maybe that works", "no, that doesn't work"]:
         assert classify(t) != "yes", t
+
+
+def test_lora_extractor_converts_model_output(monkeypatch):
+    from datetime import date
+    from backend.llm import lora_extractor
+
+    class Fake:
+        def generate(self, today, asking, text):
+            return '{"intent": "cancel", "slots": {"booking_id": "bk_aaaaaaaaaaaa"}}'
+    monkeypatch.setattr(lora_extractor, "_MODEL", Fake())
+    ex = lora_extractor.LoraExtractor(lambda: date(2026, 12, 14))
+    s = ex.extract("cancel bk_aaaaaaaaaaaa", None)
+    assert s.cancel is True and s.booking_id == "bk_aaaaaaaaaaaa" and ex.stats["llm_used"] == 1
