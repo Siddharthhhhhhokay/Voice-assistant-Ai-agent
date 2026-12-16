@@ -213,6 +213,32 @@ The fixes did not help the small model: in the LLM modes the model's value overr
 Persona replay after the fixes (P02 x2, P04-0, P05-0, P10-1): 5/5 success, 0 wrong bookings. Also a regression check on conversations picked because they failed; see [`personas_rules_postfix_2026-12-14.json`](evals/results/personas_rules_postfix_2026-12-14.json).
 
 
+### Fine-tuned small model (step 3): LoRA on Qwen2.5-1.5B-Instruct
+
+**Everything here is on our synthetic data** (template-generated plus hand-written by Claude, EN/HI/Hinglish; no real users). Trained on a free Colab T4 on 1,800 synthetic train examples (3 epochs, LoRA r=16). The test set is 306 examples never used in training; run on this Mac (MPS), greedy decoding. The Hinglish held-out set is **not scored yet**.
+
+| Model | Valid JSON | Exact match (intent + all slots) | On the 288 deduplicated test rows | Seconds per example |
+|---|---|---|---|---|
+| Qwen2.5-1.5B-Instruct, untuned | 305/306 | 20/306 | 16/288 | 1.00 |
+| Same model + our LoRA adapter | 306/306 | 266/306 | 248/288 | 1.07 |
+
+Per field, the tuned model got date 149/149, cuisine 30/30, city 117/118, time 131/132, party size 130/134, name 27/31, email 35/38, booking id 25/26 (counted on examples where the gold has that slot). Its 40 errors are mostly intent mix-ups, e.g. Hindi "cancel" phrasings read as change_detail. No comparison with a large hosted model on this test set has been run; the old Groq LLaMA baseline no longer exists.
+
+Overlap check ([`finetune/overlap_check.py`](finetune/overlap_check.py)): 91 of the 240 val inputs are exact copies of train inputs (150 near-duplicates), so the val loss of 0.0001 means nothing. Test has 0 exact copies and 18 near-duplicates of 306, hence the deduplicated column.
+
+Inside the agent, same 14 conversations as above, merge rule unchanged (the model's output overrides the rules):
+
+| Extractor | Task success | Wrong bookings |
+|---|---|---|
+| Rules | 14/14 | 0/14 |
+| Fine-tuned Qwen2.5-1.5B | 11/14 | 3/14 |
+| Groq gpt-oss-20b | 8/14 | 3 |
+| Untuned qwen2.5:1.5b | 0/14 | 11/14 |
+| llama3.2:3b | 0/14 | 13 |
+
+14 conversations is small (one is about 7 points); rules were fixed after seeing these, so 14/14 is not held out. Sources: [`finetune_compare_2026-12-14.json`](evals/results/finetune_compare_2026-12-14.json), [`agent_eval_same_ids_groq_vs_local_2026-12-14.json`](evals/results/agent_eval_same_ids_groq_vs_local_2026-12-14.json). Weights are not committed (`finetune/adapter/` is git-ignored).
+
+
 ### Live persona conversations (step 2): 10 personas x 2, played by Claude
 
 Claude typed each user turn live against the agent with the rule extractor (no LLM). **Simulated users, synthetic restaurants, same author as the agent and scorer, N=20: likely optimistic, one conversation is 5 points.** Persona list: [`evals/personas/personas.json`](evals/personas/personas.json).

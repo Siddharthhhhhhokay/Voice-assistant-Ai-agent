@@ -5,7 +5,7 @@
 | 0 | Audit the current repo and fit this plan to it | none | done 2026-12-14 (awaiting go-ahead) |
 | 1 | LangGraph booking agent with typed tools, confirm step, idempotent booking | (feeds step 2) | built, 142 tests pass, awaiting your review |
 | 2 | Agent eval set: ~100 EN/HI/Hinglish conversations + N Claude-simulated user personas | task success %, tool-call accuracy %, wrong-booking rate | partly done: 102 scripted conversations scored with the rules extractor and with a local 3B LLM extractor. Groq run limited by the free tier (100 requests/day). 20 live persona conversations played (rules agent): 18/20 success, 0 wrong bookings. Bugs fixed; scripted rerun 102/102 (rules), 24/102 (local 3B, unchanged), persona replay 5/5 (all regression checks, not held out). Groq run still not done. Awaiting your review |
-| 3 | LoRA fine-tune a small model for intent + slot extraction | accuracy vs a baseline (old Groq LLaMA model is gone), latency, cost | in progress: dataset built (train 1800 / val 240 / test 306 + 58 Hinglish held-out), not trained |
+| 3 | LoRA fine-tune a small model for intent + slot extraction | accuracy vs a baseline (old Groq LLaMA model is gone), latency, cost | LoRA-tuned Qwen2.5-1.5B: 266/306 exact match on our synthetic test set vs 20/306 untuned. Hinglish held-out not scored; no hosted-model baseline yet. Awaiting your review |
 | 4 | Hinglish speech: Whisper vs current speech-to-text | word error rate % | todo |
 | 5 | Safety + tracing: prompt-injection tests, Opik traces | injection block rate %, refusal rate % | todo |
 | 6 | README, demo video, resume bullets | none | todo |

@@ -45,3 +45,8 @@ Each session adds: date, step, what was done, results files written, what's next
 - Fixed the eval findings (Hindi dates, names, cuisine in email, yes phrases incl. "yes, that works"). Rules rerun 102/102, local 3B unchanged at 24/102 (74/102 wrong bookings), persona replay 5/5: all regression checks, not held out. Results: `*_postfix_2026-12-14.json`.
 - Step 3 data: intent+slot set with `check_availability` (train 1800, val 240, test 306), plus your 58-utterance Hinglish held-out set (test only). Zomato Bangalore seed (300 restaurants) built, not wired in; licence unverified. Step 5 injection set written, not run.
 - Not done: Groq eval, training, injection run, Hinglish held-out date normalisation and `area` slot. Pushed to origin.
+
+## 2026-12-14/15: Step 3 LoRA fine-tune
+- Trained Qwen2.5-1.5B-Instruct with LoRA on Colab (train 1800, val 240; 339 steps). Overlap check: 91/240 val inputs exact-copy train (so val loss is meaningless); test has 0 exact, 18/306 near-duplicates.
+- Synthetic test set (306): tuned 266/306 exact match, untuned 20/306; deduplicated 248/288 vs 16/288. In the agent on the same 14 conversations: 11/14 success, 3 wrong bookings (rules 14/14, Groq 8/14, untuned qwen 0/14, llama3.2:3b 0/14). Results: `finetune_compare_2026-12-14.json`, `agent_eval_lora_*`.
+- Not done: Hinglish held-out scoring (dates to normalise, `area` slot), a hosted-model baseline, model card, latency/cost per 1k comparison. Weights not committed.
