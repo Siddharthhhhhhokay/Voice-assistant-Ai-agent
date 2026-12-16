@@ -239,6 +239,21 @@ Inside the agent, same 14 conversations as above, merge rule unchanged (the mode
 14 conversations is small (one is about 7 points); rules were fixed after seeing these, so 14/14 is not held out. Sources: [`finetune_compare_2026-12-14.json`](evals/results/finetune_compare_2026-12-14.json), [`agent_eval_same_ids_groq_vs_local_2026-12-14.json`](evals/results/agent_eval_same_ids_groq_vs_local_2026-12-14.json). Weights are not committed (`finetune/adapter/` is git-ignored).
 
 
+### Hybrid extractor (LoRA model + rules)
+
+Name, city, cuisine, booking id and cancel come from the fine-tuned model; date, time and party size from the rules (the model fills them only if the rules find none); email from the rules. Disagreements on date or party size are logged in the result file. **Both sets below are NOT held out**: the rules were fixed after seeing these conversations, and the users are simulated and Claude-written.
+
+| Extractor | 14 ids: success | wrong bookings | tool-call | 102: success | wrong bookings | tool-call |
+|---|---|---|---|---|---|---|
+| Rules | 14/14 | 0/14 | 28/28 | 102/102 | 0/102 | 183/183 |
+| Hybrid | 13/14 | 1/14 | 28/28 | 93/102 | 9/102 | 183/183 |
+| Fine-tuned LoRA alone | 11/14 | 3/14 | 28/28 | not run | not run | not run |
+| Untuned qwen2.5:1.5b | 0/14 | 11/14 | 22/28 | not run | not run | not run |
+| llama3.2:3b (102-run before and after fixes: 24/102 success, 74/102 wrong) | 0/14 | 13 | n/a | 24/102 | 74/102 | 165/183 |
+
+All 9 hybrid failures on the 102 are one cause: when the user gives no date ("sometime next week", or none yet), the rules find none, the model invents one, and the agent skips the date question and confirms a made-up date (8 of the 9 are the `vague_date` scenario, 1 is `hi-004`). Of the 3 earlier wrong bookings, `hi-002` and `hinglish-002` (model said 19 Dec, user said the 20th) are fixed because the rules win on date; `hi-004` is not (the model's 15 for party size now loses to the rules' 6, but the invented date is the new error). Date and party-size disagreements logged: 19 on the 102 (12 date, 7 party size). Sources: [`agent_eval_hybrid_same14_2026-12-16.json`](evals/results/agent_eval_hybrid_same14_2026-12-16.json), [`agent_eval_hybrid_all102_2026-12-16.json`](evals/results/agent_eval_hybrid_all102_2026-12-16.json).
+
+
 ### Live persona conversations (step 2): 10 personas x 2, played by Claude
 
 Claude typed each user turn live against the agent with the rule extractor (no LLM). **Simulated users, synthetic restaurants, same author as the agent and scorer, N=20: likely optimistic, one conversation is 5 points.** Persona list: [`evals/personas/personas.json`](evals/personas/personas.json).

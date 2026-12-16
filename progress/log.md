@@ -50,3 +50,8 @@ Each session adds: date, step, what was done, results files written, what's next
 - Trained Qwen2.5-1.5B-Instruct with LoRA on Colab (train 1800, val 240; 339 steps). Overlap check: 91/240 val inputs exact-copy train (so val loss is meaningless); test has 0 exact, 18/306 near-duplicates.
 - Synthetic test set (306): tuned 266/306 exact match, untuned 20/306; deduplicated 248/288 vs 16/288. In the agent on the same 14 conversations: 11/14 success, 3 wrong bookings (rules 14/14, Groq 8/14, untuned qwen 0/14, llama3.2:3b 0/14). Results: `finetune_compare_2026-12-14.json`, `agent_eval_lora_*`.
 - Not done: Hinglish held-out scoring (dates to normalise, `area` slot), a hosted-model baseline, model card, latency/cost per 1k comparison. Weights not committed.
+
+## 2026-12-16: Hybrid extractor
+- Added `--extractor hybrid` (LoRA for name/city/cuisine/booking id/cancel; rules for date/time/party size; model fills only if rules find none). 4 merge tests, 220 tests pass. Not held out (rules fixed after seeing these conversations).
+- 14 ids: 13/14 success, 1 wrong booking. All 102: 93/102 success, 9/102 wrong bookings, tool-call 183/183 (rules 102/102). hi-002 and hinglish-002 fixed; hi-004 not. All 9 failures: model invents a date when the rules find none and the user gave none.
+- Not changed: the fill-from-model rule as specified. Next candidate: do not accept a model-only date, so the agent asks.

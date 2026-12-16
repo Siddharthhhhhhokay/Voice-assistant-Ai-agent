@@ -121,7 +121,7 @@ def git_sha():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--extractor", choices=["rules", "groq", "ollama", "lora"], default="rules")
+    ap.add_argument("--extractor", choices=["rules", "groq", "ollama", "lora", "hybrid"], default="rules")
     ap.add_argument("--limit", type=int, default=None, help="only the first N conversations of each language")
     ap.add_argument("--out", default=os.path.join(ROOT, "results"))
     ap.add_argument("--tag", default="", help="suffix for the result file name, e.g. postfix, so an earlier run is never overwritten")
@@ -151,6 +151,11 @@ def main():
         from backend.llm.lora_extractor import LoraExtractor
         factory = lambda t: LoraExtractor(t, strict=True)  # noqa: E731
         label = "lora: Qwen2.5-1.5B-Instruct + our LoRA adapter (local, transformers+peft) + rule merge/fallback; model output overrides the rules, same merge as the other LLM runs"
+    elif args.extractor == "hybrid":
+        from backend.llm.lora_extractor import HybridExtractor
+        factory = lambda t: HybridExtractor(t, strict=True)  # noqa: E731
+        label = ("hybrid: LoRA Qwen2.5-1.5B for name/city/cuisine/booking id/cancel, rules for date/time/party size "
+                 "(LoRA fills them only if the rules find none); email from rules; disagreements on date/party size logged")
     elif args.extractor == "ollama":
         from backend.llm import ollama_extractor
         from backend.llm.ollama_extractor import OllamaExtractor
@@ -189,6 +194,7 @@ def main():
             llm_used += st["llm_used"]
             for k, v in st["fallback"].items():
                 fallback[k] += v
+    disagreements = [{"conversation": r["id"], **d} for r in results for d in ((r["extractor_stats"] or {}).get("disagreements") or [])]
     sha, dirty = git_sha()
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     doc = {
@@ -210,6 +216,7 @@ def main():
                      for r in results if not r["success"]],
         "seconds": round(time.time() - started, 1),
         "completed_ids": [r["id"] for r in results],
+        "hybrid_disagreements": disagreements if args.extractor == "hybrid" else None,
         "not_run_ids": [c["id"] for c in convs if c["id"] not in {r["id"] for r in results}],
         "stopped_early": stopped,
     }
