@@ -121,7 +121,7 @@ def git_sha():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--extractor", choices=["rules", "groq", "ollama", "lora", "hybrid"], default="rules")
+    ap.add_argument("--extractor", choices=["rules", "groq", "ollama", "lora", "hybrid", "hybrid_nodatefill"], default="rules")
     ap.add_argument("--limit", type=int, default=None, help="only the first N conversations of each language")
     ap.add_argument("--out", default=os.path.join(ROOT, "results"))
     ap.add_argument("--tag", default="", help="suffix for the result file name, e.g. postfix, so an earlier run is never overwritten")
@@ -156,6 +156,11 @@ def main():
         factory = lambda t: HybridExtractor(t, strict=True)  # noqa: E731
         label = ("hybrid: LoRA Qwen2.5-1.5B for name/city/cuisine/booking id/cancel, rules for date/time/party size "
                  "(LoRA fills them only if the rules find none); email from rules; disagreements on date/party size logged")
+    elif args.extractor == "hybrid_nodatefill":
+        from backend.llm.lora_extractor import HybridExtractor
+        factory = lambda t: HybridExtractor(t, strict=True, fill_date=False)  # noqa: E731
+        label = ("hybrid, no date fill: as hybrid, but a date that only the LoRA model found is dropped (the agent asks the user); "
+                 "time and party size still fall back to the model when the rules find none")
     elif args.extractor == "ollama":
         from backend.llm import ollama_extractor
         from backend.llm.ollama_extractor import OllamaExtractor
@@ -216,7 +221,7 @@ def main():
                      for r in results if not r["success"]],
         "seconds": round(time.time() - started, 1),
         "completed_ids": [r["id"] for r in results],
-        "hybrid_disagreements": disagreements if args.extractor == "hybrid" else None,
+        "hybrid_disagreements": disagreements if args.extractor.startswith("hybrid") else None,
         "not_run_ids": [c["id"] for c in convs if c["id"] not in {r["id"] for r in results}],
         "stopped_early": stopped,
     }

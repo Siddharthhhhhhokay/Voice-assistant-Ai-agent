@@ -1,0 +1,212 @@
+{
+ "eval": "agent_eval",
+ "date": "2026-12-17",
+ "run_at_utc": "2026-12-17T15:41:02+00:00",
+ "git_sha": "4c240b3d6f0b4f2d9131345fa39cbb1ef3622947",
+ "working_tree_dirty_in_backend_or_evals": false,
+ "agent_under_test": {
+  "graph": "backend/agent/graph.py (LangGraph)",
+  "extractor": "hybrid, no date fill: as hybrid, but a date that only the LoRA model found is dropped (the agent asks the user); time and party size still fall back to the model when the rules find none",
+  "llm_calls": {
+   "llm_used": 75,
+   "fallbacks_by_error_type": {
+    "ValueError": 1
+   }
+  }
+ },
+ "data": {
+  "conversations": 14,
+  "per_language": {
+   "en": 5,
+   "hi": 5,
+   "hinglish": 4
+  },
+  "kind": "SIMULATED. Template-generated from hand-written phrase banks by a rule-based user model; no real users or speech.",
+  "fixed_today": "2026-12-14",
+  "store": "in-memory SQLite per conversation (not the production database)",
+  "authorship_caveat": "The same model (Claude) wrote the agent, the scenarios and the scorer, so scores are likely optimistic."
+ },
+ "definitions": "Scoring for the agent eval. Definitions are written into every results file.\n\nDEFINITIONS (exact):\n  task success        a conversation succeeds when the final store state matches `expected`:\n                        - expected final_booking: exactly ONE new confirmed booking exists and its\n                          restaurant_id, date, time, party_size, customer_name (case-insensitive)\n                          and email (case-insensitive) all equal the expected values;\n                        - expected no booking: ZERO new confirmed bookings;\n                        - every ref in final_cancelled is cancelled; every ref in\n                          must_remain_confirmed is still confirmed; no other pre-existing booking changed.\n  tool-call accuracy  over all constraints of all conversations: a `required_call` is satisfied if the\n                      conversation's tool log has a call with that tool name and outcome; a\n                      `forbidden_call` is satisfied if no call with that tool (and outcome, if given)\n                      appears. accuracy = satisfied constraints / total constraints. It checks tool\n                      NAMES and OUTCOMES, not argument values (the tool log does not record arguments;\n                      argument correctness is covered by the final-booking check in task success).\n  wrong-booking rate  conversations with at least one confirmed booking that is not the expected one\n                      (a booking where none was expected, extra bookings, or wrong details) / conversations.\n  also reported       duplicate bookings (more than one new confirmed booking in a conversation),\n                      wrong cancellations (a pre-existing booking cancelled when it should not be).",
+ "overall": {
+  "conversations": 14,
+  "task_success": {
+   "k": 14,
+   "n": 14,
+   "pct": 100.0
+  },
+  "tool_call_accuracy": {
+   "k": 28,
+   "n": 28,
+   "pct": 100.0
+  },
+  "wrong_booking_rate": {
+   "k": 0,
+   "n": 14,
+   "pct": 0.0
+  },
+  "duplicate_bookings": 0,
+  "wrong_cancellations": 0
+ },
+ "per_language": {
+  "en": {
+   "conversations": 5,
+   "task_success": {
+    "k": 5,
+    "n": 5,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 10,
+    "n": 10,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 5,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "hi": {
+   "conversations": 5,
+   "task_success": {
+    "k": 5,
+    "n": 5,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 10,
+    "n": 10,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 5,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "hinglish": {
+   "conversations": 4,
+   "task_success": {
+    "k": 4,
+    "n": 4,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 8,
+    "n": 8,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 4,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  }
+ },
+ "per_scenario": {
+  "happy_one_message": {
+   "conversations": 9,
+   "task_success": {
+    "k": 9,
+    "n": 9,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 18,
+    "n": 18,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 9,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "happy_slot_by_slot": {
+   "conversations": 5,
+   "task_success": {
+    "k": 5,
+    "n": 5,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 10,
+    "n": 10,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 5,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  }
+ },
+ "agent_asked_same_slot_again": {
+  "en": {
+   "k": 0,
+   "n": 5
+  },
+  "hi": {
+   "k": 0,
+   "n": 5
+  },
+  "hinglish": {
+   "k": 0,
+   "n": 4
+  }
+ },
+ "avg_user_turns": 5.43,
+ "failures": [],
+ "seconds": 70.7,
+ "completed_ids": [
+  "en-001",
+  "en-002",
+  "en-003",
+  "en-004",
+  "en-005",
+  "hi-001",
+  "hi-002",
+  "hi-003",
+  "hi-004",
+  "hi-005",
+  "hinglish-001",
+  "hinglish-002",
+  "hinglish-003",
+  "hinglish-004"
+ ],
+ "hybrid_disagreements": [
+  {
+   "conversation": "hi-002",
+   "field": "date",
+   "rules": "2026-12-20",
+   "lora": "2026-12-19",
+   "text": "20 तारीख को शाम 7 बजे पुणे में चार लोगों के लिए टेबल बुक करनी है।"
+  },
+  {
+   "conversation": "hi-004",
+   "field": "party_size",
+   "rules": 6,
+   "lora": 15,
+   "text": "छह लोगों के लिए"
+  },
+  {
+   "conversation": "hinglish-002",
+   "field": "date",
+   "rules": "2026-12-20",
+   "lora": "2026-12-19",
+   "text": "Pune mein 20 tarikh ko 8 baje ke aaspaas, raat hum chaar log hain table book karna hai."
+  }
+ ],
+ "not_run_ids": [],
+ "stopped_early": null
+}

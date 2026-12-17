@@ -55,3 +55,7 @@ Each session adds: date, step, what was done, results files written, what's next
 - Added `--extractor hybrid` (LoRA for name/city/cuisine/booking id/cancel; rules for date/time/party size; model fills only if rules find none). 4 merge tests, 220 tests pass. Not held out (rules fixed after seeing these conversations).
 - 14 ids: 13/14 success, 1 wrong booking. All 102: 93/102 success, 9/102 wrong bookings, tool-call 183/183 (rules 102/102). hi-002 and hinglish-002 fixed; hi-004 not. All 9 failures: model invents a date when the rules find none and the user gave none.
 - Not changed: the fill-from-model rule as specified. Next candidate: do not accept a model-only date, so the agent asks.
+
+## 2026-12-17: Hybrid without date fill
+- Dropped model-only dates (new extractor `hybrid_nodatefill`; earlier `hybrid` unchanged). 14 ids 14/14, all 102: 102/102, 0 wrong bookings, tool-call 183/183. Ties rules; not held out; fixed after seeing the failures. 222 tests pass.
+- Added `scripts/chat_demo.py` (local chat page with mic, synthetic data, rules extractor by default).

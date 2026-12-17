@@ -53,9 +53,11 @@ class HybridExtractor(LoraExtractor):
     FROM_MODEL = ("customer_name", "cuisine", "city", "booking_id")
     FROM_RULES = ("date", "time", "party_size")
 
-    def __init__(self, today=date.today, strict=False):
+    def __init__(self, today=date.today, strict=False, fill_date=True):
         super().__init__(today, strict=strict)
+        self.fill_date = fill_date  # False: a date only the model found is NOT used, so the agent asks the user
         self.stats["disagreements"] = []
+        self.stats["model_only_dates_dropped"] = []
 
     def extract(self, text, asking=None):
         from backend.agent.nlu import extract_email
@@ -81,6 +83,10 @@ class HybridExtractor(LoraExtractor):
             merged["cancel"] = True
         for k in self.FROM_RULES:
             if rules.get(k) is None:
+                if k == "date" and not self.fill_date:
+                    if llm.get("date") is not None:
+                        self.stats["model_only_dates_dropped"].append({"lora": llm["date"], "text": text})
+                    continue
                 merged[k] = llm.get(k)
             elif k in ("date", "party_size") and llm.get(k) is not None and llm[k] != rules[k]:
                 self.stats["disagreements"].append({"field": k, "rules": rules[k], "lora": llm[k], "text": text})
