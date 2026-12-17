@@ -1,23 +1,82 @@
 # VAIU upgrade plan
 
-## Plan to finish (agreed 2026-12-18)
-This supersedes the order of the step table below; the table keeps the history and the resume numbers.
+## Plan to finish (updated 2026-12-18 after research and review; proposed, awaiting your OK)
+Screens and rules: `context/flow.md`. Sources and what they say: `context/research.md`.
+This replaces the order of the history table below. Worker agents run on Sonnet or Haiku; Fable plans and reviews.
 
-| # | Work | Done when | Status |
-|---|---|---|---|
-| 1 | Secure and merge | MongoDB, OpenWeather and Gmail passwords rotated (**user**); uncommitted edits on `main` reviewed; branch merged | todo |
-| 2 | Fix understanding: names, spoken times, holidays, "next Friday"; agent rephrases instead of repeating | scored once on a blind set of about 40 conversations written by an agent that never saw the parsing code | in progress |
-| 3 | New UI in Vite + React + TypeScript, connected to `/api/agent/chat` (today's client never calls the agent) | a booking works by voice and typing in EN/HI/Hinglish on phone and laptop | built in `web/`, typing checked against the real agent; voice not tried yet |
-| 4 | Hinglish speech: Whisper vs browser speech recognition | word error rate in `evals/results/`; user records about 50 clips from `read_aloud.csv` | todo |
-| 5 | Safety and tracing: run the injection set; traces without emails or keys | block and false-refusal rates in `evals/results/` | todo |
-| 6 | Ship: Docker, hosted demo with synthetic restaurants, short README, 2-minute video, resume bullets | a stranger can book on the hosted demo | todo |
+### Where it stands
+- Built: booking agent with a confirm step enforced in code, new UI in `web/` (tried by typing only), 844 backend and 13 UI tests.
+- Review: 51 problems confirmed in English, Hindi and Hinglish (25 save a wrong value or act wrongly, 11 get the user stuck, 15 minor; some overlap). Nine more on safety are reported, their second check is not finished.
+- Not pushed or merged. Voice not tried by a person. Everything so far uses simulated users.
 
-Left out on purpose: more fine-tuning, the Zomato data (licence unverified), accounts, payments.
+### Stage 0: Make the agent trustworthy
+Fix causes, not single phrases. The rule for all of them: **if part of the sentence was not understood, ask; never save a guess.**
+- Cancelling: needs its own yes, "don't cancel" never cancels, and the user can always leave ("never mind", "start over").
+- Alternatives ("Saturday or Sunday", "Delhi or Mumbai"), past days and corrections ("3, no wait, 4") ask or take the correction.
+- A name must look like a name: "no onions", "one moment", "dinner ke liye" are never saved. Initials and "de Souza" are kept.
+- Group sizes add up ("4 adults 2 children" is 6). Compact times work ("730pm", "8.30", "7 बजकर 30 मिनट").
+- Spoken emails stop swallowing other words. The address is read back before it is used.
+- Everyday yes and no in all three languages ("go ahead", "ओके", "book kar do", "rehne do"), still strict: "theek karo" (fix it) is not a yes.
+- Message length limit and no slow patterns: one 20 KB message took 8 seconds.
+- The same checks for LLM extractors and for edits made in the card.
+- Friendly dates and city names in Hindi and Hinglish replies.
 
-UI: one screen, conversation left and a booking card right that fills in live (a bottom sheet on mobile). Warm off-white, near-black text,
-one deep green accent, one font that covers Devanagari, thin lines, dark mode, no emojis or gradients. Mic is the main control with
-listening / thinking / speaking states; typing always works. Tap a detail to correct it; Confirm is disabled until all details are in.
-Also needed: slot-full alternatives, a confirmation ticket, cancellation, and clear mic and network errors. The chat API must return the slots.
+**Done when:** every confirmed problem has a test, the old 102 conversations still pass, then old and new code are scored **once** on the blind set and the result is recorded, good or bad.
+
+### Stage 1: Choose, then book
+Steps 1 to 6 of the flow: city, restaurant list, restaurant, book, confirm, ticket, by tap and by voice.
+- About 40 made-up restaurants with area, price, hours and a few approved facts. The agent quotes only those facts and otherwise says it does not know.
+- The agent never picks the restaurant, also for "just book the best one". A full restaurant offers other times and other restaurants nearby.
+- Optional note (allergy, birthday). Groups above the limit get a clear answer, not an error.
+- After three failed tries on one question: offer typing, tapping, or the restaurant's (made-up) phone number. The app says it is an AI assistant.
+- A spoken yes counts only while the summary is on screen.
+
+**Done when:** a booking works end to end on a phone and a laptop in all three languages, and every row of a state table (screen, action, next screen, error) has a test.
+
+### Stage 2: Keep it and keep it private
+- Bookings and conversations survive a restart. My booking: change or cancel with ID and email, limited tries.
+- A changed booking never loses the old table if the new time is taken. Failed saves never say "booked" (tests with a broken store).
+- The list of all bookings becomes staff only.
+- Privacy notice above the email field, a retention period, and deletion on request. India's data protection rules reach apps like this about May 2027; this is a design guide, not legal advice.
+
+**Done when:** a restart loses nothing and nobody can see or change a booking that is not theirs.
+
+### Stage 3: Emails and the restaurant's side
+- Confirmation, change, cancellation and a reminder with Confirm / Change / Cancel links. A test inbox until launch.
+- Staff page: today's bookings, arrived and no-show, hours, tables per slot, closed days.
+
+**Done when:** a change on either side shows on the other.
+
+### Stage 4: Measure it honestly
+| Number | How |
+|---|---|
+| Booking success from speech, next to typed text | Your recorded clips go through the browser and Whisper, then through the agent. Slot accuracy first, word error rate second |
+| Word error rate | Fixed before running: Whisper size, language forced to Hindi and automatic, one script for both sides (the references are in Roman letters, the output may be Devanagari) |
+| Injection block rate and false refusals | The 138 written cases, plus attacks given as the answer to a question, in a note, and in restaurant data |
+| Consistency | Model-based extractors run several times; rules always give the same answer |
+| Simulated-user mistakes | Read the 20 persona chats and count the user's own errors |
+| Real people | 5 to 10 friends use the app; their results are reported beside the simulated ones |
+| Response time | Median and slowest 5% per turn |
+
+**Done when:** each number is in a dated file in `evals/results/`, including the bad ones.
+
+### Stage 5: Go live
+Limits per visitor, health check, error tracking without personal details, tests on every push, Docker, hosting, checks on real phones, short README with the results first, 2-minute video, resume bullets from recorded numbers only.
+
+**Done when:** a stranger can book on the hosted demo.
+
+### What only you can do
+| When | What |
+|---|---|
+| Now | Change the MongoDB, OpenWeather and Gmail passwords; try the microphone in Chrome |
+| Before stage 3 | Choose an email service (free tier) |
+| Before stage 4 | Record the 58 sentences in `read_aloud.csv`, ideally with a second speaker; ask 5 to 10 friends |
+| Before stage 5 | Create the hosting account; record the video; check your uncommitted edits on `main` before merging |
+
+### Left out on purpose
+Payments, accounts, reviews, photos, real restaurants, waiting lists, no-show penalties, phone calls, interrupting the agent mid-sentence with a special model, more fine-tuning, extra speech models (only if Whisper and the browser are both poor), MongoDB in the new backend, the Zomato data (licence unverified).
+
+## History (steps as first planned)
 
 | Step | What | Resume number it produces | Status |
 |---|---|---|---|
