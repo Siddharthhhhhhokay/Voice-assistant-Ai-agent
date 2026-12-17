@@ -61,6 +61,7 @@ class HybridExtractor(LoraExtractor):
 
     def extract(self, text, asking=None):
         from backend.agent.nlu import extract_email
+        from backend.agent.nlu_who import plausible_name
         from backend.agent.schemas import Slots
         base = self.rules.extract(text, asking)
         llm = {}
@@ -77,13 +78,13 @@ class HybridExtractor(LoraExtractor):
         self.stats["llm_used"] += 1
         merged, rules = base.model_dump(), base.model_dump()
         for k in self.FROM_MODEL:
-            if llm.get(k) not in (None, False):
+            if llm.get(k) not in (None, False) and (k != "customer_name" or plausible_name(llm[k])):
                 merged[k] = llm[k]
         if llm.get("cancel"):
             merged["cancel"] = True
         for k in self.FROM_RULES:
             if rules.get(k) is None:
-                if k == "date" and not self.fill_date:
+                if k == "date" and (not self.fill_date or base.date_options):
                     if llm.get("date") is not None:
                         self.stats["model_only_dates_dropped"].append({"lora": llm["date"], "text": text})
                     continue

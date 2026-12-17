@@ -10,6 +10,7 @@ from datetime import date
 from typing import Optional
 
 from backend.agent.nlu import RuleExtractor, extract_email
+from backend.agent.nlu_who import plausible_name
 from backend.agent.schemas import Slots
 
 # llama-3.3-70b-versatile is no longer offered on Groq (checked 2026-12-14). Free-tier model, override with GROQ_MODEL.
@@ -83,7 +84,12 @@ class GroqExtractor:
         self.stats["llm_used"] += 1
         merged = base.model_dump()
         for k, v in llm.model_dump().items():
-            if v not in (None, False) and k != "email":
-                merged[k] = v
+            if v in (None, False) or k in ("email", "date_options"):
+                continue
+            if k == "customer_name" and not plausible_name(v):
+                continue  # "Yes" or "Haan Kar Do" is never a name, whatever the model says
+            if k == "date" and base.date_options:
+                continue  # "next Friday" is ambiguous: let the agent ask instead of taking the model's guess
+            merged[k] = v
         merged["email"] = extract_email(text) or merged.get("email")
         return Slots.model_validate(merged)

@@ -24,14 +24,17 @@ from langgraph.graph import END, START, StateGraph
 
 from backend.agent.confirm import ConfirmationGate, classify
 from backend.agent.nlu import detect_language, extract_email
-from backend.agent.prompts.templates import say
+from backend.agent.nlu_when import resolve_option
+from backend.agent.prompts.templates import say, spoken_date, weekday
 from backend.agent.tools import BookingTools
 from backend.booking.idempotency import idempotency_key, proposal_hash
+from backend.booking.seed import RESTAURANTS
 
 REQUIRED = ["city", "date", "time", "party_size", "customer_name", "email"]
 SLOT_KEYS = ["city", "cuisine", "date", "time", "party_size", "customer_name", "email"]
 PROPOSAL_SLOTS = ["city", "cuisine", "date", "time", "party_size", "customer_name", "email"]
 MAX_BOOK_ATTEMPTS = 3
+SERVED_CITIES = ", ".join(sorted({r[2].title() for r in RESTAURANTS}))
 
 
 class AgentState(TypedDict, total=False):
@@ -40,6 +43,11 @@ class AgentState(TypedDict, total=False):
     lang: str
     slots: dict
     asking: Optional[str]
+    date_options: Optional[list]  # two ISO dates the user has to choose between
+    updates: dict  # details the user edited directly in the UI this turn, already validated
+    alternatives: list  # free times offered this turn
+    cancelled_booking_id: Optional[str]  # set on the turn that cancelled a booking
+    misses: int  # turns in a row that did not answer the question
     stage: str  # collecting | awaiting_confirm | cancelling | done
     proposal: Optional[dict]
     confirmed: bool
@@ -58,21 +66,46 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
     def route(state):
         # a fresh turn: nothing is confirmed yet
         detected, prev = detect_language(state["user_text"]), state.get("lang")
+        if not state["user_text"].strip() and prev:
+            detected = prev
         if detected == "en" and prev in ("hi", "hinglish") and (len(state["user_text"].split()) <= 3 or extract_email(state["user_text"])):
             detected = prev  # short replies ("yes", "Rahul") keep the conversation's language
-        return {"confirmed": False, "reply": "", "booking": None, "tool_log": [], "lang": detected,
+        return {"confirmed": False, "reply": "", "booking": None, "tool_log": [], "alternatives": [], "cancelled_booking_id": None, "lang": detected,
                 "slots": state.get("slots") or {}}
+
+    def read(state, asking):
+        """What this turn says: details edited in the UI are taken as they are, anything else is extracted from the text."""
+        if state.get("updates"):
+            return dict(state["updates"])
+        return extractor.extract(state["user_text"], asking=asking).model_dump()
+
+    def clears_cuisine(state):
+        """The card can set cuisine back to "Any", the one detail that may be emptied."""
+        edits = state.get("updates") or {}
+        return "cuisine" in edits and edits["cuisine"] is None
 
     def after_route(state):
         return "confirm" if state.get("stage") == "awaiting_confirm" and state.get("proposal") else "understand"
 
     def understand(state):
-        extracted = extractor.extract(state["user_text"], asking=state.get("asking")).model_dump()
+        extracted = read(state, state.get("asking"))
         slots = dict(state["slots"])
         for k in SLOT_KEYS:
             if extracted.get(k) is not None:
                 slots[k] = extracted[k]
-        update = {"slots": slots}
+        if clears_cuisine(state):
+            slots.pop("cuisine", None)
+        options = extracted.get("date_options")
+        if extracted.get("date") is None:
+            if options:
+                slots.pop("date", None)
+            elif state.get("date_options") and state.get("asking") == "date":
+                picked = resolve_option(state["user_text"], state["date_options"])
+                options = None if picked else state["date_options"]
+                if picked:
+                    slots["date"] = picked
+        misses = state.get("misses", 0) + 1 if state.get("asking") and slots == state["slots"] else 0
+        update = {"slots": slots, "date_options": options, "misses": misses}
         if extracted.get("cancel") or state.get("stage") == "cancelling":
             update["stage"] = "cancelling"
             if extracted.get("booking_id"):
@@ -91,18 +124,28 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
             return {"reply": say(lang, "cancel_need_email"), "asking": "email"}
         res = tools.call("cancel", {"booking_id": bid, "email": email})
         log = _log(state, "cancel", res)
+        # an email given only to cancel is not the start of a new booking
+        left = {} if set(k for k, v in state["slots"].items() if v) <= {"email"} else state["slots"]
+        finished = {"stage": "done", "cancel_booking_id": None, "tool_log": log, "asking": None, "slots": left}
         if res.ok:
             key = "already_cancelled" if res.data["status"] == "already_cancelled" else "cancelled"
-            return {"reply": say(lang, key, booking_id=bid), "stage": "done", "cancel_booking_id": None, "tool_log": log}
+            return {"reply": say(lang, key, booking_id=bid), **finished, "cancelled_booking_id": bid}
         key = "cancel_not_found" if res.error.code == "booking_not_found" else "bad_input"
-        return {"reply": say(lang, key), "stage": "done", "cancel_booking_id": None, "tool_log": log}
+        return {"reply": say(lang, key), **finished}
 
     def plan(state):
         lang, slots = state["lang"], dict(state["slots"])
         log = state.get("tool_log", [])
         missing = [k for k in REQUIRED if not slots.get(k)]
         if missing:
-            return {"reply": say(lang, f"ask_{missing[0]}"), "asking": missing[0], "stage": "collecting",
+            misses = state.get("misses", 0) if state.get("asking") == missing[0] else 0
+            if missing[0] == "date" and state.get("date_options"):
+                reply = say(lang, "which_date", **dict(zip("ab", (spoken_date(lang, d) for d in state["date_options"]))))
+            else:
+                reply = say(lang, f"again_{missing[0]}" if misses else f"ask_{missing[0]}", cities=SERVED_CITIES)
+            if misses >= 3:
+                reply = say(lang, "type_it") + " " + reply
+            return {"reply": reply, "asking": missing[0], "stage": "collecting",
                     "proposal": None, "slots": slots}
         found = tools.call("search_restaurants", {"city": slots["city"], "cuisine": slots.get("cuisine"),
                                                    "party_size": slots["party_size"], "limit": 5})
@@ -142,8 +185,8 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
                                   proposal["party_size"], proposal["customer_name"], proposal["email"])
                 proposal["hash"] = h
                 gate.register(h)
-                summary = say(lang, "summary", restaurant=r["name"], city=r["city"], date=slots["date"],
-                              time=slots["time"], party_size=slots["party_size"], name=slots["customer_name"])
+                summary = say(lang, "summary", restaurant=r["name"], city=r["city"], date=slots["date"], day=weekday(lang, slots["date"]),
+                              time=slots["time"], party_size=slots["party_size"], name=slots["customer_name"], email=slots["email"])
                 if dropped_cuisine:
                     summary = say(lang, "no_cuisine", cuisine=dropped_cuisine, city=r["city"]) + " " + summary
                 return {"reply": summary,
@@ -159,18 +202,25 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
                     "slots": slots, "tool_log": log}
         return {"reply": say(lang, "full", date=slots["date"], time=state["slots"]["time"],
                              alternatives=", ".join(first_alternatives)),
-                "asking": "time", "stage": "collecting", "proposal": None, "slots": slots, "tool_log": log}
+                "asking": "time", "stage": "collecting", "proposal": None, "slots": slots, "tool_log": log,
+                "alternatives": first_alternatives}
 
     def confirm(state):
         lang, p = state["lang"], state["proposal"]
         # 1) did the user change a detail? Then the old proposal is void.
-        extracted = extractor.extract(state["user_text"], asking=None).model_dump()
+        extracted = read(state, None)
         slots, changed = dict(state["slots"]), False
         for k in PROPOSAL_SLOTS:
             if extracted.get(k) is not None and extracted[k] != slots.get(k):
                 slots[k], changed = extracted[k], True
+        if clears_cuisine(state) and slots.pop("cuisine", None):
+            changed = True
+        options = extracted.get("date_options") if extracted.get("date") is None else None
+        if options:
+            slots.pop("date", None)
+            changed = True
         if changed:
-            return {"slots": slots, "stage": "collecting", "proposal": None, "confirmed": False}
+            return {"slots": slots, "date_options": options, "misses": 0, "stage": "collecting", "proposal": None, "confirmed": False}
         verdict = classify(state["user_text"])
         if verdict == "yes":
             return {"confirmed": True}
@@ -219,7 +269,7 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
             reply = say(lang, "full", date=p["date"], time=p["time"], alternatives=", ".join(alts)) if alts \
                 else say(lang, "full_day")
             return {"reply": reply, "stage": "collecting", "proposal": None, "slots": slots, "asking": "time",
-                    "tool_log": log}
+                    "tool_log": log, "alternatives": alts}
         return {"reply": say(lang, "error"), "stage": "collecting", "proposal": None, "tool_log": log}
 
     g = StateGraph(AgentState)
@@ -242,8 +292,14 @@ class BookingAgent:
         self.gate = gate or tools.gate
         self.graph = build_graph(tools, extractor, self.gate, today)
 
-    def chat(self, session_id: str, text: str) -> dict:
-        out = self.graph.invoke({"session_id": session_id, "user_text": text},
+    def chat(self, session_id: str, text: str, updates: Optional[dict] = None) -> dict:
+        out = self.graph.invoke({"session_id": session_id, "user_text": text, "updates": updates or {}},
                                 config={"configurable": {"thread_id": session_id}})
+        slots, p = out.get("slots") or {}, out.get("proposal")
         return {"reply": out["reply"], "stage": out.get("stage", "collecting"), "booking": out.get("booking"),
-                "asking": out.get("asking"), "tool_log": out.get("tool_log", [])}
+                "asking": out.get("asking"), "tool_log": out.get("tool_log", []), "lang": out.get("lang", "en"),
+                "slots": {k: slots.get(k) for k in SLOT_KEYS},
+                "proposal": {k: v for k, v in p.items() if k != "hash"} if p else None,
+                "alternatives": out.get("alternatives") or [],
+                "cancelled_booking_id": out.get("cancelled_booking_id"),
+                "date_options": (out.get("date_options") or []) if out.get("asking") == "date" else []}

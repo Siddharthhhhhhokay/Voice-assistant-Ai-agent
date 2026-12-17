@@ -8,17 +8,20 @@ details are never logged or returned.
 """
 import logging
 import os
+import threading
+from collections import OrderedDict
 from datetime import date as _date
 from typing import Callable, Optional
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from backend.agent.confirm import ConfirmationGate
 from backend.agent.graph import BookingAgent
 from backend.agent.nlu import RuleExtractor
+from backend.agent.schemas import SlotEdits
 from backend.agent.tools import BookingTools
 from backend.api.weather import WeatherClient, decide_seating
 from backend.booking.idempotency import idempotency_key, proposal_hash
@@ -53,6 +56,29 @@ class ParseBody(BaseModel):
 class AgentBody(BaseModel):
     session_id: str
     text: str
+    set: Optional[SlotEdits] = None  # details edited in the booking card
+    request_id: Optional[str] = Field(default=None, min_length=8, max_length=80)  # same id on a retry: same answer
+
+
+class ReplayCache:
+    """Remembers the last answered request of each session. If the answer to "yes" is lost on the way, the retry gets
+    that same answer (with the booking) instead of starting a new turn. Requests of one session run one at a time."""
+
+    def __init__(self, size=2000):
+        self._size, self._guard, self._sessions = size, threading.Lock(), OrderedDict()
+
+    def run(self, session_id, request_id, fn):
+        with self._guard:
+            entry = self._sessions.setdefault(session_id, {"lock": threading.Lock(), "id": None, "answer": None})
+            self._sessions.move_to_end(session_id)
+            while len(self._sessions) > self._size:
+                self._sessions.popitem(last=False)
+        with entry["lock"]:
+            if request_id and entry["id"] == request_id:
+                return entry["answer"]
+            answer = fn()
+            entry["id"], entry["answer"] = request_id, answer
+            return answer
 
 
 def create_app(store: Optional[BookingStore] = None, extractor=None, weather=None,
@@ -69,6 +95,7 @@ def create_app(store: Optional[BookingStore] = None, extractor=None, weather=Non
             extractor = RuleExtractor(today)
     agent = BookingAgent(tools, extractor, gate, today)
     weather = weather or WeatherClient()
+    replay = ReplayCache()
     app = FastAPI(title="VAIU backend", docs_url=None, redoc_url=None)
     app.state.store, app.state.tools, app.state.agent, app.state.gate = store, tools, agent, gate
 
@@ -90,8 +117,10 @@ def create_app(store: Optional[BookingStore] = None, extractor=None, weather=Non
     # ---- agent ----
     @app.post("/api/agent/chat")
     def agent_chat(body: AgentBody):
-        out = agent.chat(body.session_id, body.text)
-        return {"reply": out["reply"], "stage": out["stage"], "booking": out["booking"]}
+        # only cuisine may be emptied ("Any"); any other null means "not edited"
+        edits = {k: v for k, v in body.set.model_dump(exclude_unset=True).items() if v is not None or k == "cuisine"} if body.set else None
+        out = replay.run(body.session_id, body.request_id, lambda: agent.chat(body.session_id, body.text, edits))
+        return {k: v for k, v in out.items() if k != "tool_log"}
 
     # ---- parse (replaces server/routes/parse.js) ----
     @app.post("/api/parse")

@@ -19,7 +19,7 @@ class FakeClient:
 
 def test_uses_model_json_and_strips_fences():
     c = FakeClient('```json\n{"date": "2026-12-18", "time": "20:00", "party_size": 3, "city": null}\n```')
-    s = GroqExtractor(today, client=c).extract("next Friday ko dinner 3 log")
+    s = GroqExtractor(today, client=c).extract("Friday ko dinner 3 log")
     assert (s.date, s.time, s.party_size) == ("2026-12-18", "20:00", 3)
     assert c.calls[0]["temperature"] == 0 and "2026-12-14" in c.calls[0]["messages"][0]["content"]
 
@@ -93,7 +93,7 @@ class FakeHttp:
 def test_ollama_extractor_uses_model_json_and_asks_for_json_at_temperature_zero():
     h = FakeHttp('{"date": "2026-12-18", "party_size": 3}')
     ex = OllamaExtractor(today, http=h)
-    s = ex.extract("next Friday for 3")
+    s = ex.extract("Friday for 3")
     assert (s.date, s.party_size) == ("2026-12-18", 3) and ex.stats["llm_used"] == 1
     url, body = h.calls[0]
     assert url.endswith("/api/chat") and body["format"] == "json" and body["options"]["temperature"] == 0

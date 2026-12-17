@@ -70,8 +70,8 @@ def _say(agent, sid, *turns):
 
 
 def test_name_correction_in_the_summary_is_not_a_decline(agent):
-    out = _say(agent, "s1", "Table for 2 in Delhi tomorrow at 8 pm", "Looking At", "a@example.com")  # name taken wrongly
-    assert out["stage"] == "awaiting_confirm" and "Looking At" in out["reply"]
+    out = _say(agent, "s1", "Table for 2 in Delhi tomorrow at 8 pm", "Som Roi", "a@example.com")  # name heard wrongly
+    assert out["stage"] == "awaiting_confirm" and "Som Roi" in out["reply"]
     out = agent.chat("s1", "that's not my name, it's Sam Roy")
     assert out["stage"] == "awaiting_confirm" and "Sam Roy" in out["reply"] and "won't book" not in out["reply"]
     assert agent.chat("s1", "yes")["stage"] == "done"

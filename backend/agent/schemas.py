@@ -154,9 +154,43 @@ class Slots(BaseModel):
     city: Optional[str] = None
     cuisine: Optional[str] = None
     date: Optional[str] = None
+    date_options: Optional[list[str]] = None  # an ambiguous day such as "next Friday": the agent asks which one
     time: Optional[str] = None
     party_size: Optional[int] = Field(default=None, ge=1, le=20)
     customer_name: Optional[str] = None
     email: Optional[str] = None
     booking_id: Optional[str] = None
     cancel: bool = False
+
+
+class SlotEdits(Strict):
+    """Details a user edits directly in the booking card."""
+    city: Optional[str] = Field(default=None, min_length=1, max_length=60)
+    cuisine: Optional[str] = Field(default=None, min_length=1, max_length=60)
+    date: Optional[str] = None
+    time: Optional[str] = None
+    party_size: Optional[int] = Field(default=None, ge=1, le=20)
+    customer_name: Optional[str] = Field(default=None, min_length=1, max_length=80)
+    email: Optional[str] = None
+
+    @field_validator("date")
+    @classmethod
+    def _d(cls, v):
+        return v if v is None else _check_date(v)
+
+    @field_validator("time")
+    @classmethod
+    def _t(cls, v):
+        return v if v is None else _check_time(v)
+
+    @field_validator("email")
+    @classmethod
+    def _e(cls, v):
+        if v is not None and not EMAIL_RE.match(v.strip()):
+            raise ValueError("email is not valid")
+        return v if v is None else v.strip().lower()
+
+    @field_validator("city", "cuisine")
+    @classmethod
+    def _l(cls, v):
+        return v if v is None else v.strip().lower()

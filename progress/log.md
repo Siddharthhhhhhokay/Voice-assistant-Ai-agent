@@ -59,3 +59,11 @@ Each session adds: date, step, what was done, results files written, what's next
 ## 2026-12-17: Hybrid without date fill
 - Dropped model-only dates (new extractor `hybrid_nodatefill`; earlier `hybrid` unchanged). 14 ids 14/14, all 102: 102/102, 0 wrong bookings, tool-call 183/183. Ties rules; not held out; fixed after seeing the failures. 222 tests pass.
 - Added `scripts/chat_demo.py` (local chat page with mic, synthetic data, rules extractor by default).
+
+## 2026-12-18: Understanding rewrite and new UI (in progress)
+- Split `nlu.py`: dates, times and party sizes in `nlu_when.py`; names, emails, cities and cuisines in `nlu_who.py`. "next Friday" and "weekend" ask which day; a question that was not answered is rephrased; "yes" can no longer become a name, also with the LLM extractors. The summary shows weekday and email.
+- Chat API returns slots, proposal, alternatives, date options and `cancelled_booking_id`; accepts direct edits (`set`) and a `request_id` so a retried "yes" returns the same booking.
+- New UI in `web/` (Vite, React, TypeScript). `client/` unchanged. Checked in the browser against the real agent by typing only. Voice, Safari and Firefox not tried.
+- Tests: 844 pytest, 13 UI. Old 102 conversations: 102/102 with the rules (regression check only, not a recorded run).
+- Blind set `evals/conversations_fresh/` (42, Claude-written by an agent told not to read the parsing code). Not scored yet. Caveat: its hand-back message quoted a few phrases, so the author of the fixes saw those; they were not used for fixing.
+- Next: fix what the adversarial review confirms, then score old and new code once on the blind set.

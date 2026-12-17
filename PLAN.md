@@ -1,5 +1,24 @@
 # VAIU upgrade plan
 
+## Plan to finish (agreed 2026-12-18)
+This supersedes the order of the step table below; the table keeps the history and the resume numbers.
+
+| # | Work | Done when | Status |
+|---|---|---|---|
+| 1 | Secure and merge | MongoDB, OpenWeather and Gmail passwords rotated (**user**); uncommitted edits on `main` reviewed; branch merged | todo |
+| 2 | Fix understanding: names, spoken times, holidays, "next Friday"; agent rephrases instead of repeating | scored once on a blind set of about 40 conversations written by an agent that never saw the parsing code | in progress |
+| 3 | New UI in Vite + React + TypeScript, connected to `/api/agent/chat` (today's client never calls the agent) | a booking works by voice and typing in EN/HI/Hinglish on phone and laptop | built in `web/`, typing checked against the real agent; voice not tried yet |
+| 4 | Hinglish speech: Whisper vs browser speech recognition | word error rate in `evals/results/`; user records about 50 clips from `read_aloud.csv` | todo |
+| 5 | Safety and tracing: run the injection set; traces without emails or keys | block and false-refusal rates in `evals/results/` | todo |
+| 6 | Ship: Docker, hosted demo with synthetic restaurants, short README, 2-minute video, resume bullets | a stranger can book on the hosted demo | todo |
+
+Left out on purpose: more fine-tuning, the Zomato data (licence unverified), accounts, payments.
+
+UI: one screen, conversation left and a booking card right that fills in live (a bottom sheet on mobile). Warm off-white, near-black text,
+one deep green accent, one font that covers Devanagari, thin lines, dark mode, no emojis or gradients. Mic is the main control with
+listening / thinking / speaking states; typing always works. Tap a detail to correct it; Confirm is disabled until all details are in.
+Also needed: slot-full alternatives, a confirmation ticket, cancellation, and clear mic and network errors. The chat API must return the slots.
+
 | Step | What | Resume number it produces | Status |
 |---|---|---|---|
 | 0 | Audit the current repo and fit this plan to it | none | done 2026-12-14 (awaiting go-ahead) |
