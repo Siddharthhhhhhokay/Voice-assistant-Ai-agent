@@ -126,12 +126,14 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "results"))
     ap.add_argument("--tag", default="", help="suffix for the result file name, e.g. postfix, so an earlier run is never overwritten")
     ap.add_argument("--ids-from", default=None, help="a saved result file; run exactly its completed_ids (for same-ids comparisons)")
+    ap.add_argument("--conversations", default="conversations", help="folder under evals/ holding en.json, hi.json, hinglish.json")
+    ap.add_argument("--data-note", default="SIMULATED. Template-generated from hand-written phrase banks by a rule-based user model; no real users or speech.")
     args = ap.parse_args()
     today_d = date(2026, 12, 14)
     today = lambda: today_d  # noqa: E731
     convs = []
     for lang in ("en", "hi", "hinglish"):
-        with open(os.path.join(ROOT, "conversations", f"{lang}.json"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, args.conversations, f"{lang}.json"), encoding="utf-8") as f:
             c = json.load(f)
             convs += c[: args.limit] if args.limit else c
     if args.ids_from:
@@ -208,7 +210,7 @@ def main():
         "agent_under_test": {"graph": "backend/agent/graph.py (LangGraph)", "extractor": label,
                              "llm_calls": {"llm_used": llm_used, "fallbacks_by_error_type": dict(fallback)} if args.extractor != "rules" else None},
         "data": {"conversations": len(results), "per_language": {l: by_lang[l]["conversations"] for l in by_lang},
-                 "kind": "SIMULATED. Template-generated from hand-written phrase banks by a rule-based user model; no real users or speech.",
+                 "kind": args.data_note, "folder": f"evals/{args.conversations}",
                  "fixed_today": "2026-12-14", "store": "in-memory SQLite per conversation (not the production database)",
                  "authorship_caveat": "The same model (Claude) wrote the agent, the scenarios and the scorer, so scores are likely optimistic."},
         "definitions": DEFINITIONS.strip(),

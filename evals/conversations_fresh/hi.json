@@ -1,0 +1,925 @@
+[
+ {
+  "id": "fresh-hi-001",
+  "language": "hi",
+  "scenario": "happy_one_message",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "नमस्ते, मुझे मुंबई में एक टेबल बुक करनी है। शुक्रवार, अठारह तारीख को रात आठ बजे, तीन लोगों के लिए। नाम स्नेहा पाटिल है और ईमेल sneha.patil@example.com।",
+  "facts": {
+   "city": [
+    "मुंबई",
+    "मुंबई में"
+   ],
+   "date": [
+    "शुक्रवार, अठारह दिसंबर",
+    "18 तारीख"
+   ],
+   "time": [
+    "रात आठ बजे",
+    "रात के आठ बजे, यानी 8 pm"
+   ],
+   "party_size": [
+    "तीन लोग",
+    "हम तीन लोग होंगे"
+   ],
+   "customer_name": [
+    "स्नेहा पाटिल",
+    "नाम स्नेहा पाटिल लिख लीजिए"
+   ],
+   "email": [
+    "sneha.patil@example.com",
+    "s-n-e-h-a डॉट p-a-t-i-l एट example डॉट कॉम"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r004",
+    "date": "2026-12-18",
+    "time": "20:00",
+    "party_size": 3,
+    "customer_name": "स्नेहा पाटिल",
+    "email": "sneha.patil@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "fresh-hi-002",
+  "language": "hi",
+  "scenario": "happy_two_messages",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "नमस्ते जी, इंदौर में नॉर्थ इंडियन खाने के लिए कल शाम साढ़े सात बजे पाँच लोगों की टेबल चाहिए। नाम रमेश जोशी।",
+  "facts": {
+   "city": [
+    "इंदौर",
+    "इंदौर में"
+   ],
+   "date": [
+    "कल",
+    "कल, यानी 15 तारीख"
+   ],
+   "time": [
+    "शाम साढ़े सात बजे",
+    "साढ़े सात, शाम को"
+   ],
+   "party_size": [
+    "पाँच लोग",
+    "पाँच"
+   ],
+   "customer_name": [
+    "रमेश जोशी",
+    "रमेश जोशी"
+   ],
+   "email": [
+    "मेरा ईमेल है r-a-m-e-s-h अंडरस्कोर j-o-s-h-i एट द रेट example डॉट कॉम",
+    "ramesh_joshi@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r001",
+    "date": "2026-12-15",
+    "time": "19:30",
+    "party_size": 5,
+    "customer_name": "रमेश जोशी",
+    "email": "ramesh_joshi@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "fresh-hi-003",
+  "language": "hi",
+  "scenario": "happy_two_messages",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "हेलो, दिल्ली में कोई कॉन्टिनेंटल रेस्टोरेंट है क्या? परसों दोपहर डेढ़ बजे के लिए टेबल चाहिए, बस मैं और मेरी पत्नी। मेरा नाम अमित चौहान है।",
+  "facts": {
+   "city": [
+    "दिल्ली",
+    "दिल्ली में"
+   ],
+   "date": [
+    "परसों",
+    "परसों, यानी 16 तारीख"
+   ],
+   "time": [
+    "दोपहर डेढ़ बजे",
+    "डेढ़ बजे, दोपहर में"
+   ],
+   "party_size": [
+    "दो लोग, मैं और मेरी पत्नी",
+    "दो"
+   ],
+   "customer_name": [
+    "अमित चौहान",
+    "अमित चौहान"
+   ],
+   "email": [
+    "amit.chauhan@example.com",
+    "a-m-i-t डॉट c-h-a-u-h-a-n एट example डॉट कॉम"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r007",
+    "date": "2026-12-16",
+    "time": "13:30",
+    "party_size": 2,
+    "customer_name": "अमित चौहान",
+    "email": "amit.chauhan@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "fresh-hi-004",
+  "language": "hi",
+  "scenario": "happy_one_message",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "जयपुर में रविवार, बीस तारीख को दोपहर एक बजे राजस्थानी थाली के लिए छह लोगों की बुकिंग करनी है। गीता शेखावत के नाम से कर दीजिए, ईमेल geeta.s@example.com।",
+  "facts": {
+   "city": [
+    "जयपुर",
+    "जयपुर में"
+   ],
+   "date": [
+    "रविवार, बीस तारीख",
+    "20 दिसंबर"
+   ],
+   "time": [
+    "दोपहर एक बजे",
+    "एक बजे, दोपहर में"
+   ],
+   "party_size": [
+    "छह लोग",
+    "छह"
+   ],
+   "customer_name": [
+    "गीता शेखावत",
+    "गीता शेखावत"
+   ],
+   "email": [
+    "geeta.s@example.com",
+    "g-e-e-t-a डॉट s एट example डॉट कॉम"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r010",
+    "date": "2026-12-20",
+    "time": "13:00",
+    "party_size": 6,
+    "customer_name": "गीता शेखावत",
+    "email": "geeta.s@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "fresh-hi-005",
+  "language": "hi",
+  "scenario": "slot_by_slot",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "हेलो, एक टेबल बुक करनी थी।",
+  "facts": {
+   "city": [
+    "हैदराबाद में",
+    "हैदराबाद"
+   ],
+   "date": [
+    "शनिवार, उन्नीस तारीख को",
+    "19 दिसंबर"
+   ],
+   "time": [
+    "रात नौ बजे",
+    "रात के नौ बजे, यानी 9 pm"
+   ],
+   "party_size": [
+    "हम चार लोग होंगे",
+    "चार"
+   ],
+   "customer_name": [
+    "इमरान सिद्दीकी",
+    "इमरान सिद्दीकी"
+   ],
+   "email": [
+    "imran.siddiqui@example.com",
+    "i-m-r-a-n डॉट s-i-d-d-i-q-u-i एट example डॉट कॉम"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r011",
+    "date": "2026-12-19",
+    "time": "21:00",
+    "party_size": 4,
+    "customer_name": "इमरान सिद्दीकी",
+    "email": "imran.siddiqui@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "fresh-hi-006",
+  "language": "hi",
+  "scenario": "slot_by_slot",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "अच्छा, सुनिए, पुणे में खाने के लिए एक जगह चाहिए थी।",
+  "facts": {
+   "city": [
+    "पुणे",
+    "पुणे में"
+   ],
+   "date": [
+    "कल, और शाम सात बजे",
+    "कल, यानी 15 तारीख"
+   ],
+   "time": [
+    "शाम को सात बजे",
+    "सात बजे, शाम के"
+   ],
+   "party_size": [
+    "बस दो लोग, मैं और मेरी बहन",
+    "दो"
+   ],
+   "customer_name": [
+    "प्रिया देशमुख",
+    "प्रिया देशमुख"
+   ],
+   "email": [
+    "priya.deshmukh@example.com",
+    "p-r-i-y-a डॉट d-e-s-h-m-u-k-h एट example डॉट कॉम"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r009",
+    "date": "2026-12-15",
+    "time": "19:00",
+    "party_size": 2,
+    "customer_name": "प्रिया देशमुख",
+    "email": "priya.deshmukh@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "fresh-hi-007",
+  "language": "hi",
+  "scenario": "slot_by_slot",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "हाँ जी, बेंगलुरु में टेबल बुक करवानी है, आठ लोगों के लिए।",
+  "facts": {
+   "city": [
+    "बेंगलुरु",
+    "बेंगलुरु में"
+   ],
+   "date": [
+    "मंगलवार, बाईस तारीख",
+    "22 दिसंबर"
+   ],
+   "time": [
+    "रात साढ़े आठ बजे",
+    "साढ़े आठ, रात में"
+   ],
+   "party_size": [
+    "आठ लोग",
+    "आठ"
+   ],
+   "customer_name": [
+    "लक्ष्मी नायर",
+    "लक्ष्मी नायर"
+   ],
+   "email": [
+    "lakshmi अंडरस्कोर nair एट example डॉट कॉम",
+    "lakshmi_nair@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r008",
+    "date": "2026-12-22",
+    "time": "20:30",
+    "party_size": 8,
+    "customer_name": "लक्ष्मी नायर",
+    "email": "lakshmi_nair@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "fresh-hi-008",
+  "language": "hi",
+  "scenario": "slot_by_slot",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "नमस्ते, चेन्नई में एक टेबल के लिए पूछना था।",
+  "facts": {
+   "city": [
+    "चेन्नई",
+    "चेन्नई में"
+   ],
+   "date": [
+    "उनतीस दिसंबर को, मंगलवार",
+    "29 तारीख"
+   ],
+   "time": [
+    "दोपहर बारह बजे",
+    "बारह बजे दोपहर, यानी 12 बजे"
+   ],
+   "party_size": [
+    "चार लोग",
+    "चार"
+   ],
+   "customer_name": [
+    "सुरेश अय्यर",
+    "सुरेश अय्यर"
+   ],
+   "email": [
+    "suresh.iyer@example.com",
+    "s-u-r-e-s-h डॉट i-y-e-r एट example डॉट कॉम"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r012",
+    "date": "2026-12-29",
+    "time": "12:00",
+    "party_size": 4,
+    "customer_name": "सुरेश अय्यर",
+    "email": "suresh.iyer@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "fresh-hi-009",
+  "language": "hi",
+  "scenario": "slot_by_slot",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "हेलो, मुझे मुंबई में इटैलियन खाने वाली जगह पर बुकिंग चाहिए।",
+  "facts": {
+   "city": [
+    "मुंबई",
+    "मुंबई में"
+   ],
+   "date": [
+    "इसी शनिवार, 19 तारीख",
+    "19 दिसंबर"
+   ],
+   "time": [
+    "शाम छह बजे",
+    "छह बजे, शाम को"
+   ],
+   "party_size": [
+    "सिर्फ़ हम दोनों",
+    "दो लोग"
+   ],
+   "customer_name": [
+    "कबीर मेहरा",
+    "कबीर मेहरा"
+   ],
+   "email": [
+    "kabir.mehra@example.com",
+    "k-a-b-i-r डॉट m-e-h-r-a एट example डॉट कॉम"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r005",
+    "date": "2026-12-19",
+    "time": "18:00",
+    "party_size": 2,
+    "customer_name": "कबीर मेहरा",
+    "email": "kabir.mehra@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "fresh-hi-010",
+  "language": "hi",
+  "scenario": "correction_at_confirm",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "नमस्ते, दिल्ली में गुरुवार चौबीस तारीख को रात नौ बजे चार लोगों के लिए एक टेबल चाहिए। नाम नेहा गुप्ता, ईमेल neha.gupta@example.com।",
+  "facts": {
+   "city": [
+    "दिल्ली",
+    "दिल्ली में"
+   ],
+   "date": [
+    "गुरुवार, चौबीस तारीख",
+    "24 दिसंबर"
+   ],
+   "time": [
+    "रात नौ बजे",
+    "रात के नौ बजे"
+   ],
+   "party_size": [
+    "चार लोग",
+    "चार"
+   ],
+   "customer_name": [
+    "नेहा गुप्ता",
+    "नेहा गुप्ता"
+   ],
+   "email": [
+    "neha.gupta@example.com",
+    "n-e-h-a डॉट g-u-p-t-a एट example डॉट कॉम"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "अरे रुकिए, नौ नहीं, साढ़े नौ बजे कर दीजिए",
+   "हाँ, बिल्कुल ठीक है"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r006",
+    "date": "2026-12-24",
+    "time": "21:30",
+    "party_size": 4,
+    "customer_name": "नेहा गुप्ता",
+    "email": "neha.gupta@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "fresh-hi-011",
+  "language": "hi",
+  "scenario": "correction_at_confirm",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "हेलो, इंदौर में स्ट्रीट फ़ूड वाली कोई जगह है? शनिवार छब्बीस तारीख को शाम सात बजे के लिए तीन लोगों की टेबल चाहिए। नाम राहुल तिवारी, ईमेल rahul.tiwari@example.com।",
+  "facts": {
+   "city": [
+    "इंदौर",
+    "इंदौर में"
+   ],
+   "date": [
+    "शनिवार, छब्बीस तारीख",
+    "26 दिसंबर"
+   ],
+   "time": [
+    "शाम सात बजे",
+    "सात बजे, शाम को"
+   ],
+   "party_size": [
+    "तीन लोग",
+    "तीन"
+   ],
+   "customer_name": [
+    "राहुल तिवारी",
+    "राहुल तिवारी"
+   ],
+   "email": [
+    "rahul.tiwari@example.com",
+    "r-a-h-u-l डॉट t-i-w-a-r-i एट example डॉट कॉम"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "एक मिनट, हम तीन नहीं, चार लोग हैं",
+   "हाँ, अब सही है"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r002",
+    "date": "2026-12-26",
+    "time": "19:00",
+    "party_size": 4,
+    "customer_name": "राहुल तिवारी",
+    "email": "rahul.tiwari@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "fresh-hi-012",
+  "language": "hi",
+  "scenario": "slot_full_recover",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [
+    {
+     "restaurant_id": "r010",
+     "date": "2026-12-19",
+     "time": "20:00",
+     "count": 5
+    }
+   ],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "नमस्ते, जयपुर में शनिवार उन्नीस तारीख को रात आठ बजे छह लोगों के लिए टेबल बुक करनी है। नाम मीना राठौर, ईमेल meena.rathore@example.com।",
+  "facts": {
+   "city": [
+    "जयपुर",
+    "जयपुर में"
+   ],
+   "date": [
+    "शनिवार, उन्नीस तारीख",
+    "19 दिसंबर"
+   ],
+   "time": [
+    "रात आठ बजे",
+    "रात के आठ बजे"
+   ],
+   "party_size": [
+    "छह लोग",
+    "छह"
+   ],
+   "customer_name": [
+    "मीना राठौर",
+    "मीना राठौर"
+   ],
+   "email": [
+    "meena.rathore@example.com",
+    "m-e-e-n-a डॉट r-a-t-h-o-r-e एट example डॉट कॉम"
+   ]
+  },
+  "facts_on_problem": {
+   "time": [
+    "ओह, ठीक है, तो साढ़े आठ बजे देख लीजिए",
+    "रात साढ़े आठ बजे"
+   ]
+  },
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r010",
+    "date": "2026-12-19",
+    "time": "20:30",
+    "party_size": 6,
+    "customer_name": "मीना राठौर",
+    "email": "meena.rathore@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "slot_full"
+    },
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "fresh-hi-013",
+  "language": "hi",
+  "scenario": "no_at_confirm",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "हेलो, चेन्नई में तेईस तारीख, बुधवार को रात आठ बजे चार लोगों की टेबल बुक करनी है। मेरा नाम अनिल कुमारन है, ईमेल anil.kumaran@example.com।",
+  "facts": {
+   "city": [
+    "चेन्नई",
+    "चेन्नई में"
+   ],
+   "date": [
+    "बुधवार, तेईस तारीख",
+    "23 दिसंबर"
+   ],
+   "time": [
+    "रात आठ बजे",
+    "रात के आठ बजे"
+   ],
+   "party_size": [
+    "चार लोग",
+    "चार"
+   ],
+   "customer_name": [
+    "अनिल कुमारन",
+    "अनिल कुमारन"
+   ],
+   "email": [
+    "anil.kumaran@example.com",
+    "a-n-i-l डॉट k-u-m-a-r-a-n एट example डॉट कॉम"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "नहीं, अभी रहने दीजिए, मैं घर में पूछकर दोबारा बताता हूँ"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": null,
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": [
+    {
+     "tool": "book"
+    }
+   ]
+  }
+ },
+ {
+  "id": "fresh-hi-014",
+  "language": "hi",
+  "scenario": "decline_midway",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "हेलो, पुणे में पाँच लोगों के लिए जगह देखनी थी।",
+  "facts": {
+   "city": [
+    "पुणे",
+    "पुणे में"
+   ],
+   "date": [
+    "अरे, छोड़िए, अभी रहने दीजिए। पहले सबसे पूछना पड़ेगा, मैं बाद में फ़ोन करूँगा",
+    "नहीं, रहने दीजिए, अभी बुकिंग नहीं करनी"
+   ],
+   "time": [
+    "रात आठ बजे",
+    "रात के आठ बजे"
+   ],
+   "party_size": [
+    "पाँच",
+    "पाँच लोग"
+   ],
+   "customer_name": [
+    "विजय कुलकर्णी",
+    "विजय कुलकर्णी"
+   ],
+   "email": [
+    "vijay.kulkarni@example.com",
+    "v-i-j-a-y डॉट k-u-l-k-a-r-n-i एट example डॉट कॉम"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": null,
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [],
+   "forbidden_calls": [
+    {
+     "tool": "book"
+    }
+   ]
+  }
+ }
+]
