@@ -1,13 +1,13 @@
 # VAIU upgrade plan
 
-## Plan to finish (updated 2026-12-18 after research and review; proposed, awaiting your OK)
+## Plan to finish (updated 2026-12-18 after research and review; in progress)
 Screens and rules: `context/flow.md`. Sources and what they say: `context/research.md`.
 This replaces the order of the history table below. Worker agents run on Sonnet or Haiku; Fable plans and reviews.
 
-### Where it stands
-- Built: booking agent with a confirm step enforced in code, new UI in `web/` (tried by typing only), 844 backend and 13 UI tests.
-- Review: 51 problems confirmed in English, Hindi and Hinglish (25 save a wrong value or act wrongly, 11 get the user stuck, 15 minor; some overlap). Nine more on safety are reported, their second check is not finished.
-- Not pushed or merged. Voice not tried by a person. Everything so far uses simulated users.
+### Where it stands (2026-12-18, 3 am)
+- Draft built: the fixes of stage 0 and the screens of stage 1, with the voice booking page (`context/voice-form.md`). 5,858 backend and 90 UI tests pass.
+- On hold until the user's changes are in: testing everything joined together, review, evals in CI. Known problems are listed in `README.md`.
+- Voice tried with simulated speech only. Everything so far uses simulated users.
 
 ### Stage 0: Make the agent trustworthy
 Fix causes, not single phrases. The rule for all of them: **if part of the sentence was not understood, ask; never save a guess.**
@@ -21,7 +21,14 @@ Fix causes, not single phrases. The rule for all of them: **if part of the sente
 - The same checks for LLM extractors and for edits made in the card.
 - Friendly dates and city names in Hindi and Hinglish replies.
 
-**Done when:** every confirmed problem has a test, the old 102 conversations still pass, then old and new code are scored **once** on the blind set and the result is recorded, good or bad.
+**Done when:** every confirmed problem has a test, the old 102 conversations still pass, and CI is green. The one blind run happens in stage 4, with all versions together, next to the code from before the fixes.
+
+**Evals in CI** (added 2026-12-18), right after the fixes, so later stages cannot break them unnoticed:
+- GitHub Actions on every push and pull request: backend tests, UI tests, type check, build, and the old 102 conversations with the rules. No keys, no network models, no real data.
+- The check fails on **any** wrong booking, or if task success drops below the saved baseline. It shows a short before/after table.
+- Model-based evals are started by hand, because of the free-tier limit. The blind set never runs in CI.
+- First the eval runner must answer the new "are you sure?" question when cancelling.
+- **Done when:** a deliberately broken rule turns the check red, and reverting it turns it green.
 
 ### Stage 1: Choose, then book
 Steps 1 to 6 of the flow: city, restaurant list, restaurant, book, confirm, ticket, by tap and by voice.
@@ -58,10 +65,17 @@ Steps 1 to 6 of the flow: city, restaurant list, restaurant, book, confirm, tick
 | Real people | 5 to 10 friends use the app; their results are reported beside the simulated ones |
 | Response time | Median and slowest 5% per turn |
 
+**Model comparison** (added 2026-12-18): which way of understanding the user is best, and what does it cost?
+- Compared in the same agent with the same guards: rules only, fine-tuned Qwen 1.5B + rules, a hosted LLM + rules (Groq free tier), the same LLM without the guards, and one version where the LLM chooses the tools itself.
+- Reported for each: booking success, wrong bookings, median and slowest 5% response time, tokens and cost per booking at list price. Repeated runs for the model-based ones.
+- All versions are chosen and tuned on the old 102 conversations, then run on the blind set **together, once**. Nothing is tuned after that.
+- Limit: Groq's free tier allowed 100 requests a day when last checked, and 42 conversations need about 250, so one hosted run is spread over about 3 days. No paid calls.
+- The result decides the app's default, and is the README's main table, whoever wins.
+
 **Done when:** each number is in a dated file in `evals/results/`, including the bad ones.
 
 ### Stage 5: Go live
-Limits per visitor, health check, error tracking without personal details, tests on every push, Docker, hosting, checks on real phones, short README with the results first, 2-minute video, resume bullets from recorded numbers only.
+Limits per visitor, health check, error tracking without personal details, Docker, hosting, checks on real phones, short README with the results first, 2-minute video, resume bullets from recorded numbers only.
 
 **Done when:** a stranger can book on the hosted demo.
 

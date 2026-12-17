@@ -67,3 +67,13 @@ Each session adds: date, step, what was done, results files written, what's next
 - Tests: 844 pytest, 13 UI. Old 102 conversations: 102/102 with the rules (regression check only, not a recorded run).
 - Blind set `evals/conversations_fresh/` (42, Claude-written by an agent told not to read the parsing code). Not scored yet. Caveat: its hand-back message quoted a few phrases, so the author of the fixes saw those; they were not used for fixing.
 - Next: fix what the adversarial review confirms, then score old and new code once on the blind set.
+
+## 2026-12-18: App flow, 60 fixes, voice form (draft, before testing and review)
+- Four reviewers tried to break the agent; a second check confirmed 60 problems (some overlap). Fixed by cause in `nlu_when.py`, `nlu_who.py`, `confirm.py`, `graph.py` and the API, with regression tests. Not every repro was rerun on the joined code.
+- New: city, restaurant and ticket screens, My booking, and the voice booking page (`context/voice-form.md`).
+- Checked by hand in the browser with simulated speech on the real backend: one full booking each in English, Hinglish and Hindi.
+- Tests: 5,858 pytest, 90 UI, type check and build pass.
+- Old 102 conversations with the rules (check only, not a recorded run): 96/102, 0 wrong bookings, tool calls 174/183. The 6 failures are the cancel conversations: the runner does not answer the new confirmation question.
+- Researched similar projects (`context/research.md`); added a model comparison and evals in CI to the plan.
+- Not done: joined end-to-end testing and review (on hold for the user's changes), real microphone, phones, Safari, Firefox, screen reader, email, hosting, blind score. Known problems are in the README.
+- Next: the user's changes, then the known problems, then testing and review.

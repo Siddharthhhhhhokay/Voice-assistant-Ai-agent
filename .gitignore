@@ -27,3 +27,6 @@ data/raw/
 
 # fine-tune weights
 finetune/adapter/
+
+# local databases
+*.db

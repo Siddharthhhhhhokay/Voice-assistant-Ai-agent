@@ -63,3 +63,16 @@ One entry per choice: date, decision, why, alternatives rejected.
 - 58 Claude-written Hinglish utterances (+ `read_aloud.csv` for step 4) filed in `finetune/data/hinglish_heldout/`, test only. One text (`hx038`) had leaked into my generated training data; the generator now excludes all held-out texts and fails the build if any appear. No model was trained, so nothing was contaminated.
 - Open: the set has an intent (`check_availability`) and a slot (`area`) that the step 3 schema and the agent do not have. Either add them to the schema and training data before training (my recommendation for `check_availability`, since the agent already has a check_availability tool), or score only the intents that exist and report the rest as out of schema. Needs your call.
 - 2026-12-14: you said yes: `check_availability` added to the step 3 intents and training data (generator, hand-written test messages, README). Test split is 306 (239 template + 67 hand-written); an earlier message of mine said 361, which was wrong.
+
+## 2026-12-18: New app flow and voice form
+- City, then restaurant, then booking; the user always chooses the restaurant (user decision). The old "first free restaurant" behaviour stays as `choose_restaurant=False` for the evals, so old and new runs stay comparable.
+- Keep the 12 made-up restaurants, add none (user decision). Area, price, hours and facts are invented and live in code, so older database files keep working.
+- The booking page is a form that fills while the user speaks (user decision): ordinary screens did not show what the project can do. It replaces the separate details and confirm pages. Hands-free starts only after a tap and never listens while it speaks.
+- When part of a sentence is not understood, return nothing and ask. Rejected: guessing and relying on the summary, because people say yes without reading it.
+- Cancelling needs its own yes, and the booking list is staff only. Why: "don't cancel" could cancel a booking, and anyone could read the list.
+- SQLite stays; MongoDB is used only by the old `server/`. Why: free, tested against double booking, enough for a demo.
+- The single blind run moves to the model comparison in stage 4, with all versions together (PLAN.md).
+- Worker agents run on cheaper models; planning and review on the main model (user decision).
+
+## Still to do by the user
+- Change the MongoDB, OpenWeather and Gmail passwords. The old values are still in the git history and, on 2026-12-18, MongoDB was still using the leaked one.

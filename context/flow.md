@@ -83,7 +83,7 @@ Each stage ends with something that works.
 3. **Emails and the restaurant's side.**
 4. **Go live:** limits, monitoring, automatic tests, hosting, a full check on real phones.
 
-Score the blind test set before stage 1. It expects the agent to pick the first restaurant itself, so it would no longer be a fair test afterwards.
+The blind test set expects the agent to pick the first restaurant itself. That old behaviour is kept as a setting for the evals only, so the set is still fair after this change.
 
 ## Not included
 Payments or deposits, customer accounts, reviews, photos, and real restaurants.

@@ -1,167 +1,88 @@
-# 🎙️ VAIU - Voice AI Restaurant Booking Agent
+# VAIU: book a restaurant table by talking
 
-A full-stack MERN application that uses an intelligent Voice AI agent to handle restaurant table bookings. The agent supports natural language conversations in **English** and **Hindi**, integrates with real-time weather data, manages a visual calendar, and sends automated email confirmations.
+Pick a city and a restaurant like in any booking app, then just say the rest: *"Saturday at eight, four of us, name is Asha Rao"*.
+The form fills itself, VAIU asks for what is missing, reads the booking back, and books only after a clear yes.
+Works in English, Hindi and Hinglish, by voice, typing or tapping.
 
-## ✨ Key Features
+**Status (2026-12-18): working draft on a feature branch.** The 12 restaurants are made up. It is not hosted, has had no real users, and voice has
+only been tested with simulated speech, not a real microphone. Open problems are listed below.
 
--   **🗣️ Conversational Voice AI**:
-    -   Powered by **Groq API** (Llama 3 70B) for natural understanding.
-    -   Supports **English** and **Hindi** (Bilingual).
-    -   Extracts booking details: Name, Email, Guests, Date, Time, City.
-    -   Handles complex speech patterns (e.g., "my name is...", "at the rate" -> "@").
+## What it does
 
--   **📧 Dual Email Notifications**:
-    -   **Customer**: Receives a confirmation email with booking ID and weather info.
-    -   **Restaurant Owner**: Receives a detailed notification for every new booking.
-    -   Includes HTML-formatted templates.
+| Screen | What happens |
+|---|---|
+| City, restaurants | Search, filters, next free times |
+| Restaurant | Details, opening hours, free times |
+| Booking page | Tap the mic once and talk. One sentence can fill several fields; it asks for the rest and listens again by itself |
+| Ticket | Booking ID, calendar file, cancel |
+| My booking | Find a booking with its ID and email |
 
--   **📅 Smart Calendar System**:
-    -   Visual monthly calendar showing availability.
-    -   **Real-time Availability Logic**:
-        -   Max **5 bookings per time slot**.
-        -   Max **10 bookings per day**.
-    -   Dates turn **Red** when fully booked.
+## How it works
 
--   **🌤️ Weather Integration**:
-    -   Fetches real-time weather for the booking location and date.
-    -   Advises on seating (Indoor vs. Outdoor) based on rain/temperature.
-
-## 🛠️ Tech Stack
-
--   **Frontend**: React.js, Web Speech API (Voice Recognition)
--   **Backend**: Node.js, Express.js
--   **Database**: MongoDB (Atlas)
--   **AI Engine**: Groq SDK (Llama 3)
--   **Email Service**: Nodemailer (Gmail SMTP)
--   **Weather**: OpenWeatherMap API
-
----
-
-## 🚀 Setup & Installation
-
-### 1. Prerequisites
--   Node.js installed
--   MongoDB Atlas account (or local MongoDB)
--   Groq API Key
--   OpenWeatherMap API Key
--   Gmail Account with **App Password** (for sending emails)
-
-### 2. Clone the Repository
-```bash
-git clone <repository-url>
-cd vaiu
+```mermaid
+flowchart LR
+  UI["web/<br/>React, browser speech"] --> API["backend/api<br/>FastAPI"]
+  API --> Agent["backend/agent<br/>LangGraph"]
+  Agent --> Read["Understanding<br/>rules by default,<br/>optional LLM or LoRA model"]
+  Agent --> Gate["Confirm gate<br/>a yes to exactly what was shown"]
+  Gate --> Tools["Tools<br/>Pydantic-checked"] --> DB[("SQLite")]
 ```
 
-### 3. Backend Setup
-```bash
-cd server
-npm install
-```
+- **It asks instead of guessing.** "Next Friday" gets a question with both dates. A value from a model is dropped when the user's words do not support it.
+- **No booking without a yes.** The graph checks it and the booking tool checks it again. Any change after the summary needs a new yes. Cancelling needs its own yes.
+- **A retry cannot book twice.** Bookings have an idempotency key, and a repeated request gets the first answer.
+- **Private by default.** The list of bookings is staff only, logs hold no message text, and lookup and cancel attempts are limited.
 
-### 4. Frontend Setup
-```bash
-cd ../client
-npm install
-```
+| Folder | Contents |
+|---|---|
+| `web/` | Current UI (Vite, React, TypeScript), see `web/README.md` |
+| `backend/` | Current API, agent, booking store and model extractors |
+| `evals/`, `finetune/` | Test conversations, results, LoRA training |
+| `context/` | App flow, voice page design, API contract, research, decisions |
+| `client/`, `server/` | The original Node and MongoDB version, kept for reference |
 
----
+## Run it
 
-## ⚙️ Configuration
-
-Create a `.env` file in the root `vaiu` directory (or inside `server` depending on your structure, currently configured to read from root or server).
-
-**`.env` Template:**
-
-```env
-# Server Configuration
-PORT=4000
-
-# Database (Hardcoded in server/index.js for reliability, but good to have here)
-MONGO_URI=your_mongodb_connection_string
-
-# APIs
-GROQ_API_KEY=your_groq_api_key
-WEATHER_KEY=your_openweather_api_key
-
-# Email Configuration (Nodemailer)
-EMAIL_USER=your_gmail_address@gmail.com
-EMAIL_PASSWORD=your_gmail_app_specific_password
-OWNER_EMAIL=restaurant_owner_email@gmail.com
-```
-
-> **Note**: The MongoDB URI is currently hardcoded in `server/index.js` to ensure stable connection during testing. You can revert this to `process.env.MONGO_URI` for production.
-
----
-
-## 🏃‍♂️ Running the Application
-
-You need to run both the backend and frontend servers.
-
-**1. Start Backend:**
-```bash
-cd server
-npm start
-# Runs on http://localhost:4000
-```
-
-**2. Start Frontend:**
-```bash
-cd client
-npm start
-# Runs on http://localhost:3000
-```
-
----
-
-## 📝 Recent Updates & Fixes
-
-### ✅ Voice Agent Improvements
--   **Name Extraction**: Fixed issue where "my name is Siddharth" was saved as the full sentence. Now extracts just "Siddharth".
--   **Email Parsing**: Added support for spoken symbols.
-    -   "at the rate" → `@`
-    -   "dot" → `.`
-    -   Removes spaces automatically.
-
-### ✅ Booking Logic
--   **Availability**: Implemented a daily limit of **10 bookings** and a slot limit of **5 bookings**.
--   **Reliability**: Hardcoded MongoDB connection for stability.
--   **Feedback**: Frontend now correctly waits for the "Yes" confirmation before sending data to the backend.
-
-### ✅ Integration
--   **Calendar**: Visual feedback for fully booked dates.
--   **Emails**: Verified dual delivery to both customer and owner.
-
----
-
-## 🧪 Testing
-
-You can test the booking flow using the **Debug Input** on the frontend (typing instead of speaking) or by using the voice interface.
-
-**Example Flow:**
-1.  "Book a table for 2 tomorrow at 7 pm in Indore"
-2.  "My name is John Doe"
-3.  "john.doe@gmail.com"
-4.  "Yes" (to confirm)
-
----
-
-**Developed by VAIU Team**
-
----
-
-## Python backend (upgrade in progress)
-
-A new FastAPI backend with a LangGraph booking agent lives in `backend/`. It serves the same `/api/*` routes as the Node server, so run one or the other on port 4000.
+Needs Python 3.12 with [uv](https://docs.astral.sh/uv/) and a current Node.js. No keys are needed: without `GROQ_API_KEY` the rules are used.
 
 ```bash
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
-.venv/bin/uvicorn backend.api.app:create_app --factory --port 4000
-.venv/bin/python -m pytest
-```
-Restaurant data is synthetic. See `PLAN.md` for the plan and `context/architecture.md` for how it works.
+VAIU_DB=vaiu.db .venv/bin/uvicorn backend.api.app:create_app --factory --port 4000
 
+cd web && npm install && npm run dev      # second terminal, then open http://localhost:5173
+```
+
+Voice needs a browser with Web Speech, such as Chrome, which sends the audio to Google. Without it the same page works by typing.
+
+| Variable | Use |
+|---|---|
+| `VAIU_DB` | SQLite file. Without it, bookings are lost on restart |
+| `GROQ_API_KEY` | Optional: adds a hosted model to the understanding step |
+| `VAIU_STAFF_TOKEN` | Optional: opens `GET /api/bookings` to requests that send it as `X-Staff-Token` |
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest                # 5,858 pass on 2026-12-18; most are short phrases checked one by one
+cd web && npm test && npm run build       # 90 pass
+```
+
+## Known problems
+
+- "No, make it five" does not change the guests, and at the summary it counts as a no. "Five people" works.
+- After a Hindi or Hinglish correction, the app does not say what it changed.
+- A time typed in the chat that is not on the half hour (8:07) gets around the limit of 5 bookings per slot.
+- Editing a detail through the API accepts a past date; booking it is still refused.
+- Behind a proxy, all visitors share one limit for lookup and cancel.
+- Restaurant descriptions are in English only.
+- The eval runner does not answer the new "are you sure?" question when cancelling, so 6 of the 102 old conversations fail for that reason.
+
+Plan and next steps: [`PLAN.md`](PLAN.md). Similar work and gaps: [`context/research.md`](context/research.md).
 
 ---
+
+> **About the results below.** They were recorded between 2026-12-14 and 2026-12-17, before the understanding step was rewritten on 2026-12-18.
+> The rewritten version has no recorded score yet. A blind set of 42 conversations is ready and will be scored once.
 
 ## Results (agent evals, step 2)
 
