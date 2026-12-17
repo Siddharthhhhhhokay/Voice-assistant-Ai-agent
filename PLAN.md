@@ -25,7 +25,7 @@ Fix causes, not single phrases. The rule for all of them: **if part of the sente
 
 ### Stage 1: Choose, then book
 Steps 1 to 6 of the flow: city, restaurant list, restaurant, book, confirm, ticket, by tap and by voice.
-- About 40 made-up restaurants with area, price, hours and a few approved facts. The agent quotes only those facts and otherwise says it does not know.
+- The 12 existing made-up restaurants, no new ones, with area, price, hours and a few approved facts. The agent quotes only those facts and otherwise says it does not know.
 - The agent never picks the restaurant, also for "just book the best one". A full restaurant offers other times and other restaurants nearby.
 - Optional note (allergy, birthday). Groups above the limit get a clear answer, not an error.
 - After three failed tries on one question: offer typing, tapping, or the restaurant's (made-up) phone number. The app says it is an AI assistant.

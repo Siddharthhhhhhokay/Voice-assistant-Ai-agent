@@ -63,7 +63,7 @@ Voice and typing work on every screen. Tapping and talking change the same booki
 
 | Area | Today | Needed |
 |---|---|---|
-| Restaurants | 12, with only name, city and cuisine; five of the eight cities have one | About 40, with area, price, hours and description (made up) |
+| Restaurants | 12, with only name, city and cuisine | The same 12 (no new ones), with area, price, hours and description |
 | Choosing | The agent silently takes the first free restaurant in the city | The user chooses; the agent understands names and "the second one" |
 | Screens | One chat screen | Steps 1 to 7, each with its own link |
 | Availability | One restaurant at a time | Free times for every restaurant in a city in one request |

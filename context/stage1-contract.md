@@ -20,7 +20,7 @@ An assistant button on every screen opens the existing chat (voice + typing) as 
 ## API
 Dates `YYYY-MM-DD`, times `HH:MM`, city ids lowercase. Errors: `{"error": text}` with 400 or 404.
 
-`GET /api/cities` -> `[{"id":"pune","name":"Pune","restaurants":5}]`, only cities with restaurants, by name.
+`GET /api/cities` -> `[{"id":"pune","name":"Pune","restaurants":1}]`, only cities with restaurants, by name.
 
 `GET /api/restaurants?city=&cuisine=&date=&time=&guests=` -> `[Restaurant]`. Keeps `id,name,city,cuisine`, adds
 `slug, area, price (1-3), hours {"open":"12:00","close":"23:00"}, description`. With `date`: `next_times` (up to 3 free, nearest to `time` if given).
@@ -39,8 +39,8 @@ With `date` and `time`: `available` (bool); available ones first, then seed orde
 `PATCH /api/bookings/{id}/cancel` as today. `GET /api/bookings` answers 403 unless `VAIU_STAFF_TOKEN` is set and sent as `X-Staff-Token`.
 
 ## Keep the evals comparable
-- The first 12 restaurants stay exactly as they are (`r001`-`r012`); new ones are added after them.
-- The eval runner and old tests use only those 12 and the old behaviour (agent takes the first free restaurant): `BookingAgent(..., choose_restaurant=False)` is the default, `create_app` turns it on.
+- **Only the 12 existing restaurants (`r001`-`r012`). Add no others** (user decision 2026-12-18, overrides any earlier instruction to add about 28). They only get area, price, hours, description and facts.
+- The eval runner and old tests use the old behaviour (agent takes the first free restaurant): `BookingAgent(..., choose_restaurant=False)` is the default, `create_app` turns it on.
 - `evals/conversations_fresh` is a blind test. Nobody opens, lists, searches or runs it.
 
 ## Look
