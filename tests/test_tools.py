@@ -1,5 +1,10 @@
 """One group of tests per tool: valid input, invalid input, expected output."""
+from datetime import date, datetime
+
 import pytest
+
+from backend.agent.tools import BookingTools
+from backend.booking.limits import RateLimiter
 
 from tests.conftest import TOMORROW
 
@@ -15,6 +20,11 @@ def test_search_by_city(tools):
 def test_search_by_cuisine_and_limit(tools):
     res = tools.call("search_restaurants", {"cuisine": "south indian", "limit": 1})
     assert res.ok and len(res.data["restaurants"]) == 1
+
+
+def test_search_results_carry_what_the_choice_list_shows(tools):
+    r = tools.call("search_restaurants", {"city": "mumbai"}).data["restaurants"][0]
+    assert (r["slug"], r["area"], r["price"], r["hours"]) == ("marine-drive-grill", "Nariman Point", 3, {"open": "12:00", "close": "23:00"})
 
 
 def test_search_no_match_is_empty_not_error(tools):
@@ -154,3 +164,51 @@ def test_rebook_after_cancel_with_same_details(tools, store, confirmed_args):
     tools.call("cancel", {"booking_id": first["booking_id"], "email": "rahul@example.com"})
     again = tools.call("book", confirmed_args())
     assert again.ok and again.data["booking_id"] != first["booking_id"] and store.count_confirmed() == 1
+
+
+# ---- lookup ----
+def test_lookup_returns_the_booking_for_the_right_email(tools, confirmed_args):
+    b = tools.call("book", confirmed_args()).data
+    res = tools.call("lookup", {"booking_id": b["booking_id"].upper(), "email": " RAHUL@example.com "})
+    assert res.ok and res.data["restaurant"] == "Saffron Courtyard" and res.data["status"] == "confirmed"
+    assert (res.data["date"], res.data["time"], res.data["party_size"], res.data["customer_name"]) == (TOMORROW, "19:00", 2, "Rahul")
+
+
+def test_lookup_does_not_reveal_which_part_was_wrong(tools, confirmed_args):
+    b = tools.call("book", confirmed_args()).data
+    wrong_email = tools.call("lookup", {"booking_id": b["booking_id"], "email": "stranger@example.com"})
+    wrong_id = tools.call("lookup", {"booking_id": "bk_000000000000", "email": "rahul@example.com"})
+    assert wrong_email.error.code == wrong_id.error.code == "booking_not_found"
+    assert wrong_email.error.message == wrong_id.error.message
+
+
+def test_lookup_and_cancel_count_attempts_when_a_limiter_is_set(store, gate):
+    limited = BookingTools(store, gate, lambda: date(2026, 12, 14), limiter=RateLimiter(max_attempts=2))
+    args = {"booking_id": "bk_000000000000", "email": "a@b.co"}
+    codes = [limited.call(name, args).error.code for name in ("lookup", "cancel", "lookup", "cancel")]
+    assert codes == ["booking_not_found", "booking_not_found", "rate_limited", "rate_limited"]
+
+
+# ---- the clock ----
+def clocked(store, gate, hour, minute=0):
+    return BookingTools(store, gate, lambda: date(2026, 12, 14),
+                        clock=lambda: datetime(2026, 12, 14, hour, minute))
+
+
+def test_a_past_time_today_is_refused_by_check_and_book(store, gate, confirmed_args):
+    t = clocked(store, gate, 19, 10)
+    args = {"restaurant_id": "r001", "date": "2026-12-14", "party_size": 2}
+    assert t.call("check_availability", {**args, "time": "19:00"}).error.code == "time_in_past"
+    assert t.call("check_availability", {**args, "time": "19:10"}).error.code == "time_in_past"
+    assert t.call("check_availability", {**args, "time": "19:30"}).ok
+    assert t.call("book", confirmed_args(date_s="2026-12-14", time_s="19:00")).error.code == "time_in_past"
+    assert store.count_confirmed() == 0 and t.call("book", confirmed_args(date_s="2026-12-14", time_s="19:30")).ok
+
+
+def test_the_clock_does_not_touch_other_days(store, gate, confirmed_args):
+    t = clocked(store, gate, 23, 0)
+    assert t.call("book", confirmed_args(date_s=TOMORROW, time_s="12:00")).ok
+
+
+def test_without_a_clock_a_past_time_today_can_still_be_booked(tools, confirmed_args):
+    assert tools.clock is None and tools.call("book", confirmed_args(date_s="2026-12-14", time_s="12:00")).ok

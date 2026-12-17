@@ -1,10 +1,26 @@
 """Pydantic schemas for every tool input and output. Tool calls are validated against these before running."""
 import re
+import unicodedata
 from datetime import date as _date
 from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from backend.booking.seed import RESTAURANTS, SLOT_GRID
+
+SERVED = {r[2] for r in RESTAURANTS}
+NOT_NAMES = {"unknown", "customer", "anonymous", "guest", "user", "none", "null", "test", "name", "john doe", "jane doe",
+             "yes", "no", "ok", "okay", "yeah", "yep", "nope", "sure", "haan", "han", "nahi", "nahin", "hello", "hi", "hey",
+             "cancel", "confirm"}
+
+
+def looks_like_a_name(v: str) -> bool:
+    """For a name typed into a form: only letters (any script), spaces and . ' - , and not a word like "yes" or "unknown".
+    Stricter checks on names heard in speech live in nlu_who; a form should not refuse "Will Smith" or "Jo"."""
+    v = v.strip()
+    kinds = [unicodedata.category(c)[0] for c in v]
+    return (0 < len(v) <= 80 and v.lower() not in NOT_NAMES and "L" in kinds
+            and all(k in "LM" or c in " .'’-" for k, c in zip(kinds, v)))
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
@@ -45,6 +61,10 @@ class RestaurantOut(BaseModel):
     name: str
     city: str
     cuisine: str
+    slug: str = ""
+    area: str = ""
+    price: int = 2
+    hours: dict = {}
 
 
 class SearchRestaurantsOutput(BaseModel):
@@ -121,6 +141,11 @@ class CancelInput(Strict):
     booking_id: str = Field(pattern=r"^bk_[0-9a-f]{12}$")
     email: str = Field(max_length=120)
 
+    @field_validator("booking_id", mode="before")
+    @classmethod
+    def _id(cls, v):
+        return v.strip().lower() if isinstance(v, str) else v
+
     @field_validator("email")
     @classmethod
     def _email(cls, v):
@@ -132,6 +157,22 @@ class CancelInput(Strict):
 class CancelOutput(BaseModel):
     booking_id: str
     status: Literal["cancelled", "already_cancelled"]
+
+
+# ---- lookup: what a booking is, for the person who holds its id and email ----
+class LookupInput(CancelInput):
+    pass
+
+
+class LookupOutput(BaseModel):
+    booking_id: str
+    status: Literal["confirmed", "cancelled"]
+    restaurant_id: str
+    restaurant: str
+    date: str
+    time: str
+    party_size: int
+    customer_name: str
 
 
 # ---- tool result envelope ----
@@ -164,7 +205,8 @@ class Slots(BaseModel):
 
 
 class SlotEdits(Strict):
-    """Details a user edits directly in the booking card."""
+    """Details a user edits directly in the booking card. They are checked like the same details typed in the chat."""
+    restaurant_id: Optional[str] = Field(default=None, min_length=1, max_length=20)
     city: Optional[str] = Field(default=None, min_length=1, max_length=60)
     cuisine: Optional[str] = Field(default=None, min_length=1, max_length=60)
     date: Optional[str] = None
@@ -181,7 +223,16 @@ class SlotEdits(Strict):
     @field_validator("time")
     @classmethod
     def _t(cls, v):
-        return v if v is None else _check_time(v)
+        if v is not None and _check_time(v) not in SLOT_GRID:
+            raise ValueError("time must be on the half hour, 12:00 to 22:30")
+        return v
+
+    @field_validator("customer_name")
+    @classmethod
+    def _n(cls, v):
+        if v is not None and not looks_like_a_name(v):
+            raise ValueError("that does not look like a name")
+        return v if v is None else v.strip()
 
     @field_validator("email")
     @classmethod
@@ -194,3 +245,10 @@ class SlotEdits(Strict):
     @classmethod
     def _l(cls, v):
         return v if v is None else v.strip().lower()
+
+    @field_validator("city")
+    @classmethod
+    def _served(cls, v):
+        if v is not None and v not in SERVED:
+            raise ValueError("no restaurants in that city")
+        return v

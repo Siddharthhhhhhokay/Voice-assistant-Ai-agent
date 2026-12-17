@@ -82,7 +82,7 @@ def test_all_slots_in_one_message_still_waits_for_confirm(agent, store):
 def test_changing_a_detail_voids_the_old_confirmation(agent, store):
     run_to_proposal(agent)
     out = agent.chat("s1", "make it 8 pm")  # change, not yes
-    assert out["stage"] == "awaiting_confirm" and "20:00" in out["reply"] and store.count_confirmed() == 0
+    assert out["stage"] == "awaiting_confirm" and out["slots"]["time"] == "20:00" and store.count_confirmed() == 0
     out = agent.chat("s1", "yes")
     assert out["booking"]["time"] == "20:00" and store.count_confirmed() == 1
 

@@ -5,12 +5,13 @@ transaction, so concurrent requests cannot exceed the limits. A partial unique
 index on idempotency_key (confirmed rows only) makes a retry return the
 original booking instead of creating a second one.
 """
+import re
 import sqlite3
 import threading
 import uuid
 from datetime import datetime, timezone
 
-from backend.booking.seed import DAY_CAPACITY, RESTAURANTS, SLOT_CAPACITY, SLOT_GRID
+from backend.booking.seed import DAY_CAPACITY, DETAILS, RESTAURANTS, SLOT_CAPACITY, SLOT_GRID
 
 
 class StoreError(Exception):
@@ -31,6 +32,19 @@ class DayFull(StoreError):
 
 class BookingNotFound(StoreError):
     pass
+
+
+def slugify(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def with_details(row: dict) -> dict:
+    """A restaurant row plus what its page shows (slug, area, price, hours, description, facts)."""
+    d = DETAILS.get(row["id"], {})
+    open_, close = d.get("hours", ("12:00", "23:00"))
+    return {**row, "slug": slugify(row["name"]), "area": d.get("area", ""), "price": d.get("price", 2),
+            "hours": {"open": open_, "close": close}, "description": d.get("description", ""),
+            "facts": list(d.get("facts", []))}
 
 
 SCHEMA = """
@@ -83,7 +97,16 @@ class BookingStore:
     def get_restaurant(self, restaurant_id):
         with self._lock:
             row = self._conn.execute("SELECT * FROM restaurants WHERE id=?", (restaurant_id,)).fetchone()
-        return dict(row) if row else None
+        return with_details(dict(row)) if row else None
+
+    def get_restaurant_by_slug(self, slug):
+        return next((r for r in self.search_restaurants(limit=1000) if r["slug"] == slug), None)
+
+    def cities(self):
+        """Only cities that have a restaurant, by name: [{"id", "name", "restaurants"}]."""
+        with self._lock:
+            rows = self._conn.execute("SELECT city, COUNT(*) n FROM restaurants GROUP BY city ORDER BY city").fetchall()
+        return [{"id": r["city"], "name": r["city"].title(), "restaurants": r["n"]} for r in rows]
 
     def search_restaurants(self, city=None, cuisine=None, limit=5):
         sql, args = "SELECT * FROM restaurants WHERE 1=1", []
@@ -96,7 +119,7 @@ class BookingStore:
         sql += " ORDER BY id LIMIT ?"
         args.append(limit)
         with self._lock:
-            return [dict(r) for r in self._conn.execute(sql, args).fetchall()]
+            return [with_details(dict(r)) for r in self._conn.execute(sql, args).fetchall()]
 
     def _counts(self, restaurant_id, date, time):
         slot = self._conn.execute(
@@ -122,9 +145,25 @@ class BookingStore:
             return False, "day_full", slot, day, r
         return True, "ok", slot, day, r
 
-    def free_times(self, restaurant_id, date, limit=3, near=None):
+    def slot_map(self, restaurant_id, date, after=None):
+        """Every bookable time of that day as [{"time", "available"}]. Times up to `after` ("HH:MM") are not available."""
+        with self._lock:
+            r = self.get_restaurant(restaurant_id)
+            if not r:
+                raise RestaurantNotFound(restaurant_id)
+            rows = self._conn.execute(
+                "SELECT time, COUNT(*) c FROM bookings WHERE restaurant_id=? AND date=? AND status='confirmed' GROUP BY time",
+                (restaurant_id, date),
+            ).fetchall()
+        per_slot, day = {row["time"]: row["c"] for row in rows}, sum(row["c"] for row in rows)
+        open_, close = r["hours"]["open"], r["hours"]["close"]
+        return [{"time": t, "available": day < r["day_capacity"] and per_slot.get(t, 0) < r["slot_capacity"]
+                 and not (after and t <= after)}
+                for t in SLOT_GRID if open_ <= t < close]
+
+    def free_times(self, restaurant_id, date, limit=3, near=None, after=None):
         """Free slots that day. With `near` ("HH:MM") the closest ones to that time come first-picked, shown in time order."""
-        free = [t for t in SLOT_GRID if self.availability(restaurant_id, date, t)[0]]
+        free = [s["time"] for s in self.slot_map(restaurant_id, date, after) if s["available"]]
         if near:
             mins = lambda t: int(t[:2]) * 60 + int(t[3:5])  # noqa: E731
             free = sorted(free, key=lambda t: abs(mins(t) - mins(near)))[:limit]
@@ -207,6 +246,13 @@ class BookingStore:
             except BaseException:
                 self._conn.execute("ROLLBACK")
                 raise
+
+    def lookup(self, booking_id, email):
+        """The booking, when the email matches. The same error for an unknown id and a wrong email."""
+        row = self.get_booking(booking_id)
+        if not row or row["email"].strip().lower() != email.strip().lower():
+            raise BookingNotFound(booking_id)
+        return row
 
     def cancel(self, booking_id, email):
         """Returns (booking, already_cancelled). The email must match the booking."""

@@ -44,7 +44,7 @@ def test_next_friday_asks_which_one(agent, store):
     out = talk(agent, "table for 3 in Delhi next Friday at 7:30 pm")[-1]
     assert out["asking"] == "date" and "Friday 18 December" in out["reply"] and "Friday 25 December" in out["reply"]
     out = talk(agent, "the second one", "Meera Rao", "meera@example.com")[-1]
-    assert out["stage"] == "awaiting_confirm" and "Friday 2026-12-25" in out["reply"]
+    assert out["stage"] == "awaiting_confirm" and "Friday 25 December" in out["reply"]
     assert store.count_confirmed() == 0
 
 
@@ -53,7 +53,7 @@ def test_changing_to_next_friday_at_confirmation_asks_and_does_not_book(agent, s
     out = talk(agent, "yes but next Friday")[-1]
     assert out["asking"] == "date" and store.count_confirmed() == 0
     out = talk(agent, "the 18th")[-1]
-    assert out["stage"] == "awaiting_confirm" and "2026-12-18" in out["reply"]
+    assert out["stage"] == "awaiting_confirm" and "Friday 18 December" in out["reply"]
 
 
 @pytest.mark.parametrize("opening", ["table for 2 in Pune tomorrow", "Pune mein kal 2 log ke liye table chahiye", "पुणे में कल 2 लोगों के लिए टेबल"])
@@ -71,7 +71,7 @@ def test_an_unserved_city_lists_the_cities(agent):
 
 def test_summary_shows_the_weekday_and_the_email(agent):
     out = talk(agent, "table for 2 in Pune tomorrow at 8 pm", "Sam Roy", "sam@example.com")[-1]
-    assert "Tuesday 2026-12-15" in out["reply"] and "sam@example.com" in out["reply"]
+    assert "Tuesday 15 December" in out["reply"] and "sam@example.com" in out["reply"]
 
 
 class FakeLLM(GroqExtractor):
