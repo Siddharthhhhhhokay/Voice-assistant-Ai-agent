@@ -61,6 +61,10 @@ def test_hybrid_is_loaded_at_start_up(monkeypatch, tmp_path):
     import finetune.qwen_lora as q
     (tmp_path / "adapter_model.safetensors").write_bytes(b"x")
     monkeypatch.setattr(q, "ADAPTER", str(tmp_path))
+    import sys
+    import types
+    for name in ("torch", "peft", "transformers"):  # CI has none of them; this test is about start-up, not the model
+        monkeypatch.setitem(sys.modules, name, sys.modules.get(name) or types.ModuleType(name))
     loaded = []
     monkeypatch.setattr(lx, "_model", lambda: loaded.append(True))
     ex = appmod.pick_extractor("hybrid_nodatefill", today)
