@@ -2,6 +2,7 @@
 The prompt is the same text as in finetune/train_lora.ipynb. Greedy decoding."""
 import json
 import os
+import threading
 
 SYSTEM = ("Extract the intent and booking slots from one user message. The user writes English, Hindi (Devanagari) or Hinglish. "
  "Return ONLY JSON: {\"intent\": one of book|check_availability|answer_slot|change_detail|confirm_yes|confirm_no|cancel|other, "
@@ -28,11 +29,12 @@ class QwenModel:
             from peft import PeftModel
             model = PeftModel.from_pretrained(model, adapter)
         self.model = model.to(self.device).eval()
+        self._lock = threading.Lock()  # the web app answers requests on several threads; one generation at a time
 
     def generate(self, today, asking, text, max_new_tokens=160):
         prompt = self.tok.apply_chat_template(prompt_msgs(today, asking, text), tokenize=False, add_generation_prompt=True)
         x = self.tok(prompt, return_tensors="pt", add_special_tokens=False).to(self.device)
-        with self.torch.no_grad():
+        with self._lock, self.torch.no_grad():
             out = self.model.generate(**x, max_new_tokens=max_new_tokens, do_sample=False, pad_token_id=self.tok.eos_token_id)
         return self.tok.decode(out[0][x["input_ids"].shape[1]:], skip_special_tokens=True)
 
