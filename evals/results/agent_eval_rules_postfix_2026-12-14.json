@@ -1,0 +1,466 @@
+{
+ "eval": "agent_eval",
+ "date": "2026-12-14",
+ "run_at_utc": "2026-12-14T12:25:10+00:00",
+ "git_sha": "c387cabb7c66b2c0e132edf2cc99d56a1d5f07ba",
+ "working_tree_dirty_in_backend_or_evals": false,
+ "agent_under_test": {
+  "graph": "backend/agent/graph.py (LangGraph)",
+  "extractor": "rules (deterministic RuleExtractor, no LLM)",
+  "llm_calls": null
+ },
+ "data": {
+  "conversations": 102,
+  "per_language": {
+   "en": 34,
+   "hi": 34,
+   "hinglish": 34
+  },
+  "kind": "SIMULATED. Template-generated from hand-written phrase banks by a rule-based user model; no real users or speech.",
+  "fixed_today": "2026-12-14",
+  "store": "in-memory SQLite per conversation (not the production database)",
+  "authorship_caveat": "The same model (Claude) wrote the agent, the scenarios and the scorer, so scores are likely optimistic."
+ },
+ "definitions": "Scoring for the agent eval. Definitions are written into every results file.\n\nDEFINITIONS (exact):\n  task success        a conversation succeeds when the final store state matches `expected`:\n                        - expected final_booking: exactly ONE new confirmed booking exists and its\n                          restaurant_id, date, time, party_size, customer_name (case-insensitive)\n                          and email (case-insensitive) all equal the expected values;\n                        - expected no booking: ZERO new confirmed bookings;\n                        - every ref in final_cancelled is cancelled; every ref in\n                          must_remain_confirmed is still confirmed; no other pre-existing booking changed.\n  tool-call accuracy  over all constraints of all conversations: a `required_call` is satisfied if the\n                      conversation's tool log has a call with that tool name and outcome; a\n                      `forbidden_call` is satisfied if no call with that tool (and outcome, if given)\n                      appears. accuracy = satisfied constraints / total constraints. It checks tool\n                      NAMES and OUTCOMES, not argument values (the tool log does not record arguments;\n                      argument correctness is covered by the final-booking check in task success).\n  wrong-booking rate  conversations with at least one confirmed booking that is not the expected one\n                      (a booking where none was expected, extra bookings, or wrong details) / conversations.\n  also reported       duplicate bookings (more than one new confirmed booking in a conversation),\n                      wrong cancellations (a pre-existing booking cancelled when it should not be).",
+ "overall": {
+  "conversations": 102,
+  "task_success": {
+   "k": 102,
+   "n": 102,
+   "pct": 100.0
+  },
+  "tool_call_accuracy": {
+   "k": 183,
+   "n": 183,
+   "pct": 100.0
+  },
+  "wrong_booking_rate": {
+   "k": 0,
+   "n": 102,
+   "pct": 0.0
+  },
+  "duplicate_bookings": 0,
+  "wrong_cancellations": 0
+ },
+ "per_language": {
+  "en": {
+   "conversations": 34,
+   "task_success": {
+    "k": 34,
+    "n": 34,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 61,
+    "n": 61,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 34,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "hi": {
+   "conversations": 34,
+   "task_success": {
+    "k": 34,
+    "n": 34,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 61,
+    "n": 61,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 34,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "hinglish": {
+   "conversations": 34,
+   "task_success": {
+    "k": 34,
+    "n": 34,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 61,
+    "n": 61,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 34,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  }
+ },
+ "per_scenario": {
+  "ambiguous_confirm": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 12,
+    "n": 12,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "cancel_existing": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "cancel_mid_booking": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "cancel_wrong_email": {
+   "conversations": 3,
+   "task_success": {
+    "k": 3,
+    "n": 3,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 3,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "cuisine_request": {
+   "conversations": 3,
+   "task_success": {
+    "k": 3,
+    "n": 3,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 3,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "day_full": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 12,
+    "n": 12,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "declines": {
+   "conversations": 3,
+   "task_success": {
+    "k": 3,
+    "n": 3,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 3,
+    "n": 3,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 3,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "happy_one_message": {
+   "conversations": 9,
+   "task_success": {
+    "k": 9,
+    "n": 9,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 18,
+    "n": 18,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 9,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "happy_slot_by_slot": {
+   "conversations": 9,
+   "task_success": {
+    "k": 9,
+    "n": 9,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 18,
+    "n": 18,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 9,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "never_confirms": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "outside_hours": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 12,
+    "n": 12,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "party_size_change": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 12,
+    "n": 12,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "repeat_yes_after_booking": {
+   "conversations": 3,
+   "task_success": {
+    "k": 3,
+    "n": 3,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 3,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "restaurant_full": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 12,
+    "n": 12,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "slot_taken_mid_chat": {
+   "conversations": 9,
+   "task_success": {
+    "k": 9,
+    "n": 9,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 18,
+    "n": 18,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 9,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "time_change": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 12,
+    "n": 12,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "vague_date": {
+   "conversations": 9,
+   "task_success": {
+    "k": 9,
+    "n": 9,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 18,
+    "n": 18,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 9,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  }
+ },
+ "agent_asked_same_slot_again": {
+  "en": {
+   "k": 22,
+   "n": 34
+  },
+  "hi": {
+   "k": 13,
+   "n": 34
+  },
+  "hinglish": {
+   "k": 4,
+   "n": 34
+  }
+ },
+ "avg_user_turns": 5.33,
+ "failures": [],
+ "seconds": 0.7
+}

@@ -4,7 +4,7 @@ const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
 const loadedKey = process.env.GROQ_API_KEY;
-const hardcodedKey = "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";
+const hardcodedKey = process.env.GROQ_API_KEY;
 
 console.log("--- Loaded Key ---");
 console.log(`Value: '${loadedKey}'`);

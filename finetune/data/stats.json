@@ -1,0 +1,57 @@
+{
+ "train": {
+  "n": 1800,
+  "by_intent": {
+   "book": 843,
+   "check_availability": 204,
+   "answer_slot": 214,
+   "change_detail": 160,
+   "confirm_yes": 81,
+   "confirm_no": 54,
+   "cancel": 194,
+   "other": 50
+  },
+  "by_language": {
+   "en": 580,
+   "hinglish": 543,
+   "hi": 677
+  }
+ },
+ "val": {
+  "n": 240,
+  "by_intent": {
+   "book": 92,
+   "check_availability": 12,
+   "answer_slot": 12,
+   "change_detail": 6,
+   "confirm_yes": 41,
+   "confirm_no": 28,
+   "cancel": 30,
+   "other": 19
+  },
+  "by_language": {
+   "en": 66,
+   "hinglish": 74,
+   "hi": 100
+  }
+ },
+ "test": {
+  "n": 306,
+  "by_intent": {
+   "book": 107,
+   "check_availability": 31,
+   "answer_slot": 27,
+   "change_detail": 34,
+   "confirm_yes": 34,
+   "confirm_no": 19,
+   "cancel": 31,
+   "other": 23
+  },
+  "by_language": {
+   "en": 99,
+   "hinglish": 86,
+   "hi": 121
+  }
+ },
+ "test_handwritten": 67
+}

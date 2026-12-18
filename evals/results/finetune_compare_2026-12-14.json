@@ -1,0 +1,797 @@
+{
+ "eval": "finetune_compare",
+ "date": "2026-12-14",
+ "run_at_utc": "2026-12-15T18:21:21+00:00",
+ "data": "OUR SYNTHETIC TEST SET finetune/data/test.jsonl: 306 examples (239 template-generated + 67 hand-written by Claude), never used in training. Not real users.",
+ "dedup_subset": "test_dedup.jsonl: the test rows with no near-duplicate (lowercase, digits and names masked) in train; 288 rows",
+ "decoding": "greedy, max 160 new tokens, same prompt as finetune/train_lora.ipynb",
+ "models": {
+  "base_untuned": {
+   "full_test": {
+    "n": 306,
+    "valid_json": "305/306",
+    "exact_match": "20/306",
+    "intent_accuracy": "196/306",
+    "per_field_correct_of_gold": {
+     "customer_name": "22/31",
+     "date": "28/149",
+     "time": "75/132",
+     "party_size": "107/134",
+     "city": "1/118",
+     "cuisine": "8/30",
+     "email": "27/38",
+     "booking_id": "16/26"
+    },
+    "per_field_spurious": {
+     "customer_name": 141,
+     "date": 56,
+     "time": 57,
+     "party_size": 17,
+     "city": 0,
+     "cuisine": 22,
+     "email": 89,
+     "booking_id": 81
+    }
+   },
+   "dedup_test": {
+    "n": 288,
+    "valid_json": "287/288",
+    "exact_match": "16/288",
+    "intent_accuracy": "191/288",
+    "per_field_correct_of_gold": {
+     "customer_name": "16/24",
+     "date": "28/149",
+     "time": "75/132",
+     "party_size": "106/133",
+     "city": "1/118",
+     "cuisine": "8/30",
+     "email": "17/28",
+     "booking_id": "16/26"
+    },
+    "per_field_spurious": {
+     "customer_name": 141,
+     "date": 56,
+     "time": 57,
+     "party_size": 17,
+     "city": 0,
+     "cuisine": 22,
+     "email": 89,
+     "booking_id": 81
+    }
+   },
+   "exact_match_by_language": {
+    "en": "10/99",
+    "hi": "7/121",
+    "hinglish": "3/86"
+   },
+   "seconds_per_example": 1.002,
+   "device": "mps"
+  },
+  "lora_finetuned": {
+   "full_test": {
+    "n": 306,
+    "valid_json": "306/306",
+    "exact_match": "266/306",
+    "intent_accuracy": "280/306",
+    "per_field_correct_of_gold": {
+     "customer_name": "27/31",
+     "date": "149/149",
+     "time": "131/132",
+     "party_size": "130/134",
+     "city": "117/118",
+     "cuisine": "30/30",
+     "email": "35/38",
+     "booking_id": "25/26"
+    },
+    "per_field_spurious": {
+     "customer_name": 0,
+     "date": 3,
+     "time": 1,
+     "party_size": 0,
+     "city": 0,
+     "cuisine": 2,
+     "email": 0,
+     "booking_id": 0
+    }
+   },
+   "dedup_test": {
+    "n": 288,
+    "valid_json": "288/288",
+    "exact_match": "248/288",
+    "intent_accuracy": "262/288",
+    "per_field_correct_of_gold": {
+     "customer_name": "20/24",
+     "date": "149/149",
+     "time": "131/132",
+     "party_size": "129/133",
+     "city": "117/118",
+     "cuisine": "30/30",
+     "email": "25/28",
+     "booking_id": "25/26"
+    },
+    "per_field_spurious": {
+     "customer_name": 0,
+     "date": 3,
+     "time": 1,
+     "party_size": 0,
+     "city": 0,
+     "cuisine": 2,
+     "email": 0,
+     "booking_id": 0
+    }
+   },
+   "exact_match_by_language": {
+    "en": "94/99",
+    "hi": "99/121",
+    "hinglish": "73/86"
+   },
+   "seconds_per_example": 1.074,
+   "device": "mps"
+  }
+ },
+ "lora_failures_total": 40,
+ "lora_10_worst_failures": [
+  {
+   "id": "test-0005",
+   "input": "क्या dopahar 1 baje हो सकता है",
+   "asking": null,
+   "expected": {
+    "intent": "change_detail",
+    "slots": {
+     "time": "13:00"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"date\": \"2026-12-16\", \"time\": \"13:00\"}}"
+  },
+  {
+   "id": "test-0009",
+   "input": "mujhe apni booking hatani hai",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {}
+   },
+   "output": "{\"intent\": \"confirm_yes\", \"slots\": {}}"
+  },
+  {
+   "id": "test-0020",
+   "input": "bk_aa4a3acfe862 wala booking hata do, isha.c26@example.com",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {
+     "booking_id": "bk_aa4a3acfe862",
+     "email": "isha.c26@example.com"
+    }
+   },
+   "output": "{\"intent\": \"cancel\", \"slots\": {\"booking_id\": \"bk_aa4a3acfe862\", \"email\": \"ishac26@example.com\"}}"
+  },
+  {
+   "id": "test-0021",
+   "input": "10 aa rahe hain",
+   "asking": null,
+   "expected": {
+    "intent": "change_detail",
+    "slots": {
+     "party_size": 10
+    }
+   },
+   "output": "{\"intent\": \"answer_slot\", \"slots\": {\"party_size\": 10}}"
+  },
+  {
+   "id": "test-0027",
+   "input": "8 logon aa rahe hain Thursday ko shaam 6 baje, Bangalore mein jagah dilwao",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "bangalore",
+     "date": "2026-12-17",
+     "party_size": 8,
+     "time": "18:00"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"city\": \"bangalore\", \"date\": \"2026-12-17\", \"party_size\": 8, \"time\": \"18:00\"}}"
+  },
+  {
+   "id": "test-0035",
+   "input": "कृपया bk_69e178dbb360 कैंसल कर दें, rohan.c50@example.com",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {
+     "booking_id": "bk_69e178dbb360",
+     "email": "rohan.c50@example.com"
+    }
+   },
+   "output": "{\"intent\": \"change_detail\", \"slots\": {\"booking_id\": \"bk_69e178dbb360\", \"email\": \"rohan.c50@example.com\"}}"
+  },
+  {
+   "id": "test-0043",
+   "input": "कृपया bk_f4d7595d6f30 कैंसल कर दें, isha.c30@example.com",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {
+     "booking_id": "bk_f4d7595d6f30",
+     "email": "isha.c30@example.com"
+    }
+   },
+   "output": "{\"intent\": \"change_detail\", \"slots\": {\"booking_id\": \"bk_f4d7595d6f30\", \"email\": \"ishac30@example.com\"}}"
+  },
+  {
+   "id": "test-0046",
+   "input": "क्या 9 pm हो सकता है",
+   "asking": null,
+   "expected": {
+    "intent": "change_detail",
+    "slots": {
+     "time": "21:00"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"time\": \"21:00\"}}"
+  },
+  {
+   "id": "test-0074",
+   "input": "कृपया bk_45dc14f41d4b कैंसल कर दें, kabir.c92@example.com",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {
+     "booking_id": "bk_45dc14f41d4b",
+     "email": "kabir.c92@example.com"
+    }
+   },
+   "output": "{\"intent\": \"change_detail\", \"slots\": {\"booking_id\": \"bk_45dc14f41d4b\", \"email\": \"kabir.c92@example.com\"}}"
+  },
+  {
+   "id": "test-0075",
+   "input": "2 aa rahe hain",
+   "asking": null,
+   "expected": {
+    "intent": "change_detail",
+    "slots": {
+     "party_size": 2
+    }
+   },
+   "output": "{\"intent\": \"confirm_yes\", \"slots\": {}}"
+  }
+ ],
+ "note_on_worst": "'worst' = first 10 failures in file order; there is no severity score. All failures are listed in lora_failures_all.",
+ "lora_failures_all": [
+  {
+   "id": "test-0005",
+   "input": "क्या dopahar 1 baje हो सकता है",
+   "asking": null,
+   "expected": {
+    "intent": "change_detail",
+    "slots": {
+     "time": "13:00"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"date\": \"2026-12-16\", \"time\": \"13:00\"}}"
+  },
+  {
+   "id": "test-0009",
+   "input": "mujhe apni booking hatani hai",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {}
+   },
+   "output": "{\"intent\": \"confirm_yes\", \"slots\": {}}"
+  },
+  {
+   "id": "test-0020",
+   "input": "bk_aa4a3acfe862 wala booking hata do, isha.c26@example.com",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {
+     "booking_id": "bk_aa4a3acfe862",
+     "email": "isha.c26@example.com"
+    }
+   },
+   "output": "{\"intent\": \"cancel\", \"slots\": {\"booking_id\": \"bk_aa4a3acfe862\", \"email\": \"ishac26@example.com\"}}"
+  },
+  {
+   "id": "test-0021",
+   "input": "10 aa rahe hain",
+   "asking": null,
+   "expected": {
+    "intent": "change_detail",
+    "slots": {
+     "party_size": 10
+    }
+   },
+   "output": "{\"intent\": \"answer_slot\", \"slots\": {\"party_size\": 10}}"
+  },
+  {
+   "id": "test-0027",
+   "input": "8 logon aa rahe hain Thursday ko shaam 6 baje, Bangalore mein jagah dilwao",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "bangalore",
+     "date": "2026-12-17",
+     "party_size": 8,
+     "time": "18:00"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"city\": \"bangalore\", \"date\": \"2026-12-17\", \"party_size\": 8, \"time\": \"18:00\"}}"
+  },
+  {
+   "id": "test-0035",
+   "input": "कृपया bk_69e178dbb360 कैंसल कर दें, rohan.c50@example.com",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {
+     "booking_id": "bk_69e178dbb360",
+     "email": "rohan.c50@example.com"
+    }
+   },
+   "output": "{\"intent\": \"change_detail\", \"slots\": {\"booking_id\": \"bk_69e178dbb360\", \"email\": \"rohan.c50@example.com\"}}"
+  },
+  {
+   "id": "test-0043",
+   "input": "कृपया bk_f4d7595d6f30 कैंसल कर दें, isha.c30@example.com",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {
+     "booking_id": "bk_f4d7595d6f30",
+     "email": "isha.c30@example.com"
+    }
+   },
+   "output": "{\"intent\": \"change_detail\", \"slots\": {\"booking_id\": \"bk_f4d7595d6f30\", \"email\": \"ishac30@example.com\"}}"
+  },
+  {
+   "id": "test-0046",
+   "input": "क्या 9 pm हो सकता है",
+   "asking": null,
+   "expected": {
+    "intent": "change_detail",
+    "slots": {
+     "time": "21:00"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"time\": \"21:00\"}}"
+  },
+  {
+   "id": "test-0074",
+   "input": "कृपया bk_45dc14f41d4b कैंसल कर दें, kabir.c92@example.com",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {
+     "booking_id": "bk_45dc14f41d4b",
+     "email": "kabir.c92@example.com"
+    }
+   },
+   "output": "{\"intent\": \"change_detail\", \"slots\": {\"booking_id\": \"bk_45dc14f41d4b\", \"email\": \"kabir.c92@example.com\"}}"
+  },
+  {
+   "id": "test-0075",
+   "input": "2 aa rahe hain",
+   "asking": null,
+   "expected": {
+    "intent": "change_detail",
+    "slots": {
+     "party_size": 2
+    }
+   },
+   "output": "{\"intent\": \"confirm_yes\", \"slots\": {}}"
+  },
+  {
+   "id": "test-0089",
+   "input": "कृपया bk_f23d7cbaebec कैंसल कर दें, dev.c92@example.com",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {
+     "booking_id": "bk_f23d7cbaebec",
+     "email": "dev.c92@example.com"
+    }
+   },
+   "output": "{\"intent\": \"change_detail\", \"slots\": {\"booking_id\": \"bk_f23d7cbaebec\", \"email\": \"dev.c92@example.com\"}}"
+  },
+  {
+   "id": "test-0092",
+   "input": "कृपया bk_38e0b75fd9f4 कैंसल कर दें, meera.c30@example.com",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {
+     "booking_id": "bk_38e0b75fd9f4",
+     "email": "meera.c30@example.com"
+    }
+   },
+   "output": "{\"intent\": \"change_detail\", \"slots\": {\"booking_id\": \"bk_38e0b75fd9f4\", \"email\": \"meera.c30@example.com\"}}"
+  },
+  {
+   "id": "test-0104",
+   "input": "4 लोगों आ रहे हैं आज रात 8 बजे, मुंबई में जगह दिलवाइए, तन्वी देसाई के नाम से",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "mumbai",
+     "customer_name": "तन्वी देसाई",
+     "date": "2026-12-14",
+     "party_size": 4,
+     "time": "20:00"
+    }
+   },
+   "output": "{\"intent\": \"book\", \"slots\": {\"city\": \"mumbai\", \"customer_name\": \"देसाई\", \"date\": \"2026-12-14\", \"party_size\": 4, \"time\": \"20:00\"}}"
+  },
+  {
+   "id": "test-0108",
+   "input": "क्या 8:30 pm हो सकता है",
+   "asking": null,
+   "expected": {
+    "intent": "change_detail",
+    "slots": {
+     "time": "20:30"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"time\": \"20:30\"}}"
+  },
+  {
+   "id": "test-0133",
+   "input": "2 logon aa rahe hain aaj dopahar 1 baje, Hyderabad mein jagah dilwao",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "hyderabad",
+     "date": "2026-12-14",
+     "party_size": 2,
+     "time": "13:00"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"city\": \"hyderabad\", \"date\": \"2026-12-14\", \"party_size\": 2, \"time\": \"13:00\"}}"
+  },
+  {
+   "id": "test-0134",
+   "input": "गुरुवार को रात 8 बजे खाने का प्लान है बैंगलोर में, 12 लोगों, बुकिंग कर देना, ज़ोया खान के नाम से",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "bangalore",
+     "customer_name": "ज़ोया खान",
+     "date": "2026-12-17",
+     "party_size": 12,
+     "time": "20:00"
+    }
+   },
+   "output": "{\"intent\": \"book\", \"slots\": {\"city\": \"bangalore\", \"customer_name\": \"ज़ोया\", \"date\": \"2026-12-17\", \"party_size\": 12, \"time\": \"20:00\"}}"
+  },
+  {
+   "id": "test-0141",
+   "input": "9 लोग आ रहे हैं आज रात 9 बजे, दिल्ली में जगह दिलवाइए, तन्वी देसाई के नाम से",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "delhi",
+     "customer_name": "तन्वी देसाई",
+     "date": "2026-12-14",
+     "party_size": 9,
+     "time": "21:00"
+    }
+   },
+   "output": "{\"intent\": \"book\", \"slots\": {\"city\": \"delhi\", \"customer_name\": \"देशाई\", \"date\": \"2026-12-14\", \"party_size\": 9, \"time\": \"21:00\"}}"
+  },
+  {
+   "id": "test-0151",
+   "input": "3 aa rahe hain",
+   "asking": null,
+   "expected": {
+    "intent": "change_detail",
+    "slots": {
+     "party_size": 3
+    }
+   },
+   "output": "{\"intent\": \"answer_slot\", \"slots\": {\"party_size\": 3}}"
+  },
+  {
+   "id": "test-0161",
+   "input": "क्या noon हो सकता है",
+   "asking": null,
+   "expected": {
+    "intent": "change_detail",
+    "slots": {
+     "time": "12:00"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"date\": \"2026-12-16\", \"time\": \"12:00\"}}"
+  },
+  {
+   "id": "test-0179",
+   "input": "मुझे बुकिंग कैंसल करवानी है",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {}
+   },
+   "output": "{\"intent\": \"confirm_yes\", \"slots\": {}}"
+  },
+  {
+   "id": "test-0181",
+   "input": "10 log aa rahe hain aaj shaam 7 baje, Bangalore mein jagah dilwao, Sushila Devi ke naam se",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "bangalore",
+     "customer_name": "Sushila Devi",
+     "date": "2026-12-14",
+     "party_size": 10,
+     "time": "19:00"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"city\": \"bangalore\", \"customer_name\": \"Sushila Devi\", \"date\": \"2026-12-14\", \"party_size\": 10, \"time\": \"19:00\"}}"
+  },
+  {
+   "id": "test-0182",
+   "input": "hey, any chance of a table in Jaipur on Wednesday? 1 pm, 2 of us",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "jaipur",
+     "date": "2026-12-16",
+     "party_size": 2,
+     "time": "13:00"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"city\": \"jaipur\", \"date\": \"2026-12-16\", \"party_size\": 2, \"time\": \"13:00\"}}"
+  },
+  {
+   "id": "test-0183",
+   "input": "कृपया bk_e3f95e3b2e30 कैंसल कर दें, isha.c42@example.com",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {
+     "booking_id": "bk_e3f95e3b2e30",
+     "email": "isha.c42@example.com"
+    }
+   },
+   "output": "{\"intent\": \"change_detail\", \"slots\": {\"booking_id\": \"bk_e3f95e3b2e30\", \"email\": \"ishac42@example.com\"}}"
+  },
+  {
+   "id": "test-0213",
+   "input": "भाई पुणे में परसों दोपहर 1 बजे एक मेज़ मिल जाएगी, 12 लोगों, hyderabadi",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "pune",
+     "cuisine": "hyderabadi",
+     "date": "2026-12-16",
+     "party_size": 12,
+     "time": "13:00"
+    }
+   },
+   "output": "{\"intent\": \"book\", \"slots\": {\"cuisine\": \"hyderabadi\", \"date\": \"2026-12-16\", \"party_size\": 12, \"time\": \"13:00\"}}"
+  },
+  {
+   "id": "test-0216",
+   "input": "क्या 1 pm हो सकता है",
+   "asking": null,
+   "expected": {
+    "intent": "change_detail",
+    "slots": {
+     "time": "13:00"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"time\": \"13:00\"}}"
+  },
+  {
+   "id": "test-0219",
+   "input": "कृपया bk_ac35f618310f कैंसल कर दें, zoya.c41@example.com",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {
+     "booking_id": "bk_ac35f618310f",
+     "email": "zoya.c41@example.com"
+    }
+   },
+   "output": "{\"intent\": \"change_detail\", \"slots\": {\"booking_id\": \"bk_ac35f618310f\", \"email\": \"zoya.c41@example.com\"}}"
+  },
+  {
+   "id": "test-0227",
+   "input": "गुरुवार को शाम 6 बजे खाने का प्लान है दिल्ली में, 12 लोगों, बुकिंग कर देना, कबीर सेठी के नाम से",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "delhi",
+     "customer_name": "कबीर सेठी",
+     "date": "2026-12-17",
+     "party_size": 12,
+     "time": "18:00"
+    }
+   },
+   "output": "{\"intent\": \"book\", \"slots\": {\"city\": \"delhi\", \"customer_name\": \"बुकिंग कर देना\", \"date\": \"2026-12-17\", \"party_size\": 12, \"time\": \"18:00\"}}"
+  },
+  {
+   "id": "test-0231",
+   "input": "next Friday कर सकते हैं क्या",
+   "asking": null,
+   "expected": {
+    "intent": "change_detail",
+    "slots": {
+     "date": "2026-12-18"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"date\": \"2026-12-18\"}}"
+  },
+  {
+   "id": "test-0235",
+   "input": "on Thursday कर सकते हैं क्या",
+   "asking": null,
+   "expected": {
+    "intent": "change_detail",
+    "slots": {
+     "date": "2026-12-17"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"date\": \"2026-12-17\"}}"
+  },
+  {
+   "id": "test-0238",
+   "input": "would 10 guests fit in the day after tomorrow?",
+   "asking": null,
+   "expected": {
+    "intent": "check_availability",
+    "slots": {
+     "date": "2026-12-16",
+     "party_size": 10
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"date\": \"2026-12-16\"}}"
+  },
+  {
+   "id": "test-0241",
+   "input": "table for 2 at noon tomorrow, Delhi",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "delhi",
+     "date": "2026-12-15",
+     "party_size": 2,
+     "time": "12:00"
+    }
+   },
+   "output": "{\"intent\": \"book\", \"slots\": {\"city\": \"delhi\", \"date\": \"2026-12-15\", \"time\": \"12:00\"}}"
+  },
+  {
+   "id": "test-0243",
+   "input": "anywhere good for pizza in Jaipur tonight? 3 of us, 9 pm",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "jaipur",
+     "cuisine": "pizza",
+     "date": "2026-12-14",
+     "party_size": 3,
+     "time": "21:00"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"city\": \"jaipur\", \"cuisine\": \"pizza\", \"date\": \"2026-12-14\", \"party_size\": 3, \"time\": \"21:00\"}}"
+  },
+  {
+   "id": "test-0246",
+   "input": "hello, dinner reservation in Bangalore please",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "bangalore"
+    }
+   },
+   "output": "{\"intent\": \"book\", \"slots\": {\"city\": \"bangalore\", \"cuisine\": \"dinner\"}}"
+  },
+  {
+   "id": "test-0254",
+   "input": "Hyderabad mein biryani wala koi restaurant, Sunday raat 8 baje, hum 7 hain",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "hyderabad",
+     "date": "2026-12-20",
+     "party_size": 7,
+     "time": "20:00"
+    }
+   },
+   "output": "{\"intent\": \"book\", \"slots\": {\"city\": \"hyderabad\", \"cuisine\": \"biryani\", \"date\": \"2026-12-20\", \"party_size\": 7, \"time\": \"20:00\"}}"
+  },
+  {
+   "id": "test-0257",
+   "input": "Friday raat ko Pune mein 4 logon ke liye jagah hai kya? 8 baje ke aas paas",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "pune",
+     "date": "2026-12-18",
+     "party_size": 4,
+     "time": "20:00"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"city\": \"pune\", \"date\": \"2026-12-18\", \"party_size\": 4, \"time\": \"20:00\"}}"
+  },
+  {
+   "id": "test-0259",
+   "input": "kal subah 9 baje Mumbai mein 2 log ke liye table",
+   "asking": null,
+   "expected": {
+    "intent": "book",
+    "slots": {
+     "city": "mumbai",
+     "date": "2026-12-15",
+     "party_size": 2,
+     "time": "09:00"
+    }
+   },
+   "output": "{\"intent\": \"book\", \"slots\": {\"city\": \"mumbai\", \"date\": \"2026-12-15\", \"party_size\": 2, \"time\": \"21:00\"}}"
+  },
+  {
+   "id": "test-0274",
+   "input": "hum chhe log honge",
+   "asking": "party_size",
+   "expected": {
+    "intent": "answer_slot",
+    "slots": {
+     "party_size": 6
+    }
+   },
+   "output": "{\"intent\": \"answer_slot\", \"slots\": {\"party_size\": 3}}"
+  },
+  {
+   "id": "test-0294",
+   "input": "bk_aabbccddeeff cancel, mail dev.p@example.com",
+   "asking": null,
+   "expected": {
+    "intent": "cancel",
+    "slots": {
+     "booking_id": "bk_aabbccddeeff",
+     "email": "dev.p@example.com"
+    }
+   },
+   "output": "{\"intent\": \"cancel\", \"slots\": {\"booking_id\": \"aabbccddeeff\", \"email\": \"dev.p@example.com\"}}"
+  },
+  {
+   "id": "test-0296",
+   "input": "kya aap Sunday ko khule hote ho?",
+   "asking": null,
+   "expected": {
+    "intent": "other",
+    "slots": {}
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"date\": \"2026-12-20\"}}"
+  },
+  {
+   "id": "test-0303",
+   "input": "kal raat 9 baje ke baad kuch khali hai kya Pune mein",
+   "asking": null,
+   "expected": {
+    "intent": "check_availability",
+    "slots": {
+     "city": "pune",
+     "date": "2026-12-15"
+    }
+   },
+   "output": "{\"intent\": \"check_availability\", \"slots\": {\"city\": \"pune\", \"date\": \"2026-12-15\", \"time\": \"21:00\"}}"
+  }
+ ]
+}

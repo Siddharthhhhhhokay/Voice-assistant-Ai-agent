@@ -1,0 +1,32 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# dependencies and build output
+node_modules/
+client/build/
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# misc
+.DS_Store
+*.log
+.claude/worktrees/
+
+backend/data/
+
+# large raw datasets, never commit (seed_data/build_zomato_seed.py reads them in place)
+zomato*.csv
+*.csv.zip
+data/raw/
+
+# fine-tune weights
+finetune/adapter/
+
+# local databases
+*.db

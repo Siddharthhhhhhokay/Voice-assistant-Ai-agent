@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const Booking = require('./models/Booking');
 require('dotenv').config({ path: '../.env' });
 
-const MONGO_URI = "mongodb+srv://siddharth_db:KHUSHIPATEL@vaiuaiagent.fvxn1ee.mongodb.net/vaiu_db?retryWrites=true&w=majority&appName=vaiuaiagent";
+const MONGO_URI = process.env.MONGO_URI;
 
 mongoose.connect(MONGO_URI)
     .then(async () => {

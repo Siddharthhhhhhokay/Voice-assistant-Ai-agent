@@ -91,7 +91,7 @@ router.get('/availability/:year/:month', async (req, res) => {
         });
 
     } catch (err) {
-        console.error("Availability Check Error:", err);
+        console.error("Availability Check Error:", err.name);
         res.status(500).json({ error: err.message });
     }
 });
@@ -172,7 +172,7 @@ router.post('/check-availability', async (req, res) => {
         });
 
     } catch (err) {
-        console.error("Check Availability Error:", err);
+        console.error("Check Availability Error:", err.name);
         res.status(500).json({ error: err.message });
     }
 });
@@ -183,7 +183,6 @@ router.post('/check-availability', async (req, res) => {
 router.post('/', async (req, res) => {
     try {
         const body = req.body || {};
-        console.log("BOOKING API Request:", body);
 
         // Normalize fields
         const customerName = body.customerName || body.name || null;
@@ -311,7 +310,7 @@ router.post('/', async (req, res) => {
         });
 
     } catch (err) {
-        console.error("POST /api/bookings ERROR:", err);
+        console.error("POST /api/bookings ERROR:", err.name);
         res.status(500).json({ error: err.message });
     }
 });
@@ -338,7 +337,7 @@ router.patch('/:bookingId/cancel', async (req, res) => {
         });
 
     } catch (err) {
-        console.error("Cancel Booking Error:", err);
+        console.error("Cancel Booking Error:", err.name);
         res.status(500).json({ error: err.message });
     }
 });

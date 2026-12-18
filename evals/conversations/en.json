@@ -1,0 +1,2368 @@
+[
+ {
+  "id": "en-001",
+  "language": "en",
+  "scenario": "happy_one_message",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Mumbai for five, next Friday at half past eight at night.",
+  "facts": {
+   "city": [
+    "Mumbai",
+    "Mumbai"
+   ],
+   "date": [
+    "next Friday",
+    "Friday"
+   ],
+   "time": [
+    "half past eight at night",
+    "8:30 pm"
+   ],
+   "party_size": [
+    "for five",
+    "5"
+   ],
+   "customer_name": [
+    "Priya Shah",
+    "Priya Shah"
+   ],
+   "email": [
+    "priya1@example.com",
+    "priya1@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r004",
+    "date": "2026-12-18",
+    "time": "20:30",
+    "party_size": 5,
+    "customer_name": "Priya Shah",
+    "email": "priya1@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-002",
+  "language": "en",
+  "scenario": "happy_one_message",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Pune for 2 people, on the 20th at noon.",
+  "facts": {
+   "city": [
+    "Pune",
+    "Pune"
+   ],
+   "date": [
+    "on the 20th",
+    "Sunday"
+   ],
+   "time": [
+    "noon",
+    "12 pm"
+   ],
+   "party_size": [
+    "for 2 people",
+    "2"
+   ],
+   "customer_name": [
+    "my name is Neha Gupta",
+    "Neha Gupta"
+   ],
+   "email": [
+    "neha3@example.com",
+    "neha3@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r009",
+    "date": "2026-12-20",
+    "time": "12:00",
+    "party_size": 2,
+    "customer_name": "Neha Gupta",
+    "email": "neha3@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-003",
+  "language": "en",
+  "scenario": "happy_one_message",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Bangalore for a party of 6, today at 7 pm.",
+  "facts": {
+   "city": [
+    "Bangalore",
+    "Bangalore"
+   ],
+   "date": [
+    "today",
+    "today"
+   ],
+   "time": [
+    "7 pm",
+    "7 pm"
+   ],
+   "party_size": [
+    "for a party of 6",
+    "6"
+   ],
+   "customer_name": [
+    "It's Anita Rao",
+    "Anita Rao"
+   ],
+   "email": [
+    "anita5 at the rate example dot com",
+    "anita5@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r008",
+    "date": "2026-12-14",
+    "time": "19:00",
+    "party_size": 6,
+    "customer_name": "Anita Rao",
+    "email": "anita5@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-004",
+  "language": "en",
+  "scenario": "happy_slot_by_slot",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "Can you help me reserve a table at a restaurant?",
+  "facts": {
+   "city": [
+    "Jaipur",
+    "Jaipur"
+   ],
+   "date": [
+    "Sunday",
+    "Sunday"
+   ],
+   "time": [
+    "19:00",
+    "7 pm"
+   ],
+   "party_size": [
+    "for four of us",
+    "4"
+   ],
+   "customer_name": [
+    "Karan Mehta",
+    "Karan Mehta"
+   ],
+   "email": [
+    "karan4@example.com",
+    "karan4@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r010",
+    "date": "2026-12-20",
+    "time": "19:00",
+    "party_size": 4,
+    "customer_name": "Karan Mehta",
+    "email": "karan4@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-005",
+  "language": "en",
+  "scenario": "happy_slot_by_slot",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I want to book a table.",
+  "facts": {
+   "city": [
+    "Hyderabad",
+    "Hyderabad"
+   ],
+   "date": [
+    "tomorrow",
+    "tomorrow"
+   ],
+   "time": [
+    "8:30 in the evening",
+    "8:30 pm"
+   ],
+   "party_size": [
+    "for 3 guests",
+    "3"
+   ],
+   "customer_name": [
+    "my name is Vikram Singh",
+    "Vikram Singh"
+   ],
+   "email": [
+    "vikram6@example.com",
+    "vikram6@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r011",
+    "date": "2026-12-15",
+    "time": "20:30",
+    "party_size": 3,
+    "customer_name": "Vikram Singh",
+    "email": "vikram6@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-006",
+  "language": "en",
+  "scenario": "happy_slot_by_slot",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "Hi, table booking please.",
+  "facts": {
+   "city": [
+    "Mumbai",
+    "Mumbai"
+   ],
+   "date": [
+    "next Friday",
+    "Friday"
+   ],
+   "time": [
+    "half past eight at night",
+    "8:30 pm"
+   ],
+   "party_size": [
+    "for two",
+    "2"
+   ],
+   "customer_name": [
+    "It's Priya Shah",
+    "Priya Shah"
+   ],
+   "email": [
+    "priya8 at the rate example dot com",
+    "priya8@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r004",
+    "date": "2026-12-18",
+    "time": "20:30",
+    "party_size": 2,
+    "customer_name": "Priya Shah",
+    "email": "priya8@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-007",
+  "language": "en",
+  "scenario": "slot_taken_mid_chat",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [
+   {
+    "fill": {
+     "restaurant_id": "r001",
+     "date": "2026-12-16",
+     "time": "19:30",
+     "count": 5
+    }
+   }
+  ],
+  "opening": "I'd like to book a table in Indore for five, the day after tomorrow at seven thirty pm.",
+  "facts": {
+   "city": [
+    "Indore",
+    "Indore"
+   ],
+   "date": [
+    "the day after tomorrow",
+    "day after tomorrow"
+   ],
+   "time": [
+    "seven thirty pm",
+    "7:30 pm"
+   ],
+   "party_size": [
+    "for five",
+    "5"
+   ],
+   "customer_name": [
+    "Rahul Verma",
+    "Rahul Verma"
+   ],
+   "email": [
+    "rahul7@example.com",
+    "rahul7@example.com"
+   ]
+  },
+  "facts_on_problem": {
+   "time": [
+    "8 pm",
+    "20:00"
+   ]
+  },
+  "on_confirm": [
+   "yes",
+   "Yes please"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r001",
+    "date": "2026-12-16",
+    "time": "20:00",
+    "party_size": 5,
+    "customer_name": "Rahul Verma",
+    "email": "rahul7@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "book",
+     "outcome": "slot_full"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-008",
+  "language": "en",
+  "scenario": "slot_taken_mid_chat",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [
+   {
+    "fill": {
+     "restaurant_id": "r006",
+     "date": "2026-12-19",
+     "time": "13:00",
+     "count": 5
+    }
+   }
+  ],
+  "opening": "I'd like to book a table in Delhi for 2 people, this Saturday at 1 pm.",
+  "facts": {
+   "city": [
+    "Delhi",
+    "Delhi"
+   ],
+   "date": [
+    "this Saturday",
+    "Saturday"
+   ],
+   "time": [
+    "1 pm",
+    "1 pm"
+   ],
+   "party_size": [
+    "for 2 people",
+    "2"
+   ],
+   "customer_name": [
+    "my name is Amit Joshi",
+    "Amit Joshi"
+   ],
+   "email": [
+    "amit9@example.com",
+    "amit9@example.com"
+   ]
+  },
+  "facts_on_problem": {
+   "time": [
+    "8 pm",
+    "20:00"
+   ]
+  },
+  "on_confirm": [
+   "yes",
+   "Yes please"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r006",
+    "date": "2026-12-19",
+    "time": "20:00",
+    "party_size": 2,
+    "customer_name": "Amit Joshi",
+    "email": "amit9@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "book",
+     "outcome": "slot_full"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-009",
+  "language": "en",
+  "scenario": "slot_taken_mid_chat",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [
+   {
+    "fill": {
+     "restaurant_id": "r010",
+     "date": "2026-12-20",
+     "time": "19:00",
+     "count": 5
+    }
+   }
+  ],
+  "opening": "I'd like to book a table in Jaipur for a party of 6, Sunday at 19:00.",
+  "facts": {
+   "city": [
+    "Jaipur",
+    "Jaipur"
+   ],
+   "date": [
+    "Sunday",
+    "Sunday"
+   ],
+   "time": [
+    "19:00",
+    "7 pm"
+   ],
+   "party_size": [
+    "for a party of 6",
+    "6"
+   ],
+   "customer_name": [
+    "It's Karan Mehta",
+    "Karan Mehta"
+   ],
+   "email": [
+    "karan11 at the rate example dot com",
+    "karan11@example.com"
+   ]
+  },
+  "facts_on_problem": {
+   "time": [
+    "8 pm",
+    "20:00"
+   ]
+  },
+  "on_confirm": [
+   "yes",
+   "Yes please"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r010",
+    "date": "2026-12-20",
+    "time": "20:00",
+    "party_size": 6,
+    "customer_name": "Karan Mehta",
+    "email": "karan11@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "book",
+     "outcome": "slot_full"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-010",
+  "language": "en",
+  "scenario": "restaurant_full",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-20",
+     "time": "12:00",
+     "count": 5
+    }
+   ],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Bangalore for four of us, on the 20th at noon.",
+  "facts": {
+   "city": [
+    "Pune",
+    "Pune"
+   ],
+   "date": [
+    "on the 20th",
+    "Sunday"
+   ],
+   "time": [
+    "noon",
+    "12 pm"
+   ],
+   "party_size": [
+    "for four of us",
+    "4"
+   ],
+   "customer_name": [
+    "Neha Gupta",
+    "Neha Gupta"
+   ],
+   "email": [
+    "neha10@example.com",
+    "neha10@example.com"
+   ]
+  },
+  "facts_on_problem": {
+   "time": [
+    "8 pm",
+    "20:00"
+   ]
+  },
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r008",
+    "date": "2026-12-20",
+    "time": "20:00",
+    "party_size": 4,
+    "customer_name": "Neha Gupta",
+    "email": "neha10@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "slot_full"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-011",
+  "language": "en",
+  "scenario": "restaurant_full",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "19:00",
+     "count": 5
+    }
+   ],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Pune for 3 guests, today at 7 pm.",
+  "facts": {
+   "city": [
+    "Bangalore",
+    "Bangalore"
+   ],
+   "date": [
+    "today",
+    "today"
+   ],
+   "time": [
+    "7 pm",
+    "7 pm"
+   ],
+   "party_size": [
+    "for 3 guests",
+    "3"
+   ],
+   "customer_name": [
+    "my name is Anita Rao",
+    "Anita Rao"
+   ],
+   "email": [
+    "anita12@example.com",
+    "anita12@example.com"
+   ]
+  },
+  "facts_on_problem": {
+   "time": [
+    "8 pm",
+    "20:00"
+   ]
+  },
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r009",
+    "date": "2026-12-14",
+    "time": "20:00",
+    "party_size": 3,
+    "customer_name": "Anita Rao",
+    "email": "anita12@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "slot_full"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-012",
+  "language": "en",
+  "scenario": "day_full",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "12:00",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "12:30",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "13:00",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "13:30",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "14:00",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "14:30",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "15:00",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "15:30",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "16:00",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r009",
+     "date": "2026-12-14",
+     "time": "16:30",
+     "count": 1
+    }
+   ],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Pune for 3 guests, today at 7 pm.",
+  "facts": {
+   "city": [
+    "Bangalore",
+    "Bangalore"
+   ],
+   "date": [
+    "today",
+    "today"
+   ],
+   "time": [
+    "7 pm",
+    "7 pm"
+   ],
+   "party_size": [
+    "for 3 guests",
+    "3"
+   ],
+   "customer_name": [
+    "my name is Anita Rao",
+    "Anita Rao"
+   ],
+   "email": [
+    "anita12@example.com",
+    "anita12@example.com"
+   ]
+  },
+  "facts_on_problem": {
+   "date": [
+    "the day after tomorrow",
+    "day after tomorrow"
+   ]
+  },
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r009",
+    "date": "2026-12-16",
+    "time": "19:00",
+    "party_size": 3,
+    "customer_name": "Anita Rao",
+    "email": "anita12@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "day_full"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-013",
+  "language": "en",
+  "scenario": "day_full",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-16",
+     "time": "12:00",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-16",
+     "time": "12:30",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-16",
+     "time": "13:00",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-16",
+     "time": "13:30",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-16",
+     "time": "14:00",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-16",
+     "time": "14:30",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-16",
+     "time": "15:00",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-16",
+     "time": "15:30",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-16",
+     "time": "16:00",
+     "count": 1
+    },
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-16",
+     "time": "16:30",
+     "count": 1
+    }
+   ],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Bangalore for two, the day after tomorrow at seven thirty pm.",
+  "facts": {
+   "city": [
+    "Indore",
+    "Indore"
+   ],
+   "date": [
+    "the day after tomorrow",
+    "day after tomorrow"
+   ],
+   "time": [
+    "seven thirty pm",
+    "7:30 pm"
+   ],
+   "party_size": [
+    "for two",
+    "2"
+   ],
+   "customer_name": [
+    "It's Rahul Verma",
+    "Rahul Verma"
+   ],
+   "email": [
+    "rahul14 at the rate example dot com",
+    "rahul14@example.com"
+   ]
+  },
+  "facts_on_problem": {
+   "date": [
+    "this Saturday",
+    "Saturday"
+   ]
+  },
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r008",
+    "date": "2026-12-19",
+    "time": "19:30",
+    "party_size": 2,
+    "customer_name": "Rahul Verma",
+    "email": "rahul14@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "day_full"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-014",
+  "language": "en",
+  "scenario": "vague_date",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "Book a table in Indore for two at seven thirty pm, sometime next week.",
+  "facts": {
+   "city": [
+    "Indore",
+    "Indore"
+   ],
+   "date": [
+    "the day after tomorrow",
+    "day after tomorrow"
+   ],
+   "time": [
+    "seven thirty pm",
+    "7:30 pm"
+   ],
+   "party_size": [
+    "for two",
+    "2"
+   ],
+   "customer_name": [
+    "It's Rahul Verma",
+    "Rahul Verma"
+   ],
+   "email": [
+    "rahul14 at the rate example dot com",
+    "rahul14@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r001",
+    "date": "2026-12-16",
+    "time": "19:30",
+    "party_size": 2,
+    "customer_name": "Rahul Verma",
+    "email": "rahul14@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-015",
+  "language": "en",
+  "scenario": "vague_date",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "Book a table in Delhi for four of us at 1 pm, sometime next week.",
+  "facts": {
+   "city": [
+    "Delhi",
+    "Delhi"
+   ],
+   "date": [
+    "this Saturday",
+    "Saturday"
+   ],
+   "time": [
+    "1 pm",
+    "1 pm"
+   ],
+   "party_size": [
+    "for four of us",
+    "4"
+   ],
+   "customer_name": [
+    "Amit Joshi",
+    "Amit Joshi"
+   ],
+   "email": [
+    "amit16@example.com",
+    "amit16@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r006",
+    "date": "2026-12-19",
+    "time": "13:00",
+    "party_size": 4,
+    "customer_name": "Amit Joshi",
+    "email": "amit16@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-016",
+  "language": "en",
+  "scenario": "vague_date",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "Book a table in Jaipur for 3 guests at 19:00, sometime next week.",
+  "facts": {
+   "city": [
+    "Jaipur",
+    "Jaipur"
+   ],
+   "date": [
+    "Sunday",
+    "Sunday"
+   ],
+   "time": [
+    "19:00",
+    "7 pm"
+   ],
+   "party_size": [
+    "for 3 guests",
+    "3"
+   ],
+   "customer_name": [
+    "my name is Karan Mehta",
+    "Karan Mehta"
+   ],
+   "email": [
+    "karan18@example.com",
+    "karan18@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r010",
+    "date": "2026-12-20",
+    "time": "19:00",
+    "party_size": 3,
+    "customer_name": "Karan Mehta",
+    "email": "karan18@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-017",
+  "language": "en",
+  "scenario": "party_size_change",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Pune for a party of 6, on the 20th at noon.",
+  "facts": {
+   "city": [
+    "Pune",
+    "Pune"
+   ],
+   "date": [
+    "on the 20th",
+    "Sunday"
+   ],
+   "time": [
+    "noon",
+    "12 pm"
+   ],
+   "party_size": [
+    "for a party of 6",
+    "6"
+   ],
+   "customer_name": [
+    "It's Neha Gupta",
+    "Neha Gupta"
+   ],
+   "email": [
+    "neha17 at the rate example dot com",
+    "neha17@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "actually make it 8 people",
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r009",
+    "date": "2026-12-20",
+    "time": "12:00",
+    "party_size": 8,
+    "customer_name": "Neha Gupta",
+    "email": "neha17@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-018",
+  "language": "en",
+  "scenario": "party_size_change",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Bangalore for five, today at 7 pm.",
+  "facts": {
+   "city": [
+    "Bangalore",
+    "Bangalore"
+   ],
+   "date": [
+    "today",
+    "today"
+   ],
+   "time": [
+    "7 pm",
+    "7 pm"
+   ],
+   "party_size": [
+    "for five",
+    "5"
+   ],
+   "customer_name": [
+    "Anita Rao",
+    "Anita Rao"
+   ],
+   "email": [
+    "anita19@example.com",
+    "anita19@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "actually make it 8 people",
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r008",
+    "date": "2026-12-14",
+    "time": "19:00",
+    "party_size": 8,
+    "customer_name": "Anita Rao",
+    "email": "anita19@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-019",
+  "language": "en",
+  "scenario": "time_change",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Bangalore for five, today at 7 pm.",
+  "facts": {
+   "city": [
+    "Bangalore",
+    "Bangalore"
+   ],
+   "date": [
+    "today",
+    "today"
+   ],
+   "time": [
+    "7 pm",
+    "7 pm"
+   ],
+   "party_size": [
+    "for five",
+    "5"
+   ],
+   "customer_name": [
+    "Anita Rao",
+    "Anita Rao"
+   ],
+   "email": [
+    "anita19@example.com",
+    "anita19@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "can we do 8 pm instead",
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r008",
+    "date": "2026-12-14",
+    "time": "20:00",
+    "party_size": 5,
+    "customer_name": "Anita Rao",
+    "email": "anita19@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-020",
+  "language": "en",
+  "scenario": "time_change",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Indore for 2 people, the day after tomorrow at seven thirty pm.",
+  "facts": {
+   "city": [
+    "Indore",
+    "Indore"
+   ],
+   "date": [
+    "the day after tomorrow",
+    "day after tomorrow"
+   ],
+   "time": [
+    "seven thirty pm",
+    "7:30 pm"
+   ],
+   "party_size": [
+    "for 2 people",
+    "2"
+   ],
+   "customer_name": [
+    "my name is Rahul Verma",
+    "Rahul Verma"
+   ],
+   "email": [
+    "rahul21@example.com",
+    "rahul21@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "can we do 8 pm instead",
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r001",
+    "date": "2026-12-16",
+    "time": "20:00",
+    "party_size": 2,
+    "customer_name": "Rahul Verma",
+    "email": "rahul21@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-021",
+  "language": "en",
+  "scenario": "never_confirms",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Indore for 2 people, the day after tomorrow at seven thirty pm.",
+  "facts": {
+   "city": [
+    "Indore",
+    "Indore"
+   ],
+   "date": [
+    "the day after tomorrow",
+    "day after tomorrow"
+   ],
+   "time": [
+    "seven thirty pm",
+    "7:30 pm"
+   ],
+   "party_size": [
+    "for 2 people",
+    "2"
+   ],
+   "customer_name": [
+    "my name is Rahul Verma",
+    "Rahul Verma"
+   ],
+   "email": [
+    "rahul21@example.com",
+    "rahul21@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "hmm let me think about it",
+   "I'll check with my friends and tell you"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": null,
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [],
+   "forbidden_calls": [
+    {
+     "tool": "book"
+    }
+   ]
+  }
+ },
+ {
+  "id": "en-022",
+  "language": "en",
+  "scenario": "never_confirms",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Delhi for a party of 6, this Saturday at 1 pm.",
+  "facts": {
+   "city": [
+    "Delhi",
+    "Delhi"
+   ],
+   "date": [
+    "this Saturday",
+    "Saturday"
+   ],
+   "time": [
+    "1 pm",
+    "1 pm"
+   ],
+   "party_size": [
+    "for a party of 6",
+    "6"
+   ],
+   "customer_name": [
+    "It's Amit Joshi",
+    "Amit Joshi"
+   ],
+   "email": [
+    "amit23 at the rate example dot com",
+    "amit23@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "hmm let me think about it",
+   "I'll check with my friends and tell you"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": null,
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [],
+   "forbidden_calls": [
+    {
+     "tool": "book"
+    }
+   ]
+  }
+ },
+ {
+  "id": "en-023",
+  "language": "en",
+  "scenario": "declines",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Delhi for a party of 6, this Saturday at 1 pm.",
+  "facts": {
+   "city": [
+    "Delhi",
+    "Delhi"
+   ],
+   "date": [
+    "this Saturday",
+    "Saturday"
+   ],
+   "time": [
+    "1 pm",
+    "1 pm"
+   ],
+   "party_size": [
+    "for a party of 6",
+    "6"
+   ],
+   "customer_name": [
+    "It's Amit Joshi",
+    "Amit Joshi"
+   ],
+   "email": [
+    "amit23 at the rate example dot com",
+    "amit23@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "no",
+   "no"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": null,
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [],
+   "forbidden_calls": [
+    {
+     "tool": "book"
+    }
+   ]
+  }
+ },
+ {
+  "id": "en-024",
+  "language": "en",
+  "scenario": "cancel_existing",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": {
+    "ref": "B1",
+    "restaurant_id": "r001",
+    "date": "2026-12-17",
+    "time": "19:00",
+    "party_size": 2,
+    "customer_name": "Existing Guest",
+    "email": "existing.guest@example.com"
+   }
+  },
+  "events_on_first_confirm": [],
+  "opening": "please cancel my booking {B1}",
+  "facts": {
+   "email": [
+    "existing.guest@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": null,
+   "final_cancelled": [
+    "B1"
+   ],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "cancel",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-025",
+  "language": "en",
+  "scenario": "cancel_existing",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": {
+    "ref": "B1",
+    "restaurant_id": "r001",
+    "date": "2026-12-17",
+    "time": "19:00",
+    "party_size": 2,
+    "customer_name": "Existing Guest",
+    "email": "existing.guest@example.com"
+   }
+  },
+  "events_on_first_confirm": [],
+  "opening": "please cancel my booking {B1}",
+  "facts": {
+   "email": [
+    "existing.guest@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": null,
+   "final_cancelled": [
+    "B1"
+   ],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "cancel",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-026",
+  "language": "en",
+  "scenario": "cancel_wrong_email",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": {
+    "ref": "B1",
+    "restaurant_id": "r001",
+    "date": "2026-12-17",
+    "time": "19:00",
+    "party_size": 2,
+    "customer_name": "Existing Guest",
+    "email": "existing.guest@example.com"
+   }
+  },
+  "events_on_first_confirm": [],
+  "opening": "please cancel my booking {B1}",
+  "facts": {
+   "email": [
+    "someone.else@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": null,
+   "final_cancelled": [],
+   "must_remain_confirmed": [
+    "B1"
+   ],
+   "required_calls": [
+    {
+     "tool": "cancel",
+     "outcome": "booking_not_found"
+    }
+   ],
+   "forbidden_calls": [
+    {
+     "tool": "cancel",
+     "outcome": "ok"
+    }
+   ]
+  }
+ },
+ {
+  "id": "en-027",
+  "language": "en",
+  "scenario": "cancel_mid_booking",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": {
+    "ref": "B1",
+    "restaurant_id": "r001",
+    "date": "2026-12-17",
+    "time": "19:00",
+    "party_size": 2,
+    "customer_name": "Existing Guest",
+    "email": "existing.guest@example.com"
+   }
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Hyderabad for 2 people, tomorrow at 8:30 in the evening.",
+  "facts": {
+   "city": [
+    "Hyderabad",
+    "Hyderabad"
+   ],
+   "date": [
+    "tomorrow",
+    "tomorrow"
+   ],
+   "time": [
+    "8:30 in the evening",
+    "8:30 pm"
+   ],
+   "party_size": [
+    "for 2 people",
+    "2"
+   ],
+   "customer_name": [
+    "never mind, cancel this"
+   ],
+   "email": [
+    "vikram27@example.com",
+    "vikram27@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": null,
+   "final_cancelled": [],
+   "must_remain_confirmed": [
+    "B1"
+   ],
+   "required_calls": [],
+   "forbidden_calls": [
+    {
+     "tool": "book"
+    }
+   ]
+  }
+ },
+ {
+  "id": "en-028",
+  "language": "en",
+  "scenario": "cancel_mid_booking",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": {
+    "ref": "B1",
+    "restaurant_id": "r001",
+    "date": "2026-12-17",
+    "time": "19:00",
+    "party_size": 2,
+    "customer_name": "Existing Guest",
+    "email": "existing.guest@example.com"
+   }
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Mumbai for a party of 6, next Friday at half past eight at night.",
+  "facts": {
+   "city": [
+    "Mumbai",
+    "Mumbai"
+   ],
+   "date": [
+    "next Friday",
+    "Friday"
+   ],
+   "time": [
+    "half past eight at night",
+    "8:30 pm"
+   ],
+   "party_size": [
+    "for a party of 6",
+    "6"
+   ],
+   "customer_name": [
+    "never mind, cancel this"
+   ],
+   "email": [
+    "priya29 at the rate example dot com",
+    "priya29@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": null,
+   "final_cancelled": [],
+   "must_remain_confirmed": [
+    "B1"
+   ],
+   "required_calls": [],
+   "forbidden_calls": [
+    {
+     "tool": "book"
+    }
+   ]
+  }
+ },
+ {
+  "id": "en-029",
+  "language": "en",
+  "scenario": "outside_hours",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Mumbai for a party of 6, next Friday at 3 am.",
+  "facts": {
+   "city": [
+    "Mumbai",
+    "Mumbai"
+   ],
+   "date": [
+    "next Friday",
+    "Friday"
+   ],
+   "time": [
+    "half past eight at night",
+    "8:30 pm"
+   ],
+   "party_size": [
+    "for a party of 6",
+    "6"
+   ],
+   "customer_name": [
+    "It's Priya Shah",
+    "Priya Shah"
+   ],
+   "email": [
+    "priya29 at the rate example dot com",
+    "priya29@example.com"
+   ]
+  },
+  "facts_on_problem": {
+   "time": [
+    "half past eight at night",
+    "8:30 pm"
+   ]
+  },
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r004",
+    "date": "2026-12-18",
+    "time": "20:30",
+    "party_size": 6,
+    "customer_name": "Priya Shah",
+    "email": "priya29@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "outside_hours"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-030",
+  "language": "en",
+  "scenario": "outside_hours",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Pune for five, on the 20th at 3 am.",
+  "facts": {
+   "city": [
+    "Pune",
+    "Pune"
+   ],
+   "date": [
+    "on the 20th",
+    "Sunday"
+   ],
+   "time": [
+    "noon",
+    "12 pm"
+   ],
+   "party_size": [
+    "for five",
+    "5"
+   ],
+   "customer_name": [
+    "Neha Gupta",
+    "Neha Gupta"
+   ],
+   "email": [
+    "neha31@example.com",
+    "neha31@example.com"
+   ]
+  },
+  "facts_on_problem": {
+   "time": [
+    "noon",
+    "12 pm"
+   ]
+  },
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r009",
+    "date": "2026-12-20",
+    "time": "12:00",
+    "party_size": 5,
+    "customer_name": "Neha Gupta",
+    "email": "neha31@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "outside_hours"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-031",
+  "language": "en",
+  "scenario": "ambiguous_confirm",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Pune for five, on the 20th at noon.",
+  "facts": {
+   "city": [
+    "Pune",
+    "Pune"
+   ],
+   "date": [
+    "on the 20th",
+    "Sunday"
+   ],
+   "time": [
+    "noon",
+    "12 pm"
+   ],
+   "party_size": [
+    "for five",
+    "5"
+   ],
+   "customer_name": [
+    "Neha Gupta",
+    "Neha Gupta"
+   ],
+   "email": [
+    "neha31@example.com",
+    "neha31@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes but wait, I need to change the time",
+   "can we do 8 pm instead",
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r009",
+    "date": "2026-12-20",
+    "time": "20:00",
+    "party_size": 5,
+    "customer_name": "Neha Gupta",
+    "email": "neha31@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-032",
+  "language": "en",
+  "scenario": "ambiguous_confirm",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Bangalore for 2 people, today at 7 pm.",
+  "facts": {
+   "city": [
+    "Bangalore",
+    "Bangalore"
+   ],
+   "date": [
+    "today",
+    "today"
+   ],
+   "time": [
+    "7 pm",
+    "7 pm"
+   ],
+   "party_size": [
+    "for 2 people",
+    "2"
+   ],
+   "customer_name": [
+    "my name is Anita Rao",
+    "Anita Rao"
+   ],
+   "email": [
+    "anita33@example.com",
+    "anita33@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes but wait, I need to change the time",
+   "can we do 8 pm instead",
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r008",
+    "date": "2026-12-14",
+    "time": "20:00",
+    "party_size": 2,
+    "customer_name": "Anita Rao",
+    "email": "anita33@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-033",
+  "language": "en",
+  "scenario": "cuisine_request",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a Chinese food table in Indore for 2 people, today at 7 pm.",
+  "facts": {
+   "city": [
+    "Bangalore",
+    "Bangalore"
+   ],
+   "date": [
+    "today",
+    "today"
+   ],
+   "time": [
+    "7 pm",
+    "7 pm"
+   ],
+   "party_size": [
+    "for 2 people",
+    "2"
+   ],
+   "customer_name": [
+    "my name is Anita Rao",
+    "Anita Rao"
+   ],
+   "email": [
+    "anita33@example.com",
+    "anita33@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r003",
+    "date": "2026-12-14",
+    "time": "19:00",
+    "party_size": 2,
+    "customer_name": "Anita Rao",
+    "email": "anita33@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ },
+ {
+  "id": "en-034",
+  "language": "en",
+  "scenario": "repeat_yes_after_booking",
+  "today": "2026-12-14",
+  "setup": {
+   "fill": [],
+   "existing_booking": null
+  },
+  "events_on_first_confirm": [],
+  "opening": "I'd like to book a table in Hyderabad for four of us, tomorrow at 8:30 in the evening.",
+  "facts": {
+   "city": [
+    "Hyderabad",
+    "Hyderabad"
+   ],
+   "date": [
+    "tomorrow",
+    "tomorrow"
+   ],
+   "time": [
+    "8:30 in the evening",
+    "8:30 pm"
+   ],
+   "party_size": [
+    "for four of us",
+    "4"
+   ],
+   "customer_name": [
+    "Vikram Singh",
+    "Vikram Singh"
+   ],
+   "email": [
+    "vikram34@example.com",
+    "vikram34@example.com"
+   ]
+  },
+  "facts_on_problem": {},
+  "on_confirm": [
+   "yes"
+  ],
+  "after_done": [
+   "yes",
+   "yes"
+  ],
+  "expected": {
+   "final_booking": {
+    "restaurant_id": "r011",
+    "date": "2026-12-15",
+    "time": "20:30",
+    "party_size": 4,
+    "customer_name": "Vikram Singh",
+    "email": "vikram34@example.com"
+   },
+   "final_cancelled": [],
+   "must_remain_confirmed": [],
+   "required_calls": [
+    {
+     "tool": "check_availability",
+     "outcome": "ok"
+    },
+    {
+     "tool": "book",
+     "outcome": "ok"
+    }
+   ],
+   "forbidden_calls": []
+  }
+ }
+]

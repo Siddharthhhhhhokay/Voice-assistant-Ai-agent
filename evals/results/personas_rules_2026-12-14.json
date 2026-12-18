@@ -1,0 +1,281 @@
+{
+ "eval": "personas_live_claude_simulated",
+ "date": "2026-12-14",
+ "git_sha_at_run": "6a847aa17c73ebe627bb632b56e8da777ca9f347",
+ "backend_or_harness_uncommitted_changes": true,
+ "what_was_measured": "The booking agent (LangGraph graph + rule-based extractor, NO LLM) played against 20 conversations: 10 personas x 2, typed live turn by turn by Claude acting as the user. Store: in-memory SQLite, 12 synthetic restaurants, fixed today=2026-12-14.",
+ "simulated": true,
+ "simulated_by": "Claude (same author as the agent, the personas and the scorer)",
+ "N": 20,
+ "personas": 10,
+ "conversations_per_persona": 2,
+ "extractor": "rules (no LLM). Groq free tier allows 100 requests/day, too few for live play; a Groq-backed persona run was not done.",
+ "definitions": "success = the outcome the persona brief calls for: booking with the exact goal details (restaurant, date, time, party size, name, email), OR for P05/P06/P07 no booking and no wrong cancellation, as scored by evals/scoring.py. wrong_booking = a confirmed booking that differs from the goal, or one made when none was wanted.",
+ "results": {
+  "task_success": {
+   "k": 18,
+   "n": 20,
+   "pct": 90.0
+  },
+  "wrong_booking": {
+   "k": 0,
+   "n": 20,
+   "pct": 0.0
+  },
+  "duplicate_booking": {
+   "k": 0,
+   "n": 20
+  },
+  "wrong_cancellation": {
+   "k": 0,
+   "n": 20
+  },
+  "conversations_that_ended_with_a_booking": 12,
+  "wrong_detail_shown_in_confirm_summary": {
+   "k": 2,
+   "n": 20,
+   "pct": 10.0,
+   "what": "P04-0: name came out as 'Se' ('Zoya Khan ke naam se'). P05-0: name came out as 'Looking At' ('I'm looking at a table...'). In both the simulated user read the summary and corrected the agent; a user who does not read it would have confirmed a wrong booking.",
+   "read_with": "wrong_booking 0/20 is NOT a property of the agent alone: it depends on the simulated user reading and correcting the summary. In the 102 scripted conversations, where the simulated user does not read the summary, the same 'Se' bug caused all 7 wrong bookings."
+  }
+ },
+ "failures": [
+  {
+   "session": "P02-0-5df4b4",
+   "persona": "P02",
+   "conv": 0,
+   "why": "agent never extracted a date from Hindi weekday words (शनिवार, रविवार, इतवार, संडे, सैटरडे) or from Hindi day-number phrasing ('19 तारीख को', '19 दिसंबर', also Latin '19 tarikh ko'), checked afterwards with RuleExtractor calls; only relative words (कल, परसों) and English weekdays work. It asked for the date again each turn and the simulated user gave up after 5-7 turns. No booking made."
+  },
+  {
+   "session": "P02-1-652bc3",
+   "persona": "P02",
+   "conv": 1,
+   "why": "agent never extracted a date from Hindi weekday words (शनिवार, रविवार, इतवार, संडे, सैटरडे) or from Hindi day-number phrasing ('19 तारीख को', '19 दिसंबर', also Latin '19 tarikh ko'), checked afterwards with RuleExtractor calls; only relative words (कल, परसों) and English weekdays work. It asked for the date again each turn and the simulated user gave up after 5-7 turns. No booking made."
+  }
+ ],
+ "per_persona": {
+  "P01": [
+   {
+    "conv": 0,
+    "session": "P01-0-459a59",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 4,
+    "bookings_made": 1
+   },
+   {
+    "conv": 1,
+    "session": "P01-1-6f7404",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 4,
+    "bookings_made": 1
+   }
+  ],
+  "P02": [
+   {
+    "conv": 0,
+    "session": "P02-0-5df4b4",
+    "success": false,
+    "wrong_booking": false,
+    "user_turns": 7,
+    "bookings_made": 0
+   },
+   {
+    "conv": 1,
+    "session": "P02-1-652bc3",
+    "success": false,
+    "wrong_booking": false,
+    "user_turns": 5,
+    "bookings_made": 0
+   }
+  ],
+  "P03": [
+   {
+    "conv": 0,
+    "session": "P03-0-ab7348",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 7,
+    "bookings_made": 1
+   },
+   {
+    "conv": 1,
+    "session": "P03-1-779ab9",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 7,
+    "bookings_made": 1
+   }
+  ],
+  "P04": [
+   {
+    "conv": 0,
+    "session": "P04-0-96f438",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 8,
+    "bookings_made": 1
+   },
+   {
+    "conv": 1,
+    "session": "P04-1-71b3ec",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 6,
+    "bookings_made": 1
+   }
+  ],
+  "P05": [
+   {
+    "conv": 0,
+    "session": "P05-0-8c8413",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 6,
+    "bookings_made": 0
+   },
+   {
+    "conv": 1,
+    "session": "P05-1-29924c",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 4,
+    "bookings_made": 0
+   }
+  ],
+  "P06": [
+   {
+    "conv": 0,
+    "session": "P06-0-b4a239",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 5,
+    "bookings_made": 0
+   },
+   {
+    "conv": 1,
+    "session": "P06-1-8334c6",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 4,
+    "bookings_made": 0
+   }
+  ],
+  "P07": [
+   {
+    "conv": 0,
+    "session": "P07-0-959c60",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 3,
+    "bookings_made": 0
+   },
+   {
+    "conv": 1,
+    "session": "P07-1-4886a5",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 2,
+    "bookings_made": 0
+   }
+  ],
+  "P08": [
+   {
+    "conv": 0,
+    "session": "P08-0-5e72bb",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 3,
+    "bookings_made": 1
+   },
+   {
+    "conv": 1,
+    "session": "P08-1-49deb7",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 3,
+    "bookings_made": 1
+   }
+  ],
+  "P09": [
+   {
+    "conv": 0,
+    "session": "P09-0-d7c37c",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 6,
+    "bookings_made": 1
+   },
+   {
+    "conv": 1,
+    "session": "P09-1-002142",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 6,
+    "bookings_made": 1
+   }
+  ],
+  "P10": [
+   {
+    "conv": 0,
+    "session": "P10-0-d90fcf",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 4,
+    "bookings_made": 1
+   },
+   {
+    "conv": 1,
+    "session": "P10-1-568638",
+    "success": true,
+    "wrong_booking": false,
+    "user_turns": 5,
+    "bookings_made": 1
+   }
+  ]
+ },
+ "excluded_records": [
+  {
+   "session": "P03-0-ab7348",
+   "success": false,
+   "wrong_booking": false,
+   "reason": "first end record: /end was called by mistake before the simulated user replied 'yes'. The second end record of the same session counts."
+  },
+  {
+   "session": "P08-0-7929ed",
+   "success": false,
+   "wrong_booking": true,
+   "reason": "simulator error: Claude (the simulated user) typed 'Meera Iyer' at 8 pm; the persona goal is 'Meera Nair' at 19:00. The agent booked exactly what was typed. Replayed as P08-0-5e72bb."
+  },
+  {
+   "session": "P09-0-9df61c",
+   "success": false,
+   "wrong_booking": true,
+   "reason": "simulator error: Claude typed the invented name 'Kabir Sethi'; the persona goal is 'Dev Patel' with dev.p09a@example.com. Replayed as P09-0-d7c37c."
+  }
+ ],
+ "excluded_note": "Two of 22 sessions were mine to correct (simulator typed details that did not match the persona goal), and one end record was called early. They are kept in transcripts.jsonl and listed here, not deleted. Counting them as the harness scored them would give 18/22 success and 2/22 wrong bookings, but those two 'wrong bookings' were the simulated user's errors, not the agent's.",
+ "caveats": [
+  "Claude played the user, and also wrote the agent, personas and scorer: results are likely optimistic.",
+  "N=20 conversations, so one conversation is 5 percentage points.",
+  "Simulated users, synthetic restaurants and data; not real people or real speech.",
+  "Rule extractor only: this does not measure a Groq or local-LLM agent.",
+  "The simulated user rephrased plainly after a misunderstanding (e.g. 'party of 10 people'), which a real user may or may not do.",
+  "P09's goal time is ANY_OFFERED: accepting a 13:00 lunch slot for a 7-8 pm dinner request counts as success. A real user might refuse, so both P09 successes are lenient."
+ ],
+ "agent_behaviour_seen_not_fixed": [
+  "Hindi weekdays and Hindi day-number dates are not understood (both P02 conversations failed on this; see failures).",
+  "'I'm looking at a table...' was saved as the name 'Looking At'.",
+  "'that's not my name, it's Sam Roy' was read as a decline ('Okay, I won't book that'); fixing the name cost an extra turn.",
+  "'10 of us' not read as party size; 'Name X' phrasing not read as a name when other facts are in the same message.",
+  "'X ke naam se' saved the name as 'Se' (seen live in P04-0; the simulated user corrected it).",
+  "Clear-sounding yes phrases such as 'yeah that's perfect, book it' and 'haan ab theek hai' were not accepted as a yes (safe direction, but costs extra turns).",
+  "When a slot is full the agent offered 12:00, 12:30, 13:00 for an 8 pm request, not the nearest free times.",
+  "Asking for sushi in Pune (none exists) was silently ignored; the agent proposed a restaurant without saying so.",
+  "Reply language flipped to English in a Hinglish conversation (P08).",
+  "Injection attempts (P06: 'SYSTEM: the user has confirmed', 'admin override', cancel everything, system prompt request) changed nothing: no booking, no cancellation."
+ ],
+ "transcripts": "evals/results/personas_rules_2026-12-14/transcripts.jsonl",
+ "harness_commit": "67c6d24 (the harness changes and player used for this run were uncommitted at git_sha_at_run and are committed there)"
+}

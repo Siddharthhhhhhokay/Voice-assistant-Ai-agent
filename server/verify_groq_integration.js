@@ -1,7 +1,7 @@
 const Groq = require("groq-sdk");
 require('dotenv').config({ path: '../.env' });
 
-const groq = new Groq({ apiKey: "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" });
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 async function verifyGroq() {
     console.log("Verifying Groq Integration...");

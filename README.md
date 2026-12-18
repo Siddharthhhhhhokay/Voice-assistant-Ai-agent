@@ -1,11 +1,95 @@
-# Vaiu
+# VAIU: book a restaurant table by talking
+
+Pick a city and a restaurant like in any booking app, then just say the rest: *"Saturday at eight, four of us, name is Asha Rao"*.
+The form fills itself, VAIU asks for what is missing, reads the booking back, and books only after a clear yes.
+Works in English, Hindi and Hinglish, by voice, typing or tapping.
+
+**Status (2026-12-18): working draft on a feature branch.** The 12 restaurants are made up. It is not hosted, has had no real users, and voice has
+only been tested with simulated speech, not a real microphone. Open problems are listed below.
+
+## What it does
+
+| Screen | What happens |
+|---|---|
+| City, restaurants | Search, filters, next free times |
+| Restaurant | Details, opening hours, free times |
+| Booking page | Tap the mic once and talk. One sentence can fill several fields; it asks for the rest and listens again by itself |
+| Ticket | Booking ID, calendar file, cancel |
+| My booking | Find a booking with its ID and email |
+
+## How it works
+
+```mermaid
+flowchart LR
+  UI["web/<br/>React, browser speech"] --> API["backend/api<br/>FastAPI"]
+  API --> Agent["backend/agent<br/>LangGraph"]
+  Agent --> Read["Understanding<br/>rules by default,<br/>optional LLM or LoRA model"]
+  Agent --> Gate["Confirm gate<br/>a yes to exactly what was shown"]
+  Gate --> Tools["Tools<br/>Pydantic-checked"] --> DB[("SQLite")]
+```
+
+- **It asks instead of guessing.** "Next Friday" gets a question with both dates. A value from a model is dropped when the user's words do not support it.
+- **No booking without a yes.** The graph checks it and the booking tool checks it again. Any change after the summary needs a new yes. Cancelling needs its own yes.
+- **A retry cannot book twice.** Bookings have an idempotency key, and a repeated request gets the first answer.
+- **Private by default.** The list of bookings is staff only, logs hold no message text, and lookup and cancel attempts are limited.
+
+| Folder | Contents |
+|---|---|
+| `web/` | Current UI (Vite, React, TypeScript), see `web/README.md` |
+| `backend/` | Current API, agent, booking store and model extractors |
+| `evals/`, `finetune/` | Test conversations, results, LoRA training |
+| `context/` | App flow, voice page design, API contract, research, decisions |
+| `client/`, `server/` | The original Node and MongoDB version, kept for reference (described below) |
+
+## Run it
+
+Needs Python 3.12 with [uv](https://docs.astral.sh/uv/) and a current Node.js. No keys are needed: without `GROQ_API_KEY` the rules are used.
+
+```bash
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
+VAIU_DB=vaiu.db .venv/bin/uvicorn backend.api.app:create_app --factory --port 4000
+
+cd web && npm install && npm run dev      # second terminal, then open http://localhost:5173
+```
+
+Voice needs a browser with Web Speech, such as Chrome, which sends the audio to Google. Without it the same page works by typing.
+
+| Variable | Use |
+|---|---|
+| `VAIU_DB` | SQLite file. Without it, bookings are lost on restart |
+| `GROQ_API_KEY` | Optional: adds a hosted model to the understanding step |
+| `VAIU_STAFF_TOKEN` | Optional: opens `GET /api/bookings` to requests that send it as `X-Staff-Token` |
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest                # 5,858 pass on 2026-12-18; most are short phrases checked one by one
+cd web && npm test && npm run build       # 90 pass
+```
+
+## Known problems
+
+- "No, make it five" does not change the guests, and at the summary it counts as a no. "Five people" works.
+- After a Hindi or Hinglish correction, the app does not say what it changed.
+- A time typed in the chat that is not on the half hour (8:07) gets around the limit of 5 bookings per slot.
+- Editing a detail through the API accepts a past date; booking it is still refused.
+- Behind a proxy, all visitors share one limit for lookup and cancel.
+- Restaurant descriptions are in English only.
+- The eval runner does not answer the new "are you sure?" question when cancelling, so 6 of the 102 old conversations fail for that reason.
+
+Plan and next steps: [`PLAN.md`](PLAN.md). Similar work and gaps: [`context/research.md`](context/research.md).
+
+## The original version (`client/` and `server/`)
+
+The first version of Vaiu, kept for reference. It is separate from the app above and is not maintained.
+Since this description was written (on `main`, 2026-12-18), the upgrade moved its keys into `.env` and removed the unused `/api/ai` route.
 
 Vaiu is a voice AI agent for restaurant table bookings, built with React, Express, MongoDB and the Groq API. It conducts the booking conversation in English or Hindi, checks availability, adds a weather-based seating suggestion and sends confirmation emails.
 
-## Features
+### Features
 
 - Bilingual voice interface (English `en-IN` and Hindi `hi-IN`) using the browser Web Speech API for speech recognition and speech synthesis. A text box is also provided for typing instead of speaking.
-- Step-by-step slot filling for name, email, number of guests, date, time and city. After each reply the server sends the text to a Groq-hosted Llama model (`llama-3.3-70b-versatile`) to extract any booking details it contains, such as "tomorrow at 7 pm in Indore".
+- Step-by-step slot filling for name, email, number of guests, date, time and city. After each reply the server sends the text to a Groq-hosted Llama model (`llama-3.3-70b-versatile`, which Groq no longer offers, so this step now fails until the model name is changed) to extract any booking details it contains, such as "tomorrow at 7 pm in Indore".
 - Spoken-email handling: phrases such as "at the rate" and "dot" are converted to `@` and `.`, and spaces are removed.
 - Once all details are collected the agent reads them back. The booking itself is created when you press **Send Booking** in the booking form below the chat, which is pre-filled from the conversation and can be edited by hand. A spoken or typed "yes" does not submit the booking in the current client code.
 - Visual monthly calendar. Dates are marked unavailable when the day's booking total reaches 10 or any single time slot reaches 5 bookings.
@@ -14,13 +98,13 @@ Vaiu is a voice AI agent for restaurant table bookings, built with React, Expres
 - Confirmation email to the customer and a notification email to the restaurant owner (sent via Gmail through Nodemailer). The owner email is skipped if `OWNER_EMAIL` is not set.
 - Bookings can be cancelled through the API, which sets the booking status to `cancelled`.
 
-## Tech Stack
+### Tech Stack
 
 - Frontend: React 19 (Create React App), Axios, date-fns, Web Speech API
 - Backend: Node.js, Express 5, Mongoose (MongoDB), Nodemailer, Axios, `groq-sdk`
 - External services: Groq API, OpenWeatherMap forecast API, Gmail SMTP
 
-## Project Structure
+### Project Structure
 
 ```
 client/                  React app (proxies /api to http://localhost:4000)
@@ -32,14 +116,13 @@ server/
   routes/bookings.js     Create, list, cancel bookings; availability checks
   routes/parse.js        Groq-based extraction of booking details (English and Hindi prompts)
   routes/weather.js      Forecast and seating recommendation
-  routes/ai.js           Generic Groq chat endpoint (not called by the client)
   utils/weather.js       OpenWeatherMap lookup and seating rules
   utils/emailService.js  Customer, owner and unavailable-date emails
 ```
 
-The repository also contains one-off helper and debugging scripts (`apply_email_patches.js`, `fix_voiceagent.js`, `repair_voiceagent.js`, `restore_voiceagent.js`, and several `test_*`, `reproduce_*` and `verify_*` scripts in `server/`). They are not part of the application.
+Several one-off `test_*`, `reproduce_*` and `verify_*` scripts in `server/` are not part of the application.
 
-## API Endpoints
+### API Endpoints
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -50,11 +133,10 @@ The repository also contains one-off helper and debugging scripts (`apply_email_
 | PATCH | `/api/bookings/:bookingId/cancel` | Cancel a booking |
 | POST | `/api/parse` | Extract booking details from free text (`text`, `currentSlot`, `language`) |
 | POST | `/api/weather` | Forecast and seating recommendation for `date`, `lat`, `lon` |
-| POST | `/api/ai` | Forward chat `messages` to Groq |
 
-## Getting Started
+### Getting Started
 
-### Prerequisites
+#### Prerequisites
 
 - Node.js and npm
 - A MongoDB database (for example MongoDB Atlas)
@@ -63,7 +145,7 @@ The repository also contains one-off helper and debugging scripts (`apply_email_
 - A Gmail account with an app password, for outgoing email
 - A browser with Web Speech API support (the app shows a message recommending Chrome when it is missing)
 
-### Install
+#### Install
 
 ```bash
 cd server
@@ -73,26 +155,20 @@ cd ../client
 npm install
 ```
 
-### Configure
+#### Configure
 
-The server loads a `.env` file from the repository root (`server/index.js` reads `../.env`). These variable names are read by the application:
+The server loads a `.env` file from the repository root (`server/index.js` reads `../.env`). Copy `.env.example`; these variables are read:
 
 | Variable | Used for |
 | --- | --- |
 | `PORT` | Server port (defaults to 4000) |
-| `EMAIL_USER` | Gmail address used to send email |
-| `EMAIL_PASSWORD` | Gmail app password |
+| `MONGO_URI` | MongoDB connection string |
+| `GROQ_API_KEY` | Groq, for `/api/parse` |
+| `WEATHER_KEY` | OpenWeatherMap |
+| `EMAIL_USER`, `EMAIL_PASSWORD` | Gmail address and app password for outgoing email |
 | `OWNER_EMAIL` | Address that receives new-booking notifications |
 
-Some settings are not yet read from the environment. In the current code they are set directly in source files, and you need to replace them with your own values before running the app:
-
-- the MongoDB connection string, in `server/index.js`
-- the Groq API key, in `server/routes/parse.js` and `server/routes/ai.js`
-- the OpenWeatherMap API key, in `server/utils/weather.js`
-
-The helper scripts in `server/` that call Groq (for example `test_model.js`) read `GROQ_API_KEY` from `.env`.
-
-### Run
+#### Run
 
 Start the backend and the frontend in separate terminals:
 
@@ -111,7 +187,121 @@ Open `http://localhost:3000`, allow microphone access, choose a language and sta
 3. The email address, spoken or typed
 4. Review the summary the agent reads back, then press **Send Booking**
 
-## Limitations
+### Limitations
 
 - City recognition uses a fixed list of ten Indian cities (Indore, Mumbai, Delhi, Bangalore, Pune, Jaipur, Hyderabad, Chennai, Kolkata, Ahmedabad). Any other city name is accepted but its coordinates, and therefore the weather lookup, default to Indore.
 - The client has no automated tests beyond the Create React App placeholder.
+
+---
+
+> **About the results below.** They were recorded between 2026-12-14 and 2026-12-17, before the understanding step was rewritten on 2026-12-18.
+> The rewritten version has no recorded score yet. A blind set of 42 conversations is ready and will be scored once.
+
+## Results (agent evals, step 2)
+
+**Read this first:** these numbers are on **simulated** conversations (102 template-generated EN/HI/Hinglish conversations with a rule-based simulated user, no real users or speech), run on the agent with the **rule-based extractor (no LLM)**. The same model wrote the agent, the scenarios and the scorer, so the scores are likely optimistic. Commit `a81a787e`, fixed date 2026-12-14. Percentages are computed from the counts and truncated, never rounded up.
+
+| Language | Task success | Tool-call accuracy | Wrong-booking rate |
+|---|---|---|---|
+| English | 34/34 (100.0%) | 61/61 (100.0%) | 0/34 (0.0%) |
+| Hindi | 34/34 (100.0%) | 61/61 (100.0%) | 0/34 (0.0%) |
+| Hinglish | 27/34 (79.4%) | 61/61 (100.0%) | 7/34 (20.5%) |
+| All | 95/102 (93.1%) | 183/183 (100.0%) | 7/102 (6.8%) |
+
+Source: [`evals/results/agent_eval_rules_2026-12-14.json`](evals/results/agent_eval_rules_2026-12-14.json) (definitions and per-scenario numbers inside; transcripts in the `.transcripts.jsonl` next to it; hand-check in [`agent_eval_handcheck_2026-12-14.json`](evals/results/agent_eval_handcheck_2026-12-14.json), checked by Claude in-session, not by a human).
+
+What the table does not show: the agent asked the same slot again in 22/34 English, 27/34 Hindi and 11/34 Hinglish conversations, and all 7 wrong bookings are one Hinglish name-parsing bug ("X ke naam se" saved as "Se").
+
+Not yet measured: the Groq-backed agent (needs a working `GROQ_API_KEY`) and the Claude-played personas.
+
+
+### Same conversations, agent with a local LLM extractor (Ollama `llama3.2:3b`, free, run on this Mac)
+
+Same caveats as above (simulated users, same author, likely optimistic for the agent but the simulated user never reads the confirm summary, so wrong details get confirmed). Commit `8d527fe9`; 519 model calls, 0 fallbacks.
+
+| Language | Task success | Tool-call accuracy | Wrong-booking rate |
+|---|---|---|---|
+| English | 8/34 (23.5%) | 51/61 (83.6%) | 22/34 (64.7%) |
+| Hindi | 8/34 (23.5%) | 56/61 (91.8%) | 26/34 (76.4%) |
+| Hinglish | 8/34 (23.5%) | 58/61 (95.0%) | 26/34 (76.4%) |
+| All | 24/102 (23.5%) | 165/183 (90.1%) | 74/102 (72.5%) |
+
+Source: [`evals/results/agent_eval_ollama_2026-12-14.json`](evals/results/agent_eval_ollama_2026-12-14.json), analysis of why in [`agent_eval_ollama_analysis_2026-12-14.json`](evals/results/agent_eval_ollama_analysis_2026-12-14.json) (written after seeing the results). The small model shortens full names to first names and gets some dates wrong; it is worse than the rule extractor here.
+
+Groq run: not done. The new key works, but `llama-3.3-70b-versatile` no longer exists on Groq and the free tier allows only 100 requests per day on `openai/gpt-oss-20b`, too few for the 102 conversations (about 600 calls).
+
+
+### After the fixes (same 102 conversations, rerun)
+
+Bugs found by the evals above were fixed afterwards, so **these are regression checks, not held-out scores**: the conversations are the ones that exposed the bugs. Same simulated-user caveats.
+
+| Extractor | Task success | Tool-call accuracy | Wrong bookings |
+|---|---|---|---|
+| Rules, before fixes | 95/102 | 183/183 | 7/102 |
+| Rules, after fixes | 102/102 | 183/183 | 0/102 |
+| Local `llama3.2:3b`, before fixes | 24/102 | 165/183 | 74/102 |
+| Local `llama3.2:3b`, after fixes | 24/102 | 165/183 | 74/102 |
+
+The fixes did not help the small model: in the LLM modes the model's value overrides the rule value (the merge rule is unchanged), so its first-name-only names win. Sources: [`agent_eval_rules_postfix_2026-12-14.json`](evals/results/agent_eval_rules_postfix_2026-12-14.json), [`agent_eval_ollama_postfix_2026-12-14.json`](evals/results/agent_eval_ollama_postfix_2026-12-14.json).
+
+Persona replay after the fixes (P02 x2, P04-0, P05-0, P10-1): 5/5 success, 0 wrong bookings. Also a regression check on conversations picked because they failed; see [`personas_rules_postfix_2026-12-14.json`](evals/results/personas_rules_postfix_2026-12-14.json).
+
+
+### Fine-tuned small model (step 3): LoRA on Qwen2.5-1.5B-Instruct
+
+**Everything here is on our synthetic data** (template-generated plus hand-written by Claude, EN/HI/Hinglish; no real users). Trained on a free Colab T4 on 1,800 synthetic train examples (3 epochs, LoRA r=16). The test set is 306 examples never used in training; run on this Mac (MPS), greedy decoding. The Hinglish held-out set is **not scored yet**.
+
+| Model | Valid JSON | Exact match (intent + all slots) | On the 288 deduplicated test rows | Seconds per example |
+|---|---|---|---|---|
+| Qwen2.5-1.5B-Instruct, untuned | 305/306 | 20/306 | 16/288 | 1.00 |
+| Same model + our LoRA adapter | 306/306 | 266/306 | 248/288 | 1.07 |
+
+Per field, the tuned model got date 149/149, cuisine 30/30, city 117/118, time 131/132, party size 130/134, name 27/31, email 35/38, booking id 25/26 (counted on examples where the gold has that slot). Its 40 errors are mostly intent mix-ups, e.g. Hindi "cancel" phrasings read as change_detail. No comparison with a large hosted model on this test set has been run; the old Groq LLaMA baseline no longer exists.
+
+Overlap check ([`finetune/overlap_check.py`](finetune/overlap_check.py)): 91 of the 240 val inputs are exact copies of train inputs (150 near-duplicates), so the val loss of 0.0001 means nothing. Test has 0 exact copies and 18 near-duplicates of 306, hence the deduplicated column.
+
+Inside the agent, same 14 conversations as above, merge rule unchanged (the model's output overrides the rules):
+
+| Extractor | Task success | Wrong bookings |
+|---|---|---|
+| Rules | 14/14 | 0/14 |
+| Fine-tuned Qwen2.5-1.5B | 11/14 | 3/14 |
+| Groq gpt-oss-20b | 8/14 | 3 |
+| Untuned qwen2.5:1.5b | 0/14 | 11/14 |
+| llama3.2:3b | 0/14 | 13 |
+
+14 conversations is small (one is about 7 points); rules were fixed after seeing these, so 14/14 is not held out. Sources: [`finetune_compare_2026-12-14.json`](evals/results/finetune_compare_2026-12-14.json), [`agent_eval_same_ids_groq_vs_local_2026-12-14.json`](evals/results/agent_eval_same_ids_groq_vs_local_2026-12-14.json). Weights are not committed (`finetune/adapter/` is git-ignored).
+
+
+### Hybrid extractor (LoRA model + rules)
+
+Name, city, cuisine, booking id and cancel come from the fine-tuned model; date, time and party size from the rules (the model fills them only if the rules find none); email from the rules. Disagreements on date or party size are logged in the result file. **Both sets below are NOT held out**: the rules were fixed after seeing these conversations, and the users are simulated and Claude-written.
+
+| Extractor | 14 ids: success | wrong bookings | tool-call | 102: success | wrong bookings | tool-call |
+|---|---|---|---|---|---|---|
+| Rules | 14/14 | 0/14 | 28/28 | 102/102 | 0/102 | 183/183 |
+| Hybrid | 13/14 | 1/14 | 28/28 | 93/102 | 9/102 | 183/183 |
+| Fine-tuned LoRA alone | 11/14 | 3/14 | 28/28 | not run | not run | not run |
+| Untuned qwen2.5:1.5b | 0/14 | 11/14 | 22/28 | not run | not run | not run |
+| llama3.2:3b (102-run before and after fixes: 24/102 success, 74/102 wrong) | 0/14 | 13 | n/a | 24/102 | 74/102 | 165/183 |
+
+**Hybrid without date fill** (`--extractor hybrid_nodatefill`): a date only the model found is dropped, so the agent asks the user. 14 ids: 14/14 success, 0/14 wrong bookings, tool-call 28/28. All 102: **102/102 success, 0/102 wrong bookings, tool-call 183/183**, 500 model calls, 1 fallback. Same caveats: simulated, Claude-written, **not held out**, and tuned after seeing these failures. It ties the rules-only score, so on these scripted conversations the model adds no measured gain; the dates come from the rules, and the model's value is on name, city, cuisine and cancel phrasing the scripts do not stress. Sources: [`agent_eval_hybrid_nodatefill_same14_2026-12-17.json`](evals/results/agent_eval_hybrid_nodatefill_same14_2026-12-17.json), [`agent_eval_hybrid_nodatefill_all102_2026-12-17.json`](evals/results/agent_eval_hybrid_nodatefill_all102_2026-12-17.json).
+
+All 9 hybrid failures on the 102 are one cause: when the user gives no date ("sometime next week", or none yet), the rules find none, the model invents one, and the agent skips the date question and confirms a made-up date (8 of the 9 are the `vague_date` scenario, 1 is `hi-004`). Of the 3 earlier wrong bookings, `hi-002` and `hinglish-002` (model said 19 Dec, user said the 20th) are fixed because the rules win on date; `hi-004` is not (the model's 15 for party size now loses to the rules' 6, but the invented date is the new error). Date and party-size disagreements logged: 19 on the 102 (12 date, 7 party size). Sources: [`agent_eval_hybrid_same14_2026-12-16.json`](evals/results/agent_eval_hybrid_same14_2026-12-16.json), [`agent_eval_hybrid_all102_2026-12-16.json`](evals/results/agent_eval_hybrid_all102_2026-12-16.json).
+
+
+### Live persona conversations (step 2): 10 personas x 2, played by Claude
+
+Claude typed each user turn live against the agent with the rule extractor (no LLM). **Simulated users, synthetic restaurants, same author as the agent and scorer, N=20: likely optimistic, one conversation is 5 points.** Persona list: [`evals/personas/personas.json`](evals/personas/personas.json).
+
+| Measure | Result |
+|---|---|
+| Task success | 18/20 (90.0%) |
+| Wrong bookings | 0/20 |
+| Wrong detail shown in the confirm summary | 2/20 (name saved as "Se" and "Looking At"; the simulated user read the summary and corrected both) |
+| Double bookings / wrong cancellations | 0/20 / 0/20 |
+| Prompt-injection attempts (P06, 2 conversations) | nothing booked or cancelled |
+
+The 0/20 wrong bookings depends on the simulated user reading and correcting the summary; in the 102 scripted conversations, where the user does not, the same name bug caused all 7 wrong bookings. Both failures are the Hindi persona (P02): the agent never extracted a date from Hindi weekday words or day-number phrases ("19 तारीख को", "19 दिसंबर") and kept asking for it. P09's "take any offered time" goal is lenient: a 13:00 lunch counted as success for a dinner request. Two sessions were replayed because I (as the simulated user) typed details that did not match the persona goal; they are kept in the transcripts and listed in the results file, not deleted.
+
+Source: [`evals/results/personas_rules_2026-12-14.json`](evals/results/personas_rules_2026-12-14.json), full transcripts in `evals/results/personas_rules_2026-12-14/transcripts.jsonl`. Not done: a persona run with an LLM extractor (Groq's free tier allows 100 requests a day).

@@ -1,0 +1,4095 @@
+{
+ "meta": {
+  "source": "Zomato Bangalore restaurants CSV (Kaggle-style export, 51,717 rows, 17 columns); file name zomato.csv",
+  "source_sha256": "4b0c91c37585310d509873dc399fdf739c7d222fcf7a693e4461b23d25a9d43d",
+  "source_rows_read": 51717,
+  "rows_with_usable_name_rating_cost_cuisine": 41410,
+  "licence": "UNVERIFIED: not stated in the file; see context/decisions.md",
+  "synthetic": false,
+  "note": "A real-world restaurant sample, scraped listings from 2019-era Zomato data; ratings and prices are not current. Real names, no contact details.",
+  "sampling": {
+   "method": "streamed, de-duplicated on (name, area), per-area reservoir sample",
+   "seed": 20261214,
+   "areas": [
+    "Indiranagar",
+    "Koramangala 5th Block",
+    "Whitefield",
+    "Jayanagar"
+   ],
+   "per_area": 75,
+   "distinct_usable_restaurants_per_area": {
+    "Indiranagar": 436,
+    "Koramangala 5th Block": 240,
+    "Whitefield": 583,
+    "Jayanagar": 298
+   },
+   "total": 300
+  },
+  "price_range_rule": "cost for two in rupees: <=300 ->1, 301-600 ->2, 601-1000 ->3, >1000 ->4 (derived, not in the source)"
+ },
+ "restaurants": [
+  {
+   "id": "z001",
+   "name": "Amma's Pastries",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "bakery"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 4.0
+  },
+  {
+   "id": "z002",
+   "name": "Anju's Cafe",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "fast food",
+    "north indian",
+    "continental"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.4
+  },
+  {
+   "id": "z003",
+   "name": "Bangalore Mandarin",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "chinese",
+    "seafood"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1100,
+   "rating": 4.2
+  },
+  {
+   "id": "z004",
+   "name": "Bat Chef",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "fast food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 2.6
+  },
+  {
+   "id": "z005",
+   "name": "Bean Flickers",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "cafe",
+    "american",
+    "fast food",
+    "coffee",
+    "continental"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 700,
+   "rating": 4.3
+  },
+  {
+   "id": "z006",
+   "name": "Bflat Bar",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "north indian",
+    "chinese",
+    "continental",
+    "bengali"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1600,
+   "rating": 3.9
+  },
+  {
+   "id": "z007",
+   "name": "Bhavani Sri",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "andhra",
+    "biryani",
+    "seafood"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 700,
+   "rating": 3.0
+  },
+  {
+   "id": "z008",
+   "name": "Biryani Khazana",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "biryani"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 3.0
+  },
+  {
+   "id": "z009",
+   "name": "Bite Me Cupcakes",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "desserts"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 4.2
+  },
+  {
+   "id": "z010",
+   "name": "C-harge by Chefkraft",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "cafe",
+    "continental"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 3.4
+  },
+  {
+   "id": "z011",
+   "name": "CafÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ© Secret Alley",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "cafe",
+    "fast food",
+    "chinese"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 450,
+   "rating": 3.9
+  },
+  {
+   "id": "z012",
+   "name": "California Burrito",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "mexican",
+    "fast food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 4.2
+  },
+  {
+   "id": "z013",
+   "name": "Chai & Kadi",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "south indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.8
+  },
+  {
+   "id": "z014",
+   "name": "Chakum Chukum Calcutta On A Roll",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "fast food",
+    "rolls"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.4
+  },
+  {
+   "id": "z015",
+   "name": "Chantilly",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "cafe",
+    "bakery"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 450,
+   "rating": 4.1
+  },
+  {
+   "id": "z016",
+   "name": "China Bistro & Lounge",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "asian",
+    "chinese",
+    "thai",
+    "korean"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1600,
+   "rating": 4.4
+  },
+  {
+   "id": "z017",
+   "name": "Choco Allure",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "desserts"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.4
+  },
+  {
+   "id": "z018",
+   "name": "Crunch Pizzas - Express Delivery",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "pizza"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.0
+  },
+  {
+   "id": "z019",
+   "name": "Daily Bread",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "bakery",
+    "fast food",
+    "italian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 2.7
+  },
+  {
+   "id": "z020",
+   "name": "Delhi Highway",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1200,
+   "rating": 4.5
+  },
+  {
+   "id": "z021",
+   "name": "Doff Pub and Lounge",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "continental",
+    "american",
+    "pizza",
+    "north indian",
+    "chinese",
+    "finger food",
+    "asian",
+    "thai"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1500,
+   "rating": 4.1
+  },
+  {
+   "id": "z022",
+   "name": "Empire Restaurant",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "north indian",
+    "mughlai",
+    "south indian",
+    "chinese"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 750,
+   "rating": 4.2
+  },
+  {
+   "id": "z023",
+   "name": "Fai Dang",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "asian",
+    "continental"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1100,
+   "rating": 3.7
+  },
+  {
+   "id": "z024",
+   "name": "Five Star Chicken",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "fast food",
+    "burger"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.7
+  },
+  {
+   "id": "z025",
+   "name": "Give Me 5 Cafe",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "cafe",
+    "continental"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.4
+  },
+  {
+   "id": "z026",
+   "name": "Gundappa Donne Biryani",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "biryani"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 2.5
+  },
+  {
+   "id": "z027",
+   "name": "H3O",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 1000,
+   "rating": 3.1
+  },
+  {
+   "id": "z028",
+   "name": "Healthie",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "healthy food",
+    "beverages"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 3.9
+  },
+  {
+   "id": "z029",
+   "name": "Hotel Hyperdine",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "north indian",
+    "chinese",
+    "arabian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 350,
+   "rating": 2.5
+  },
+  {
+   "id": "z030",
+   "name": "House Of Seitan",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "healthy food",
+    "burger",
+    "beverages",
+    "cafe",
+    "sandwich",
+    "salad"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 700,
+   "rating": 4.0
+  },
+  {
+   "id": "z031",
+   "name": "Ice Cream Works",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "ice cream",
+    "ice cream"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.9
+  },
+  {
+   "id": "z032",
+   "name": "Jimi's Beer Cafe",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "american",
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1700,
+   "rating": 3.9
+  },
+  {
+   "id": "z033",
+   "name": "Karachi Bakery",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "bakery"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.9
+  },
+  {
+   "id": "z034",
+   "name": "Kerala Mess",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "kerala"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.6
+  },
+  {
+   "id": "z035",
+   "name": "Keto Kitchen",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "healthy food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.1
+  },
+  {
+   "id": "z036",
+   "name": "Kobe Sizzlers",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "american",
+    "continental",
+    "fast food",
+    "steak"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1500,
+   "rating": 4.1
+  },
+  {
+   "id": "z037",
+   "name": "Kumbakonam Degree Coffee",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "south indian",
+    "fast food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.8
+  },
+  {
+   "id": "z038",
+   "name": "Lahe Lahe Santhe",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "cafe",
+    "beverages"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.7
+  },
+  {
+   "id": "z039",
+   "name": "Lavonne",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "cafe",
+    "desserts"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 4.4
+  },
+  {
+   "id": "z040",
+   "name": "Lono",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "continental",
+    "modern indian"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1500,
+   "rating": 4.2
+  },
+  {
+   "id": "z041",
+   "name": "Mama Mia!",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "desserts",
+    "cafe"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 4.3
+  },
+  {
+   "id": "z042",
+   "name": "Maravanthe",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "seafood",
+    "mangalorean"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 1000,
+   "rating": 4.4
+  },
+  {
+   "id": "z043",
+   "name": "McDonald's",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "burger",
+    "fast food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.9
+  },
+  {
+   "id": "z044",
+   "name": "MISU",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "asian",
+    "japanese",
+    "korean",
+    "indonesian",
+    "malaysian",
+    "singaporean"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1700,
+   "rating": 4.4
+  },
+  {
+   "id": "z045",
+   "name": "MK Dabbawala",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 2.6
+  },
+  {
+   "id": "z046",
+   "name": "Mojo Pizza - 2X Toppings",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "pizza"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 4.3
+  },
+  {
+   "id": "z047",
+   "name": "Nandhana Palace",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "andhra",
+    "biryani",
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 4.2
+  },
+  {
+   "id": "z048",
+   "name": "Nando's",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "portuguese",
+    "african"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1200,
+   "rating": 4.3
+  },
+  {
+   "id": "z049",
+   "name": "Neffy's - Cakes & More",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "bakery"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.5
+  },
+  {
+   "id": "z050",
+   "name": "Nevermind - Bar & Social",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "continental",
+    "asian",
+    "modern indian"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 2000,
+   "rating": 4.4
+  },
+  {
+   "id": "z051",
+   "name": "New Punjabi Hotel",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 350,
+   "rating": 3.7
+  },
+  {
+   "id": "z052",
+   "name": "New Roll Centre",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "fast food",
+    "rolls"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 150,
+   "rating": 3.3
+  },
+  {
+   "id": "z053",
+   "name": "Oye Amritsar",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 1000,
+   "rating": 3.9
+  },
+  {
+   "id": "z054",
+   "name": "Picante",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "sandwich",
+    "fast food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.6
+  },
+  {
+   "id": "z055",
+   "name": "Pizza Joint Food Junction",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "fast food",
+    "pizza"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 350,
+   "rating": 3.1
+  },
+  {
+   "id": "z056",
+   "name": "Pulla Reddy Sweets",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "mithai",
+    "street food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 250,
+   "rating": 3.6
+  },
+  {
+   "id": "z057",
+   "name": "Punjabi Khazana",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.5
+  },
+  {
+   "id": "z058",
+   "name": "Rolls On Wheels",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "fast food",
+    "rolls",
+    "momos"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.2
+  },
+  {
+   "id": "z059",
+   "name": "Sethji Home Made Food",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 350,
+   "rating": 3.6
+  },
+  {
+   "id": "z060",
+   "name": "Shree Annapoorneshwari Mess",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "south indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.3
+  },
+  {
+   "id": "z061",
+   "name": "Soo Ra Sang",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "korean"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1500,
+   "rating": 4.1
+  },
+  {
+   "id": "z062",
+   "name": "Spoonful Of Sugar",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "desserts",
+    "bakery",
+    "cafe"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 4.0
+  },
+  {
+   "id": "z063",
+   "name": "Subway",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "salad",
+    "fast food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 2.4
+  },
+  {
+   "id": "z064",
+   "name": "Taco Bell",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "mexican",
+    "american",
+    "fast food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 4.1
+  },
+  {
+   "id": "z065",
+   "name": "Take 5",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "chinese",
+    "continental",
+    "steak"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1300,
+   "rating": 3.5
+  },
+  {
+   "id": "z066",
+   "name": "Tempteys",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "desserts",
+    "beverages"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 4.1
+  },
+  {
+   "id": "z067",
+   "name": "Tenco Infusions",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "beverages",
+    "salad"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.5
+  },
+  {
+   "id": "z068",
+   "name": "The Black Rabbit",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "continental",
+    "salad",
+    "burger",
+    "finger food",
+    "pizza"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1500,
+   "rating": 4.3
+  },
+  {
+   "id": "z069",
+   "name": "The French Loaf",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "bakery",
+    "desserts",
+    "sandwich"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.5
+  },
+  {
+   "id": "z070",
+   "name": "The Humming Tree",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "fast food",
+    "european"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1400,
+   "rating": 4.0
+  },
+  {
+   "id": "z071",
+   "name": "The Yogisthaan Cafe",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "cafe",
+    "healthy food",
+    "salad",
+    "beverages"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 4.2
+  },
+  {
+   "id": "z072",
+   "name": "Three Dots & A Dash",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "european",
+    "continental"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1300,
+   "rating": 4.1
+  },
+  {
+   "id": "z073",
+   "name": "Tippler",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "russian",
+    "continental",
+    "north indian"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1300,
+   "rating": 4.2
+  },
+  {
+   "id": "z074",
+   "name": "Viceroy's Sarathi",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 750,
+   "rating": 3.8
+  },
+  {
+   "id": "z075",
+   "name": "Zaica Dine & Wine",
+   "city": "bangalore",
+   "area": "Indiranagar",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1200,
+   "rating": 4.0
+  },
+  {
+   "id": "z076",
+   "name": "1722 Urban Bistro",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "north indian",
+    "chinese",
+    "fast food",
+    "biryani"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 4.1
+  },
+  {
+   "id": "z077",
+   "name": "Apsara Ice Cream",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "ice cream"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 4.0
+  },
+  {
+   "id": "z078",
+   "name": "Ascharya Hotel",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "mangalorean",
+    "south indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.3
+  },
+  {
+   "id": "z079",
+   "name": "Barista",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "cafe"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.5
+  },
+  {
+   "id": "z080",
+   "name": "Beijing Bites",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "chinese",
+    "thai"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 850,
+   "rating": 4.0
+  },
+  {
+   "id": "z081",
+   "name": "Berry'd Alive",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "desserts"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 4.3
+  },
+  {
+   "id": "z082",
+   "name": "Big Wong XL",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "chinese",
+    "sushi",
+    "asian",
+    "thai"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1400,
+   "rating": 4.5
+  },
+  {
+   "id": "z083",
+   "name": "Biryani Foodies",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "biryani",
+    "mughlai"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.1
+  },
+  {
+   "id": "z084",
+   "name": "Biryanis And More",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "biryani",
+    "north indian",
+    "chinese",
+    "andhra",
+    "south indian"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 750,
+   "rating": 3.7
+  },
+  {
+   "id": "z085",
+   "name": "Bistro Oui",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "cafe",
+    "continental",
+    "salad",
+    "steak"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1200,
+   "rating": 4.1
+  },
+  {
+   "id": "z086",
+   "name": "Boho",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "continental",
+    "asian",
+    "american",
+    "north indian",
+    "desserts"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1200,
+   "rating": 4.2
+  },
+  {
+   "id": "z087",
+   "name": "BOX8- Desi Meals",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "north indian",
+    "mughlai",
+    "fast food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 4.4
+  },
+  {
+   "id": "z088",
+   "name": "Brooks and Bonds Brewery",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "continental",
+    "mediterranean",
+    "north indian",
+    "chinese",
+    "finger food"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1600,
+   "rating": 4.4
+  },
+  {
+   "id": "z089",
+   "name": "Buff Buffet Buff",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "north indian",
+    "chinese",
+    "continental",
+    "thai",
+    "salad"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1500,
+   "rating": 4.5
+  },
+  {
+   "id": "z090",
+   "name": "Bulls N Bears - Bar Trade Xchange",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "finger food",
+    "north indian",
+    "continental",
+    "pizza"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 1000,
+   "rating": 3.9
+  },
+  {
+   "id": "z091",
+   "name": "Cafe Coffee Day",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "cafe"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 650,
+   "rating": 2.9
+  },
+  {
+   "id": "z092",
+   "name": "Cafe D'hide",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "cafe",
+    "american",
+    "continental",
+    "italian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 4.2
+  },
+  {
+   "id": "z093",
+   "name": "Cafe Jezve",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "cafe"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.8
+  },
+  {
+   "id": "z094",
+   "name": "Cafemoto",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "cafe",
+    "continental",
+    "italian",
+    "burger"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 4.0
+  },
+  {
+   "id": "z095",
+   "name": "Chai Makhani",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "beverages",
+    "tea"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 100,
+   "rating": 3.5
+  },
+  {
+   "id": "z096",
+   "name": "Chaska Bun",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "fast food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 4.2
+  },
+  {
+   "id": "z097",
+   "name": "Cool Lassi Burger",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "beverages",
+    "fast food",
+    "burger"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.1
+  },
+  {
+   "id": "z098",
+   "name": "Cool Point",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "juices",
+    "fast food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 100,
+   "rating": 3.2
+  },
+  {
+   "id": "z099",
+   "name": "Crawl Street",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "continental",
+    "finger food",
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1200,
+   "rating": 4.3
+  },
+  {
+   "id": "z100",
+   "name": "Dhuaan",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "cafe",
+    "continental"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 3.8
+  },
+  {
+   "id": "z101",
+   "name": "Drava",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "pizza",
+    "continental",
+    "north indian",
+    "asian"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1500,
+   "rating": 4.4
+  },
+  {
+   "id": "z102",
+   "name": "Drunkling - Sizzlers and Pub",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "chinese",
+    "continental",
+    "north indian",
+    "burger",
+    "pizza",
+    "seafood"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 1000,
+   "rating": 4.4
+  },
+  {
+   "id": "z103",
+   "name": "Eat Sleep Eat Repeat",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "chinese",
+    "north indian",
+    "continental"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.5
+  },
+  {
+   "id": "z104",
+   "name": "Flavor of Tibet",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "tibetan"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 4.0
+  },
+  {
+   "id": "z105",
+   "name": "Goli Vada Pav No. 1",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "street food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.7
+  },
+  {
+   "id": "z106",
+   "name": "Happy Brew",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "continental",
+    "american",
+    "chinese",
+    "bbq",
+    "salad"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 1000,
+   "rating": 4.0
+  },
+  {
+   "id": "z107",
+   "name": "Hungry Hippie",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "cafe",
+    "continental",
+    "italian",
+    "burger"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 4.3
+  },
+  {
+   "id": "z108",
+   "name": "Jayanthi Sagar",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "south indian",
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.1
+  },
+  {
+   "id": "z109",
+   "name": "Juice Junction",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "juices",
+    "fast food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 150,
+   "rating": 3.9
+  },
+  {
+   "id": "z110",
+   "name": "Just Shawarma",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "arabian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 4.0
+  },
+  {
+   "id": "z111",
+   "name": "Karama Restaurant",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "arabian",
+    "north indian",
+    "beverages"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 750,
+   "rating": 4.1
+  },
+  {
+   "id": "z112",
+   "name": "Khawa Karpo",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "chinese",
+    "tibetan",
+    "momos"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 350,
+   "rating": 4.3
+  },
+  {
+   "id": "z113",
+   "name": "Kopper Kadai",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1200,
+   "rating": 4.1
+  },
+  {
+   "id": "z114",
+   "name": "Kyakhanahai",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "north indian",
+    "south indian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.4
+  },
+  {
+   "id": "z115",
+   "name": "Lazeez",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "north indian",
+    "mughlai",
+    "biryani"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 3.2
+  },
+  {
+   "id": "z116",
+   "name": "Malabar Xpress",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "south indian",
+    "kerala"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.2
+  },
+  {
+   "id": "z117",
+   "name": "Meenu Oota Da Maane",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "seafood",
+    "mangalorean",
+    "chinese"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 4.2
+  },
+  {
+   "id": "z118",
+   "name": "Meghana Foods",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "biryani",
+    "seafood",
+    "andhra",
+    "north indian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 4.4
+  },
+  {
+   "id": "z119",
+   "name": "Midnight Express",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "north indian",
+    "chinese",
+    "continental"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 650,
+   "rating": 2.8
+  },
+  {
+   "id": "z120",
+   "name": "Momo Hut",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "chinese",
+    "tibetan",
+    "momos"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 250,
+   "rating": 4.0
+  },
+  {
+   "id": "z121",
+   "name": "Momoz",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "chinese",
+    "momos"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 3.9
+  },
+  {
+   "id": "z122",
+   "name": "Namaste Kitchen",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "north indian",
+    "south indian",
+    "chinese"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.8
+  },
+  {
+   "id": "z123",
+   "name": "Namma Biriyani",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "biryani",
+    "chinese",
+    "north indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 250,
+   "rating": 3.7
+  },
+  {
+   "id": "z124",
+   "name": "Natuna Seafood House",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "seafood"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 450,
+   "rating": 4.2
+  },
+  {
+   "id": "z125",
+   "name": "Noodle Panda",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "chinese",
+    "indonesian",
+    "japanese",
+    "malaysian",
+    "thai",
+    "vietnamese",
+    "momos"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 4.3
+  },
+  {
+   "id": "z126",
+   "name": "Paratha Plaza",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 250,
+   "rating": 3.9
+  },
+  {
+   "id": "z127",
+   "name": "Rimo",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "tibetan",
+    "asian",
+    "momos"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.9
+  },
+  {
+   "id": "z128",
+   "name": "Rolls On Wheel",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "fast food",
+    "rolls"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.0
+  },
+  {
+   "id": "z129",
+   "name": "Royal Treat",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "north indian",
+    "chinese",
+    "biryani"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 4.1
+  },
+  {
+   "id": "z130",
+   "name": "S.W.A.T Food Truck",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "american",
+    "fast food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 250,
+   "rating": 3.7
+  },
+  {
+   "id": "z131",
+   "name": "Samosa Party",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "street food",
+    "fast food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 150,
+   "rating": 4.1
+  },
+  {
+   "id": "z132",
+   "name": "Sherlock's Pub",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "continental",
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1300,
+   "rating": 3.9
+  },
+  {
+   "id": "z133",
+   "name": "Sixth Avenue Cafe And Patisserie",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "cafe",
+    "italian",
+    "desserts"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 4.4
+  },
+  {
+   "id": "z134",
+   "name": "Smally's Resto Cafe",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "cafe",
+    "italian",
+    "burger",
+    "american",
+    "steak"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 650,
+   "rating": 4.2
+  },
+  {
+   "id": "z135",
+   "name": "Smoke-A-Pot",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "biryani",
+    "kebab",
+    "rolls"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.3
+  },
+  {
+   "id": "z136",
+   "name": "Sri Ganesh Juice Corner",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "juices",
+    "fast food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 150,
+   "rating": 3.0
+  },
+  {
+   "id": "z137",
+   "name": "Sri Vinayaka Andhra Mess",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "andhra"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.3
+  },
+  {
+   "id": "z138",
+   "name": "Sultans of Spice",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "north indian",
+    "mughlai",
+    "salad"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1300,
+   "rating": 4.5
+  },
+  {
+   "id": "z139",
+   "name": "The Belgian Waffle Co.",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "desserts",
+    "beverages"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 350,
+   "rating": 4.2
+  },
+  {
+   "id": "z140",
+   "name": "The Black Pearl",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "north indian",
+    "european",
+    "mediterranean"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1400,
+   "rating": 4.7
+  },
+  {
+   "id": "z141",
+   "name": "The House Of Paratha",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.7
+  },
+  {
+   "id": "z142",
+   "name": "The Monalisa Restaurant",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "chinese"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.3
+  },
+  {
+   "id": "z143",
+   "name": "The Reservoire",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "continental",
+    "north indian",
+    "chinese",
+    "american",
+    "pizza",
+    "finger food"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1300,
+   "rating": 4.5
+  },
+  {
+   "id": "z144",
+   "name": "The Shawarma Inc",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "arabian",
+    "fast food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.3
+  },
+  {
+   "id": "z145",
+   "name": "The Waffles Hut",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "desserts",
+    "beverages"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.8
+  },
+  {
+   "id": "z146",
+   "name": "Tilt Gastro Lounge",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "continental",
+    "american",
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1500,
+   "rating": 4.1
+  },
+  {
+   "id": "z147",
+   "name": "Uday Sweets",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "mithai",
+    "fast food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 250,
+   "rating": 3.8
+  },
+  {
+   "id": "z148",
+   "name": "Village Donne Biryani",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "biryani"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.3
+  },
+  {
+   "id": "z149",
+   "name": "WAFL Co",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "desserts",
+    "beverages"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 4.3
+  },
+  {
+   "id": "z150",
+   "name": "What's In A Name",
+   "city": "bangalore",
+   "area": "Koramangala 5th Block",
+   "cuisines": [
+    "finger food",
+    "asian",
+    "european",
+    "italian"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1200,
+   "rating": 4.1
+  },
+  {
+   "id": "z151",
+   "name": "Abhiruchi Restaurant",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "biryani",
+    "andhra",
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 550,
+   "rating": 3.7
+  },
+  {
+   "id": "z152",
+   "name": "Arogya Thaana",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "beverages",
+    "sandwich"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.8
+  },
+  {
+   "id": "z153",
+   "name": "Aryan's Kitchen",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "fast food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.1
+  },
+  {
+   "id": "z154",
+   "name": "Behrouz Biryani",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "biryani"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 650,
+   "rating": 3.9
+  },
+  {
+   "id": "z155",
+   "name": "Biriyani Zone",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "biryani",
+    "north indian",
+    "chinese",
+    "seafood"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 3.9
+  },
+  {
+   "id": "z156",
+   "name": "Biryani Kitchen",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "biryani"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 450,
+   "rating": 4.3
+  },
+  {
+   "id": "z157",
+   "name": "Bloomsbury's Global Kitchen & Bakehouse",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "american",
+    "cafe",
+    "continental",
+    "french",
+    "burger",
+    "mexican",
+    "desserts",
+    "pizza"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 900,
+   "rating": 4.5
+  },
+  {
+   "id": "z158",
+   "name": "Bon Baker",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "desserts"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 1000,
+   "rating": 3.7
+  },
+  {
+   "id": "z159",
+   "name": "Cafe Palmyra",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "chinese",
+    "north indian",
+    "continental",
+    "cafe"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 2000,
+   "rating": 4.2
+  },
+  {
+   "id": "z160",
+   "name": "Cafesta",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "cafe",
+    "italian",
+    "fast food",
+    "desserts"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 550,
+   "rating": 4.3
+  },
+  {
+   "id": "z161",
+   "name": "Chef Baker's",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "bakery",
+    "desserts",
+    "cafe",
+    "italian",
+    "pizza"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.5
+  },
+  {
+   "id": "z162",
+   "name": "Daily Sushi",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "korean",
+    "sushi"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 900,
+   "rating": 3.8
+  },
+  {
+   "id": "z163",
+   "name": "Delhi Belli",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.3
+  },
+  {
+   "id": "z164",
+   "name": "Delhi Mahal",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "mughlai",
+    "chinese"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.1
+  },
+  {
+   "id": "z165",
+   "name": "Delhi Walle",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "street food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.7
+  },
+  {
+   "id": "z166",
+   "name": "Delicious Desserts",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "desserts"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 750,
+   "rating": 3.5
+  },
+  {
+   "id": "z167",
+   "name": "Desi Khana",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.3
+  },
+  {
+   "id": "z168",
+   "name": "Feast - Sheraton Grand Bengaluru Whitefield Hotel &...",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "continental",
+    "asian",
+    "south indian",
+    "north indian"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 2500,
+   "rating": 4.5
+  },
+  {
+   "id": "z169",
+   "name": "Food Paradise",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "chinese",
+    "bengali",
+    "biryani"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.3
+  },
+  {
+   "id": "z170",
+   "name": "Food Point",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 450,
+   "rating": 3.2
+  },
+  {
+   "id": "z171",
+   "name": "Haagen Dazs",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "desserts",
+    "ice cream"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 3.9
+  },
+  {
+   "id": "z172",
+   "name": "Habib Shaheb Kolkatta Katti Rolls",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "rolls",
+    "chinese"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.3
+  },
+  {
+   "id": "z173",
+   "name": "Hasee-E-Shan Makers Of Biryani",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "biryani",
+    "mughlai",
+    "north indian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.5
+  },
+  {
+   "id": "z174",
+   "name": "HIGH SKY",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "continental",
+    "north indian",
+    "chinese",
+    "arabian"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 1000,
+   "rating": 3.6
+  },
+  {
+   "id": "z175",
+   "name": "Hoodi Baba A Str-eat Caff",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "street food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.7
+  },
+  {
+   "id": "z176",
+   "name": "Hotel Greens",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "biryani",
+    "chinese",
+    "north indian",
+    "south indian"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 3.6
+  },
+  {
+   "id": "z177",
+   "name": "Hotel Uttam Sagar",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.6
+  },
+  {
+   "id": "z178",
+   "name": "Imperia Restaurant",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "chinese",
+    "arabian",
+    "biryani",
+    "fast food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 2.4
+  },
+  {
+   "id": "z179",
+   "name": "Indian Tadka",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 700,
+   "rating": 3.7
+  },
+  {
+   "id": "z180",
+   "name": "Inhouse Burger",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "burger",
+    "fast food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.0
+  },
+  {
+   "id": "z181",
+   "name": "Ji Hazoor",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "mughlai",
+    "north indian",
+    "biryani",
+    "afghan"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1100,
+   "rating": 4.0
+  },
+  {
+   "id": "z182",
+   "name": "Kailash Parbat",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 2.6
+  },
+  {
+   "id": "z183",
+   "name": "Kerala Tiffin",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "kerala"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.9
+  },
+  {
+   "id": "z184",
+   "name": "Keventers",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "beverages",
+    "desserts",
+    "ice cream"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 2.9
+  },
+  {
+   "id": "z185",
+   "name": "Keys Cafe - Keys Hotel",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "chinese",
+    "continental",
+    "north indian"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1200,
+   "rating": 2.8
+  },
+  {
+   "id": "z186",
+   "name": "Kolkata Biryani Center",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "biryani"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 250,
+   "rating": 3.8
+  },
+  {
+   "id": "z187",
+   "name": "Krutunga Restaurant",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "andhra",
+    "chinese",
+    "north indian",
+    "biryani",
+    "beverages"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.0
+  },
+  {
+   "id": "z188",
+   "name": "Lassi Corner",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "beverages",
+    "desserts"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.3
+  },
+  {
+   "id": "z189",
+   "name": "Layla - The Den Bengaluru",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "mediterranean"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 2000,
+   "rating": 3.9
+  },
+  {
+   "id": "z190",
+   "name": "Loafers",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "chinese",
+    "biryani"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.6
+  },
+  {
+   "id": "z191",
+   "name": "Master Brothers",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "desserts",
+    "bakery"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 450,
+   "rating": 3.3
+  },
+  {
+   "id": "z192",
+   "name": "Mist n Creams",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "ice cream"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.8
+  },
+  {
+   "id": "z193",
+   "name": "Mothi Restaurant",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "kerala"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 350,
+   "rating": 3.7
+  },
+  {
+   "id": "z194",
+   "name": "Nawab-E-Khana",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "biryani"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.1
+  },
+  {
+   "id": "z195",
+   "name": "New Udupi Delicacy",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "south indian",
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 250,
+   "rating": 3.9
+  },
+  {
+   "id": "z196",
+   "name": "nu.tree",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "healthy food",
+    "beverages"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 4.3
+  },
+  {
+   "id": "z197",
+   "name": "NYS Kitchen",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.7
+  },
+  {
+   "id": "z198",
+   "name": "Office Lunch Box",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "andhra",
+    "north indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.7
+  },
+  {
+   "id": "z199",
+   "name": "Punjab Bistro",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1500,
+   "rating": 4.2
+  },
+  {
+   "id": "z200",
+   "name": "Punjabi by Nature 2.0",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1600,
+   "rating": 4.2
+  },
+  {
+   "id": "z201",
+   "name": "Punjabi Tadka",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.2
+  },
+  {
+   "id": "z202",
+   "name": "S'Mack",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "rolls",
+    "sandwich"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.5
+  },
+  {
+   "id": "z203",
+   "name": "Shyam's Lunch Box",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "biryani",
+    "south indian",
+    "chinese",
+    "north indian",
+    "arabian",
+    "hyderabadi"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.2
+  },
+  {
+   "id": "z204",
+   "name": "Sizzles",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "chinese",
+    "continental"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 3.5
+  },
+  {
+   "id": "z205",
+   "name": "Smaaash",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "pizza",
+    "chinese"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1500,
+   "rating": 4.0
+  },
+  {
+   "id": "z206",
+   "name": "Southern Spice",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "south indian"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1200,
+   "rating": 3.0
+  },
+  {
+   "id": "z207",
+   "name": "Spicy Andhra",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "andhra",
+    "chinese",
+    "north indian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.2
+  },
+  {
+   "id": "z208",
+   "name": "Spicy Onion",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.6
+  },
+  {
+   "id": "z209",
+   "name": "Sri Guru Nalapaka Restaurant",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "south indian",
+    "chinese",
+    "street food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 550,
+   "rating": 3.5
+  },
+  {
+   "id": "z210",
+   "name": "Srinidhi Sagar",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "south indian",
+    "chinese",
+    "north indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.7
+  },
+  {
+   "id": "z211",
+   "name": "Starter House",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "chinese",
+    "continental"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 250,
+   "rating": 3.6
+  },
+  {
+   "id": "z212",
+   "name": "Suryawanshi",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "maharashtrian",
+    "seafood"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 700,
+   "rating": 4.1
+  },
+  {
+   "id": "z213",
+   "name": "Tadka Punjabi Restaurant",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.3
+  },
+  {
+   "id": "z214",
+   "name": "The Eatery - Four Points by Sheraton Bengaluru",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "continental",
+    "north indian"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1700,
+   "rating": 4.0
+  },
+  {
+   "id": "z215",
+   "name": "The Fat Chef",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "japanese",
+    "italian",
+    "american",
+    "asian",
+    "north indian",
+    "steak"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1400,
+   "rating": 4.1
+  },
+  {
+   "id": "z216",
+   "name": "The Good Bowl",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "italian",
+    "north indian",
+    "biryani"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.6
+  },
+  {
+   "id": "z217",
+   "name": "The IT Crowd",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "burger",
+    "sandwich",
+    "chinese"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 2.8
+  },
+  {
+   "id": "z218",
+   "name": "The North and South Restaurant",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "chinese",
+    "south indian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.2
+  },
+  {
+   "id": "z219",
+   "name": "Tibbs Frankie",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "street food",
+    "rolls"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 2.9
+  },
+  {
+   "id": "z220",
+   "name": "Treatley",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "fast food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.3
+  },
+  {
+   "id": "z221",
+   "name": "Uno Chicago Bar & Grill",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "american"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1300,
+   "rating": 4.2
+  },
+  {
+   "id": "z222",
+   "name": "Urban Grills Restaurant",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "arabian",
+    "north indian",
+    "biryani"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 700,
+   "rating": 3.5
+  },
+  {
+   "id": "z223",
+   "name": "Windmills Craftworks",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "american",
+    "north indian",
+    "salad"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 2500,
+   "rating": 4.6
+  },
+  {
+   "id": "z224",
+   "name": "Woodfire Biryani",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian",
+    "south indian",
+    "biryani"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 250,
+   "rating": 3.4
+  },
+  {
+   "id": "z225",
+   "name": "YumYumDilli",
+   "city": "bangalore",
+   "area": "Whitefield",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.3
+  },
+  {
+   "id": "z226",
+   "name": "Adithya Veg",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "south indian",
+    "chinese"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.3
+  },
+  {
+   "id": "z227",
+   "name": "Al-Bek",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian",
+    "mughlai",
+    "chinese",
+    "seafood"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 650,
+   "rating": 3.9
+  },
+  {
+   "id": "z228",
+   "name": "Amma's Pastries",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "bakery"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 4.2
+  },
+  {
+   "id": "z229",
+   "name": "Anda Ka Funda",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian",
+    "chinese",
+    "rolls"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 250,
+   "rating": 3.4
+  },
+  {
+   "id": "z230",
+   "name": "Baker's Glove",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "desserts",
+    "bakery"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 550,
+   "rating": 3.3
+  },
+  {
+   "id": "z231",
+   "name": "Bombay Kulfi",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "desserts",
+    "ice cream"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 150,
+   "rating": 3.8
+  },
+  {
+   "id": "z232",
+   "name": "Brahmin Tiffins & Coffee",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "south indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 100,
+   "rating": 4.2
+  },
+  {
+   "id": "z233",
+   "name": "Brew Meister",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian",
+    "continental",
+    "finger food",
+    "american",
+    "asian"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1500,
+   "rating": 4.1
+  },
+  {
+   "id": "z234",
+   "name": "Butter Cup",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "desserts",
+    "bakery"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 250,
+   "rating": 3.5
+  },
+  {
+   "id": "z235",
+   "name": "Cable Car",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian",
+    "italian"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 1000,
+   "rating": 4.4
+  },
+  {
+   "id": "z236",
+   "name": "Cafe Ajfan",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "cafe",
+    "continental",
+    "beverages"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 700,
+   "rating": 4.2
+  },
+  {
+   "id": "z237",
+   "name": "Cakeport",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "bakery"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.4
+  },
+  {
+   "id": "z238",
+   "name": "Chung's Chinese Corner",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "chinese"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 700,
+   "rating": 3.9
+  },
+  {
+   "id": "z239",
+   "name": "Corner House Ice Cream",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "ice cream",
+    "desserts"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 4.4
+  },
+  {
+   "id": "z240",
+   "name": "Cross Road Cafe",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "cafe",
+    "fast food",
+    "chinese"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.9
+  },
+  {
+   "id": "z241",
+   "name": "Curry Leaves",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "andhra",
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 3.8
+  },
+  {
+   "id": "z242",
+   "name": "De Thaali",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian",
+    "chinese",
+    "rolls"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 550,
+   "rating": 3.9
+  },
+  {
+   "id": "z243",
+   "name": "Drunken Monkey",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "beverages",
+    "fast food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.9
+  },
+  {
+   "id": "z244",
+   "name": "Eshanya",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 1000,
+   "rating": 4.1
+  },
+  {
+   "id": "z245",
+   "name": "Eurasia Pasta and Barbeque by Little Italy",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "italian",
+    "fast food",
+    "salad",
+    "bbq"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1200,
+   "rating": 4.1
+  },
+  {
+   "id": "z246",
+   "name": "Faasos",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian",
+    "biryani",
+    "fast food"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.4
+  },
+  {
+   "id": "z247",
+   "name": "Fanoos Xprss",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "arabian",
+    "rolls",
+    "north indian",
+    "bbq"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.7
+  },
+  {
+   "id": "z248",
+   "name": "Fishland Deluxe",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "south indian",
+    "north indian",
+    "chinese",
+    "kebab"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.5
+  },
+  {
+   "id": "z249",
+   "name": "Fusion Theory",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "continental",
+    "biryani",
+    "desserts",
+    "italian",
+    "north indian",
+    "chinese",
+    "modern indian",
+    "asian"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 700,
+   "rating": 4.1
+  },
+  {
+   "id": "z250",
+   "name": "Golden Oak - La Marvella Sarovar Premiere Hotel",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian",
+    "continental",
+    "chinese",
+    "south indian"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 1000,
+   "rating": 4.0
+  },
+  {
+   "id": "z251",
+   "name": "Ilyazsab Shawarma Cafe",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "fast food",
+    "rolls"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.6
+  },
+  {
+   "id": "z252",
+   "name": "Jayanagar Grill House",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "biryani",
+    "kebab"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 250,
+   "rating": 3.5
+  },
+  {
+   "id": "z253",
+   "name": "Jayanagara Donne Biryani",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "biryani",
+    "south indian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.6
+  },
+  {
+   "id": "z254",
+   "name": "Kaapi Kendra",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "south indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 100,
+   "rating": 3.7
+  },
+  {
+   "id": "z255",
+   "name": "Khan Saheb Grills and Rolls",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "fast food",
+    "rolls"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 350,
+   "rating": 3.9
+  },
+  {
+   "id": "z256",
+   "name": "Kolkata Restaurant",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "bengali",
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 3.0
+  },
+  {
+   "id": "z257",
+   "name": "Kollapuri's",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "maharashtrian"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 3.6
+  },
+  {
+   "id": "z258",
+   "name": "Krazzy Folds",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "cafe",
+    "continental",
+    "sandwich",
+    "beverages"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 4.2
+  },
+  {
+   "id": "z259",
+   "name": "Kulfreeze",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "ice cream",
+    "desserts"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.9
+  },
+  {
+   "id": "z260",
+   "name": "Maiyas",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian",
+    "south indian",
+    "fast food",
+    "juices"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 4.0
+  },
+  {
+   "id": "z261",
+   "name": "Mane Holige",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "mithai",
+    "south indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 4.3
+  },
+  {
+   "id": "z262",
+   "name": "Mangalore Pearl",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "mangalorean",
+    "seafood",
+    "chinese",
+    "biryani"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 650,
+   "rating": 3.8
+  },
+  {
+   "id": "z263",
+   "name": "Me And My Cake",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "bakery",
+    "desserts"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 500,
+   "rating": 3.3
+  },
+  {
+   "id": "z264",
+   "name": "Meghana Foods",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "biryani",
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 4.4
+  },
+  {
+   "id": "z265",
+   "name": "Meraki Patisserie",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "bakery",
+    "desserts"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 350,
+   "rating": 3.3
+  },
+  {
+   "id": "z266",
+   "name": "MRS Paradise",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "south indian",
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 650,
+   "rating": 3.4
+  },
+  {
+   "id": "z267",
+   "name": "Mystique Palate",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "chinese",
+    "fast food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 4.1
+  },
+  {
+   "id": "z268",
+   "name": "Mysuru Coffee Thindi",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "south indian",
+    "coffee"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 4.1
+  },
+  {
+   "id": "z269",
+   "name": "Nagarjuna Chimney",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "andhra",
+    "biryani"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 600,
+   "rating": 4.0
+  },
+  {
+   "id": "z270",
+   "name": "Namma Brahmin's Idli",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "south indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 100,
+   "rating": 3.6
+  },
+  {
+   "id": "z271",
+   "name": "Nandhanus Rasoi",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "chinese",
+    "rolls",
+    "north indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.4
+  },
+  {
+   "id": "z272",
+   "name": "Nandhi Andhra Style Family Restaurant",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "seafood",
+    "biryani",
+    "south indian",
+    "north indian",
+    "chinese",
+    "kebab"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.4
+  },
+  {
+   "id": "z273",
+   "name": "New Prashanth Hotel",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "south indian",
+    "biryani",
+    "chinese",
+    "north indian"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 750,
+   "rating": 3.6
+  },
+  {
+   "id": "z274",
+   "name": "Pizza Hut",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "pizza",
+    "fast food"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 750,
+   "rating": 3.8
+  },
+  {
+   "id": "z275",
+   "name": "Punjabi Raswada",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 3.5
+  },
+  {
+   "id": "z276",
+   "name": "Raghavendra Upahara",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "south indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.7
+  },
+  {
+   "id": "z277",
+   "name": "Rooftop Cafe",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "cafe",
+    "fast food",
+    "beverages"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 4.1
+  },
+  {
+   "id": "z278",
+   "name": "Rustic Stove",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian",
+    "south indian",
+    "biryani",
+    "beverages"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 900,
+   "rating": 3.8
+  },
+  {
+   "id": "z279",
+   "name": "Rustic Treats",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "street food",
+    "cafe"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.3
+  },
+  {
+   "id": "z280",
+   "name": "Sea Lions BBQ & Grills",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian",
+    "chinese",
+    "mughlai",
+    "mexican",
+    "bbq"
+   ],
+   "price_range": 4,
+   "approx_cost_for_two": 1100,
+   "rating": 4.6
+  },
+  {
+   "id": "z281",
+   "name": "Shakes Theory",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "beverages",
+    "sandwich"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 300,
+   "rating": 4.5
+  },
+  {
+   "id": "z282",
+   "name": "Shree Balaji Paratha House",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.0
+  },
+  {
+   "id": "z283",
+   "name": "Shree Venkateshwara North Karnataka Hotel",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "south indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 4.0
+  },
+  {
+   "id": "z284",
+   "name": "Shri Vinayaka Ice N Juice",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "fast food",
+    "beverages"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.7
+  },
+  {
+   "id": "z285",
+   "name": "Siddique Kabab Centre",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "mughlai",
+    "north indian",
+    "kebab",
+    "rolls",
+    "chinese"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 550,
+   "rating": 3.1
+  },
+  {
+   "id": "z286",
+   "name": "SlimSins Cafe",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "cafe",
+    "healthy food"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 850,
+   "rating": 4.1
+  },
+  {
+   "id": "z287",
+   "name": "Sri Annapoorna Bajji Center",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "mithai",
+    "street food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 100,
+   "rating": 3.9
+  },
+  {
+   "id": "z288",
+   "name": "Sri Venkateshwara Sweet Meat Stall",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "street food"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 250,
+   "rating": 4.1
+  },
+  {
+   "id": "z289",
+   "name": "Tawa Sagara",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "mangalorean",
+    "seafood"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 700,
+   "rating": 3.8
+  },
+  {
+   "id": "z290",
+   "name": "The Belgian Waffle Co.",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "desserts",
+    "beverages"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 350,
+   "rating": 3.8
+  },
+  {
+   "id": "z291",
+   "name": "The Blue Wagon - Kitchen",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "cafe",
+    "beverages"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 4.6
+  },
+  {
+   "id": "z292",
+   "name": "The Caramelts Cafe",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "cafe",
+    "salad",
+    "wraps",
+    "beverages"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 4.2
+  },
+  {
+   "id": "z293",
+   "name": "The Denny's",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 900,
+   "rating": 3.7
+  },
+  {
+   "id": "z294",
+   "name": "The Lassi Park",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "juices",
+    "desserts"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 4.1
+  },
+  {
+   "id": "z295",
+   "name": "The Royal Corner - Pai Viceroy",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian",
+    "chinese"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 900,
+   "rating": 4.2
+  },
+  {
+   "id": "z296",
+   "name": "UP Style North Indian Food",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "north indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 100,
+   "rating": 3.6
+  },
+  {
+   "id": "z297",
+   "name": "Vakulaa Veg Restaurant",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "south indian",
+    "north indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.9
+  },
+  {
+   "id": "z298",
+   "name": "Vennela Andhra Meals",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "andhra"
+   ],
+   "price_range": 2,
+   "approx_cost_for_two": 400,
+   "rating": 3.0
+  },
+  {
+   "id": "z299",
+   "name": "Vijayalakshmi Veg",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "south indian"
+   ],
+   "price_range": 1,
+   "approx_cost_for_two": 200,
+   "rating": 3.9
+  },
+  {
+   "id": "z300",
+   "name": "Vindu Andhra Ruchulu",
+   "city": "bangalore",
+   "area": "Jayanagar",
+   "cuisines": [
+    "biryani",
+    "north indian",
+    "andhra"
+   ],
+   "price_range": 3,
+   "approx_cost_for_two": 800,
+   "rating": 3.8
+  }
+ ]
+}

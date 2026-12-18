@@ -4,12 +4,11 @@ const router = express.Router();
 const Groq = require("groq-sdk");
 
 // IMPORTANT: Move this to .env file!
-const groq = new Groq({ apiKey: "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" });
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 router.post('/', async (req, res) => {
     try {
         const { text, currentSlot, language = "en-IN" } = req.body;
-        console.log("PARSE API Request:", { text, currentSlot, language });
 
         const isHindi = language === "hi-IN";
 
@@ -122,8 +121,7 @@ Return ONLY a JSON object. Do not include markdown formatting.
         try {
             parsed = JSON.parse(jsonStr);
         } catch (parseError) {
-            console.error("JSON Parse Error:", parseError);
-            console.error("Raw content:", content);
+            console.error("Parse API: model output was not valid JSON");
             return res.json({ parsed: null, error: "Failed to parse AI response" });
         }
 
@@ -148,8 +146,8 @@ Return ONLY a JSON object. Do not include markdown formatting.
 
         res.json({ parsed });
     } catch (error) {
-        console.error("Parse API Error:", error);
-        res.status(500).json({ error: "Failed to parse input", details: error.message, stack: error.stack, raw: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
+        console.error("Parse API Error:", error.name);
+        res.status(500).json({ error: "Failed to parse input" });
     }
 });
 

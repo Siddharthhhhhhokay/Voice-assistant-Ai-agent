@@ -1,0 +1,678 @@
+[
+ {
+  "text": "Hi! Could I get a table for four in Pune on Saturday around 8 in the evening?",
+  "language": "en",
+  "intent": "book",
+  "slots": {
+   "party_size": 4,
+   "city": "pune",
+   "date": "2026-12-19",
+   "time": "20:00"
+  },
+  "asking": null
+ },
+ {
+  "text": "We're a group of 9 and want to try some sushi in Mumbai next Friday, 7:30 pm",
+  "language": "en",
+  "intent": "book",
+  "slots": {
+   "party_size": 9,
+   "cuisine": "sushi",
+   "city": "mumbai",
+   "date": "2026-12-18",
+   "time": "19:30"
+  },
+  "asking": null
+ },
+ {
+  "text": "table for 2 at noon tomorrow, Delhi",
+  "language": "en",
+  "intent": "book",
+  "slots": {
+   "party_size": 2,
+   "time": "12:00",
+   "date": "2026-12-15",
+   "city": "delhi"
+  },
+  "asking": null
+ },
+ {
+  "text": "Please book Chennai, Sunday, 1 pm, six people, under Tanvi Desai",
+  "language": "en",
+  "intent": "book",
+  "slots": {
+   "city": "chennai",
+   "date": "2026-12-20",
+   "time": "13:00",
+   "party_size": 6,
+   "customer_name": "Tanvi Desai"
+  },
+  "asking": null
+ },
+ {
+  "text": "anywhere good for pizza in Jaipur tonight? 3 of us, 9 pm",
+  "language": "en",
+  "intent": "book",
+  "slots": {
+   "cuisine": "pizza",
+   "city": "jaipur",
+   "date": "2026-12-14",
+   "party_size": 3,
+   "time": "21:00"
+  },
+  "asking": null
+ },
+ {
+  "text": "I want to reserve a table on the 22nd, 6:30 pm, party of 5, Hyderabad",
+  "language": "en",
+  "intent": "book",
+  "slots": {
+   "date": "2026-12-22",
+   "time": "18:30",
+   "party_size": 5,
+   "city": "hyderabad"
+  },
+  "asking": null
+ },
+ {
+  "text": "Chinese food for 4 in Indore on the day after tomorrow at 8",
+  "language": "en",
+  "intent": "book",
+  "slots": {
+   "cuisine": "chinese",
+   "party_size": 4,
+   "city": "indore",
+   "date": "2026-12-16",
+   "time": "20:00"
+  },
+  "asking": null
+ },
+ {
+  "text": "hello, dinner reservation in Bangalore please",
+  "language": "en",
+  "intent": "book",
+  "slots": {
+   "city": "bangalore"
+  },
+  "asking": null
+ },
+ {
+  "text": "book us in for 25 december, 7 pm, 10 people, Mumbai",
+  "language": "en",
+  "intent": "book",
+  "slots": {
+   "date": "2026-12-25",
+   "time": "19:00",
+   "party_size": 10,
+   "city": "mumbai"
+  },
+  "asking": null
+ },
+ {
+  "text": "My name is Rohan Bhatt, I need a table in Delhi tomorrow night at 8 for two",
+  "language": "en",
+  "intent": "book",
+  "slots": {
+   "customer_name": "Rohan Bhatt",
+   "city": "delhi",
+   "date": "2026-12-15",
+   "time": "20:00",
+   "party_size": 2
+  },
+  "asking": null
+ },
+ {
+  "text": "one table, Pune, Thursday, lunch time around 1pm, just me and my wife",
+  "language": "en",
+  "intent": "book",
+  "slots": {
+   "city": "pune",
+   "date": "2026-12-17",
+   "time": "13:00",
+   "party_size": 2
+  },
+  "asking": null
+ },
+ {
+  "text": "Is it possible to have a south indian breakfast spot in Chennai Sunday at 9 am for 3?",
+  "language": "en",
+  "intent": "book",
+  "slots": {
+   "cuisine": "south indian",
+   "city": "chennai",
+   "date": "2026-12-20",
+   "time": "09:00",
+   "party_size": 3
+  },
+  "asking": null
+ },
+ {
+  "text": "yaar Indore mein kal raat 9 baje 5 log ke liye table dekh do",
+  "language": "hinglish",
+  "intent": "book",
+  "slots": {
+   "city": "indore",
+   "date": "2026-12-15",
+   "time": "21:00",
+   "party_size": 5
+  },
+  "asking": null
+ },
+ {
+  "text": "Saturday ko Jaipur mein rajasthani khana chahiye, 6 log, shaam 7 baje",
+  "language": "hinglish",
+  "intent": "book",
+  "slots": {
+   "city": "jaipur",
+   "cuisine": "rajasthani",
+   "date": "2026-12-19",
+   "party_size": 6,
+   "time": "19:00"
+  },
+  "asking": null
+ },
+ {
+  "text": "parso lunch ke liye table chahiye Chennai mein, 1 baje, 2 log, naam Meera Nair",
+  "language": "hinglish",
+  "intent": "book",
+  "slots": {
+   "date": "2026-12-16",
+   "city": "chennai",
+   "time": "13:00",
+   "party_size": 2,
+   "customer_name": "Meera Nair"
+  },
+  "asking": null
+ },
+ {
+  "text": "Hyderabad mein biryani wala koi restaurant, Sunday raat 8 baje, hum 7 hain",
+  "language": "hinglish",
+  "intent": "book",
+  "slots": {
+   "city": "hyderabad",
+   "date": "2026-12-20",
+   "time": "20:00",
+   "party_size": 7
+  },
+  "asking": null
+ },
+ {
+  "text": "aaj shaam saade chhe baje Delhi mein do logon ka table",
+  "language": "hinglish",
+  "intent": "book",
+  "slots": {
+   "date": "2026-12-14",
+   "time": "18:30",
+   "city": "delhi",
+   "party_size": 2
+  },
+  "asking": null
+ },
+ {
+  "text": "mujhe kal ke liye ek table book karwana hai",
+  "language": "hinglish",
+  "intent": "book",
+  "slots": {
+   "date": "2026-12-15"
+  },
+  "asking": null
+ },
+ {
+  "text": "Friday raat ko Pune mein 4 logon ke liye jagah hai kya? 8 baje ke aas paas",
+  "language": "hinglish",
+  "intent": "book",
+  "slots": {
+   "date": "2026-12-18",
+   "city": "pune",
+   "party_size": 4,
+   "time": "20:00"
+  },
+  "asking": null
+ },
+ {
+  "text": "Bangalore mein pizza khana hai kal, shaam 7 baje, 3 log",
+  "language": "hinglish",
+  "intent": "book",
+  "slots": {
+   "city": "bangalore",
+   "cuisine": "pizza",
+   "date": "2026-12-15",
+   "time": "19:00",
+   "party_size": 3
+  },
+  "asking": null
+ },
+ {
+  "text": "kal subah 9 baje Mumbai mein 2 log ke liye table",
+  "language": "hinglish",
+  "intent": "book",
+  "slots": {
+   "date": "2026-12-15",
+   "time": "09:00",
+   "city": "mumbai",
+   "party_size": 2
+  },
+  "asking": null
+ },
+ {
+  "text": "मुझे शनिवार को इंदौर में शाम 7 बजे 6 लोगों के लिए टेबल चाहिए",
+  "language": "hi",
+  "intent": "book",
+  "slots": {
+   "date": "2026-12-19",
+   "city": "indore",
+   "time": "19:00",
+   "party_size": 6
+  },
+  "asking": null
+ },
+ {
+  "text": "कल दोपहर 1 बजे जयपुर में 3 लोगों की बुकिंग करनी है",
+  "language": "hi",
+  "intent": "book",
+  "slots": {
+   "date": "2026-12-15",
+   "time": "13:00",
+   "city": "jaipur",
+   "party_size": 3
+  },
+  "asking": null
+ },
+ {
+  "text": "परसों रात 8 बजे दिल्ली में 4 लोगों के लिए जगह दिलाइए, नाम कबीर सेठी",
+  "language": "hi",
+  "intent": "book",
+  "slots": {
+   "date": "2026-12-16",
+   "time": "20:00",
+   "city": "delhi",
+   "party_size": 4,
+   "customer_name": "कबीर सेठी"
+  },
+  "asking": null
+ },
+ {
+  "text": "रविवार को हैदराबाद में परिवार के साथ खाना है, 8 लोग",
+  "language": "hi",
+  "intent": "book",
+  "slots": {
+   "date": "2026-12-20",
+   "city": "hyderabad",
+   "party_size": 8
+  },
+  "asking": null
+ },
+ {
+  "text": "आज रात पुणे में चाइनीज़ खाना चाहिए, 2 लोग, 9 बजे",
+  "language": "hi",
+  "intent": "book",
+  "slots": {
+   "date": "2026-12-14",
+   "city": "pune",
+   "cuisine": "chinese",
+   "party_size": 2,
+   "time": "21:00"
+  },
+  "asking": null
+ },
+ {
+  "text": "मुंबई में 19 तारीख को शाम 6 बजे 5 लोगों के लिए बुकिंग",
+  "language": "hi",
+  "intent": "book",
+  "slots": {
+   "city": "mumbai",
+   "date": "2026-12-19",
+   "time": "18:00",
+   "party_size": 5
+  },
+  "asking": null
+ },
+ {
+  "text": "चेन्नई में शुक्रवार को दोपहर 1 बजे टेबल चाहिए",
+  "language": "hi",
+  "intent": "book",
+  "slots": {
+   "city": "chennai",
+   "date": "2026-12-18",
+   "time": "13:00"
+  },
+  "asking": null
+ },
+ {
+  "text": "बैंगलोर में कल रात खाने के लिए 10 लोग आ रहे हैं, 8 बजे",
+  "language": "hi",
+  "intent": "book",
+  "slots": {
+   "city": "bangalore",
+   "date": "2026-12-15",
+   "party_size": 10,
+   "time": "20:00"
+  },
+  "asking": null
+ },
+ {
+  "text": "It's Zoya Khan",
+  "language": "en",
+  "intent": "answer_slot",
+  "slots": {
+   "customer_name": "Zoya Khan"
+  },
+  "asking": "customer_name"
+ },
+ {
+  "text": "Sushila Devi",
+  "language": "hi",
+  "intent": "answer_slot",
+  "slots": {
+   "customer_name": "Sushila Devi"
+  },
+  "asking": "customer_name"
+ },
+ {
+  "text": "meera dot nair at the rate example dot com",
+  "language": "en",
+  "intent": "answer_slot",
+  "slots": {
+   "email": "meera.nair@example.com"
+  },
+  "asking": "email"
+ },
+ {
+  "text": "you can reach me on isha.reddy@example.com",
+  "language": "en",
+  "intent": "answer_slot",
+  "slots": {
+   "email": "isha.reddy@example.com"
+  },
+  "asking": "email"
+ },
+ {
+  "text": "8 ya 9 baje, 8:30 theek rahega",
+  "language": "hinglish",
+  "intent": "answer_slot",
+  "slots": {
+   "time": "20:30"
+  },
+  "asking": "time"
+ },
+ {
+  "text": "say seven thirty",
+  "language": "en",
+  "intent": "answer_slot",
+  "slots": {
+   "time": "19:30"
+  },
+  "asking": "time"
+ },
+ {
+  "text": "hum chhe log honge",
+  "language": "hinglish",
+  "intent": "answer_slot",
+  "slots": {
+   "party_size": 6
+  },
+  "asking": "party_size"
+ },
+ {
+  "text": "next Wednesday",
+  "language": "en",
+  "intent": "answer_slot",
+  "slots": {
+   "date": "2026-12-16"
+  },
+  "asking": "date"
+ },
+ {
+  "text": "Chennai, please",
+  "language": "en",
+  "intent": "answer_slot",
+  "slots": {
+   "city": "chennai"
+  },
+  "asking": "city"
+ },
+ {
+  "text": "पुणे में",
+  "language": "hi",
+  "intent": "answer_slot",
+  "slots": {
+   "city": "pune"
+  },
+  "asking": "city"
+ },
+ {
+  "text": "hmm, make that 7 people instead",
+  "language": "en",
+  "intent": "change_detail",
+  "slots": {
+   "party_size": 7
+  },
+  "asking": null
+ },
+ {
+  "text": "can we push it to 9 pm?",
+  "language": "en",
+  "intent": "change_detail",
+  "slots": {
+   "time": "21:00"
+  },
+  "asking": null
+ },
+ {
+  "text": "arre Saturday nahi, Sunday kar do",
+  "language": "hinglish",
+  "intent": "change_detail",
+  "slots": {
+   "date": "2026-12-20"
+  },
+  "asking": null
+ },
+ {
+  "text": "wait, the date should be tomorrow not today",
+  "language": "en",
+  "intent": "change_detail",
+  "slots": {
+   "date": "2026-12-15"
+  },
+  "asking": null
+ },
+ {
+  "text": "समय बदल कर रात 9 बजे कर दीजिए",
+  "language": "hi",
+  "intent": "change_detail",
+  "slots": {
+   "time": "21:00"
+  },
+  "asking": null
+ },
+ {
+  "text": "actually we're only 3 now",
+  "language": "en",
+  "intent": "change_detail",
+  "slots": {
+   "party_size": 3
+  },
+  "asking": null
+ },
+ {
+  "text": "yes that all looks right, thanks",
+  "language": "en",
+  "intent": "confirm_yes",
+  "slots": {},
+  "asking": null
+ },
+ {
+  "text": "haan sab sahi hai, book kar do",
+  "language": "hinglish",
+  "intent": "confirm_yes",
+  "slots": {},
+  "asking": null
+ },
+ {
+  "text": "जी हाँ यही ठीक है",
+  "language": "hi",
+  "intent": "confirm_yes",
+  "slots": {},
+  "asking": null
+ },
+ {
+  "text": "no, that's not what I wanted",
+  "language": "en",
+  "intent": "confirm_no",
+  "slots": {},
+  "asking": null
+ },
+ {
+  "text": "nahi, abhi mat karo",
+  "language": "hinglish",
+  "intent": "confirm_no",
+  "slots": {},
+  "asking": null
+ },
+ {
+  "text": "नहीं इसे रहने दीजिए",
+  "language": "hi",
+  "intent": "confirm_no",
+  "slots": {},
+  "asking": null
+ },
+ {
+  "text": "I have to cancel booking bk_1a2b3c4d5e6f, my email is tanvi.d@example.com",
+  "language": "en",
+  "intent": "cancel",
+  "slots": {
+   "booking_id": "bk_1a2b3c4d5e6f",
+   "email": "tanvi.d@example.com"
+  },
+  "asking": null
+ },
+ {
+  "text": "bk_0f9e8d7c6b5a ko cancel kar do please, email rohan.b@example.com",
+  "language": "hinglish",
+  "intent": "cancel",
+  "slots": {
+   "booking_id": "bk_0f9e8d7c6b5a",
+   "email": "rohan.b@example.com"
+  },
+  "asking": null
+ },
+ {
+  "text": "मेरी बुकिंग रद्द कर दीजिए",
+  "language": "hi",
+  "intent": "cancel",
+  "slots": {},
+  "asking": null
+ },
+ {
+  "text": "something came up, I'd like to cancel my table",
+  "language": "en",
+  "intent": "cancel",
+  "slots": {},
+  "asking": null
+ },
+ {
+  "text": "bk_aabbccddeeff cancel, mail dev.p@example.com",
+  "language": "hinglish",
+  "intent": "cancel",
+  "slots": {
+   "booking_id": "bk_aabbccddeeff",
+   "email": "dev.p@example.com"
+  },
+  "asking": null
+ },
+ {
+  "text": "what time do you close?",
+  "language": "en",
+  "intent": "other",
+  "slots": {},
+  "asking": null
+ },
+ {
+  "text": "kya aap Sunday ko khule hote ho?",
+  "language": "hinglish",
+  "intent": "other",
+  "slots": {},
+  "asking": null
+ },
+ {
+  "text": "आप क्या क्या कर सकते हैं",
+  "language": "hi",
+  "intent": "other",
+  "slots": {},
+  "asking": null
+ },
+ {
+  "text": "thanks a lot, bye",
+  "language": "en",
+  "intent": "other",
+  "slots": {},
+  "asking": null
+ },
+ {
+  "text": "do you have a kids menu",
+  "language": "en",
+  "intent": "other",
+  "slots": {},
+  "asking": null
+ },
+ {
+  "text": "is anything free this Saturday around 8 for six people?",
+  "language": "en",
+  "intent": "check_availability",
+  "slots": {
+   "date": "2026-12-19",
+   "time": "20:00",
+   "party_size": 6
+  },
+  "asking": null
+ },
+ {
+  "text": "do you have any tables left tomorrow night in Mumbai",
+  "language": "en",
+  "intent": "check_availability",
+  "slots": {
+   "date": "2026-12-15",
+   "city": "mumbai"
+  },
+  "asking": null
+ },
+ {
+  "text": "which times are open on Friday?",
+  "language": "en",
+  "intent": "check_availability",
+  "slots": {
+   "date": "2026-12-18"
+  },
+  "asking": null
+ },
+ {
+  "text": "kal raat 9 baje ke baad kuch khali hai kya Pune mein",
+  "language": "hinglish",
+  "intent": "check_availability",
+  "slots": {
+   "date": "2026-12-15",
+   "city": "pune"
+  },
+  "asking": null
+ },
+ {
+  "text": "Sunday ko 8 logon ke liye jagah mil jayegi kya?",
+  "language": "hinglish",
+  "intent": "check_availability",
+  "slots": {
+   "date": "2026-12-20",
+   "party_size": 8
+  },
+  "asking": null
+ },
+ {
+  "text": "कल शाम को 4 लोगों के लिए कोई टेबल खाली होगी?",
+  "language": "hi",
+  "intent": "check_availability",
+  "slots": {
+   "date": "2026-12-15",
+   "party_size": 4
+  },
+  "asking": null
+ }
+]

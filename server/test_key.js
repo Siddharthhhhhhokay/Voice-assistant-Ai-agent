@@ -3,7 +3,7 @@ require('dotenv').config({ path: '../.env' });
 
 console.log("Key:", process.env.GROQ_API_KEY);
 
-const groq = new Groq({ apiKey: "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" });
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 async function test() {
     try {

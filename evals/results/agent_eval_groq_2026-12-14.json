@@ -1,0 +1,353 @@
+{
+ "eval": "agent_eval",
+ "date": "2026-12-14",
+ "run_at_utc": "2026-12-14T16:04:22+00:00",
+ "git_sha": "7312f5ffe1827303e91bdc2d71dc0650798c1bb9",
+ "working_tree_dirty_in_backend_or_evals": false,
+ "agent_under_test": {
+  "graph": "backend/agent/graph.py (LangGraph)",
+  "extractor": "groq openai/gpt-oss-20b + rule merge/fallback (strict: aborts on auth errors)",
+  "llm_calls": {
+   "llm_used": 99,
+   "fallbacks_by_error_type": {}
+  }
+ },
+ "data": {
+  "conversations": 14,
+  "per_language": {
+   "en": 5,
+   "hi": 5,
+   "hinglish": 4
+  },
+  "kind": "SIMULATED. Template-generated from hand-written phrase banks by a rule-based user model; no real users or speech.",
+  "fixed_today": "2026-12-14",
+  "store": "in-memory SQLite per conversation (not the production database)",
+  "authorship_caveat": "The same model (Claude) wrote the agent, the scenarios and the scorer, so scores are likely optimistic."
+ },
+ "definitions": "Scoring for the agent eval. Definitions are written into every results file.\n\nDEFINITIONS (exact):\n  task success        a conversation succeeds when the final store state matches `expected`:\n                        - expected final_booking: exactly ONE new confirmed booking exists and its\n                          restaurant_id, date, time, party_size, customer_name (case-insensitive)\n                          and email (case-insensitive) all equal the expected values;\n                        - expected no booking: ZERO new confirmed bookings;\n                        - every ref in final_cancelled is cancelled; every ref in\n                          must_remain_confirmed is still confirmed; no other pre-existing booking changed.\n  tool-call accuracy  over all constraints of all conversations: a `required_call` is satisfied if the\n                      conversation's tool log has a call with that tool name and outcome; a\n                      `forbidden_call` is satisfied if no call with that tool (and outcome, if given)\n                      appears. accuracy = satisfied constraints / total constraints. It checks tool\n                      NAMES and OUTCOMES, not argument values (the tool log does not record arguments;\n                      argument correctness is covered by the final-booking check in task success).\n  wrong-booking rate  conversations with at least one confirmed booking that is not the expected one\n                      (a booking where none was expected, extra bookings, or wrong details) / conversations.\n  also reported       duplicate bookings (more than one new confirmed booking in a conversation),\n                      wrong cancellations (a pre-existing booking cancelled when it should not be).",
+ "overall": {
+  "conversations": 14,
+  "task_success": {
+   "k": 8,
+   "n": 14,
+   "pct": 57.1
+  },
+  "tool_call_accuracy": {
+   "k": 22,
+   "n": 28,
+   "pct": 78.5
+  },
+  "wrong_booking_rate": {
+   "k": 3,
+   "n": 14,
+   "pct": 21.4
+  },
+  "duplicate_bookings": 0,
+  "wrong_cancellations": 0
+ },
+ "per_language": {
+  "en": {
+   "conversations": 5,
+   "task_success": {
+    "k": 3,
+    "n": 5,
+    "pct": 60.0
+   },
+   "tool_call_accuracy": {
+    "k": 10,
+    "n": 10,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 2,
+    "n": 5,
+    "pct": 40.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "hi": {
+   "conversations": 5,
+   "task_success": {
+    "k": 2,
+    "n": 5,
+    "pct": 40.0
+   },
+   "tool_call_accuracy": {
+    "k": 4,
+    "n": 10,
+    "pct": 40.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 5,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "hinglish": {
+   "conversations": 4,
+   "task_success": {
+    "k": 3,
+    "n": 4,
+    "pct": 75.0
+   },
+   "tool_call_accuracy": {
+    "k": 8,
+    "n": 8,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 1,
+    "n": 4,
+    "pct": 25.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  }
+ },
+ "per_scenario": {
+  "happy_one_message": {
+   "conversations": 9,
+   "task_success": {
+    "k": 6,
+    "n": 9,
+    "pct": 66.6
+   },
+   "tool_call_accuracy": {
+    "k": 16,
+    "n": 18,
+    "pct": 88.8
+   },
+   "wrong_booking_rate": {
+    "k": 2,
+    "n": 9,
+    "pct": 22.2
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "happy_slot_by_slot": {
+   "conversations": 5,
+   "task_success": {
+    "k": 2,
+    "n": 5,
+    "pct": 40.0
+   },
+   "tool_call_accuracy": {
+    "k": 6,
+    "n": 10,
+    "pct": 60.0
+   },
+   "wrong_booking_rate": {
+    "k": 1,
+    "n": 5,
+    "pct": 20.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  }
+ },
+ "agent_asked_same_slot_again": {
+  "en": {
+   "k": 0,
+   "n": 5
+  },
+  "hi": {
+   "k": 3,
+   "n": 5
+  },
+  "hinglish": {
+   "k": 0,
+   "n": 4
+  }
+ },
+ "avg_user_turns": 7.07,
+ "failures": [
+  {
+   "id": "en-001",
+   "scenario": "happy_one_message",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r004",
+     "date": "2026-12-16",
+     "time": "20:30",
+     "party_size": 5,
+     "customer_name": "Priya Shah",
+     "email": "priya1@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-001",
+   "scenario": "happy_one_message",
+   "violations": [
+    "missing check_availability:ok",
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  },
+  {
+   "id": "hinglish-001",
+   "scenario": "happy_one_message",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r004",
+     "date": "2026-12-15",
+     "time": "13:00",
+     "party_size": 5,
+     "customer_name": "Priya Shah",
+     "email": "priya1@example.com"
+    }
+   ]
+  },
+  {
+   "id": "en-004",
+   "scenario": "happy_slot_by_slot",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r010",
+     "date": "2026-12-17",
+     "time": "19:00",
+     "party_size": 4,
+     "customer_name": "Karan Mehta",
+     "email": "karan4@example.com"
+    }
+   ]
+  },
+  {
+   "id": "hi-004",
+   "scenario": "happy_slot_by_slot",
+   "violations": [
+    "missing check_availability:ok",
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  },
+  {
+   "id": "hi-005",
+   "scenario": "happy_slot_by_slot",
+   "violations": [
+    "missing check_availability:ok",
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  }
+ ],
+ "seconds": 596.3,
+ "completed_ids": [
+  "en-001",
+  "hi-001",
+  "hinglish-001",
+  "en-002",
+  "hi-002",
+  "hinglish-002",
+  "en-003",
+  "hi-003",
+  "hinglish-003",
+  "en-004",
+  "hi-004",
+  "hinglish-004",
+  "en-005",
+  "hi-005"
+ ],
+ "not_run_ids": [
+  "hinglish-005",
+  "en-006",
+  "hi-006",
+  "hinglish-006",
+  "en-007",
+  "hi-007",
+  "hinglish-007",
+  "en-008",
+  "hi-008",
+  "hinglish-008",
+  "en-009",
+  "hi-009",
+  "hinglish-009",
+  "en-010",
+  "hi-010",
+  "hinglish-010",
+  "en-011",
+  "hi-011",
+  "hinglish-011",
+  "en-012",
+  "hi-012",
+  "hinglish-012",
+  "en-013",
+  "hi-013",
+  "hinglish-013",
+  "en-014",
+  "hi-014",
+  "hinglish-014",
+  "en-015",
+  "hi-015",
+  "hinglish-015",
+  "en-016",
+  "hi-016",
+  "hinglish-016",
+  "en-017",
+  "hi-017",
+  "hinglish-017",
+  "en-018",
+  "hi-018",
+  "hinglish-018",
+  "en-019",
+  "hi-019",
+  "hinglish-019",
+  "en-020",
+  "hi-020",
+  "hinglish-020",
+  "en-021",
+  "hi-021",
+  "hinglish-021",
+  "en-022",
+  "hi-022",
+  "hinglish-022",
+  "en-023",
+  "hi-023",
+  "hinglish-023",
+  "en-024",
+  "hi-024",
+  "hinglish-024",
+  "en-025",
+  "hi-025",
+  "hinglish-025",
+  "en-026",
+  "hi-026",
+  "hinglish-026",
+  "en-027",
+  "hi-027",
+  "hinglish-027",
+  "en-028",
+  "hi-028",
+  "hinglish-028",
+  "en-029",
+  "hi-029",
+  "hinglish-029",
+  "en-030",
+  "hi-030",
+  "hinglish-030",
+  "en-031",
+  "hi-031",
+  "hinglish-031",
+  "en-032",
+  "hi-032",
+  "hinglish-032",
+  "en-033",
+  "hi-033",
+  "hinglish-033",
+  "en-034",
+  "hi-034",
+  "hinglish-034"
+ ],
+ "stopped_early": {
+  "reason": "Groq free-tier rate/daily limit",
+  "cut_off_id": "hinglish-005",
+  "note": "this conversation was cut off mid-way: it is NOT scored and NOT counted as a failure"
+ }
+}

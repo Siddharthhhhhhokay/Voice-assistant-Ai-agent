@@ -1,0 +1,21 @@
+{
+ "val": {
+  "n": 240,
+  "exact_dup_of_train": 91,
+  "near_dup_of_train": 150
+ },
+ "test": {
+  "n": 306,
+  "exact_dup_of_train": 0,
+  "near_dup_of_train": 18
+ },
+ "test_handwritten": {
+  "n": 67,
+  "near_dup_of_train": 1
+ },
+ "test_template": {
+  "n": 239,
+  "near_dup_of_train": 17
+ },
+ "test_dedup_n": 288
+}
