@@ -1,153 +1,117 @@
-<<<<<<< HEAD
-# 🎙️ VAIU - Voice AI Restaurant Booking Agent
+# Vaiu
 
-A full-stack MERN application that uses an intelligent Voice AI agent to handle restaurant table bookings. The agent supports natural language conversations in **English** and **Hindi**, integrates with real-time weather data, manages a visual calendar, and sends automated email confirmations.
+Vaiu is a voice AI agent for restaurant table bookings, built with React, Express, MongoDB and the Groq API. It conducts the booking conversation in English or Hindi, checks availability, adds a weather-based seating suggestion and sends confirmation emails.
 
-## ✨ Key Features
+## Features
 
--   **🗣️ Conversational Voice AI**:
-    -   Powered by **Groq API** (Llama 3 70B) for natural understanding.
-    -   Supports **English** and **Hindi** (Bilingual).
-    -   Extracts booking details: Name, Email, Guests, Date, Time, City.
-    -   Handles complex speech patterns (e.g., "my name is...", "at the rate" -> "@").
+- Bilingual voice interface (English `en-IN` and Hindi `hi-IN`) using the browser Web Speech API for speech recognition and speech synthesis. A text box is also provided for typing instead of speaking.
+- Step-by-step slot filling for name, email, number of guests, date, time and city. After each reply the server sends the text to a Groq-hosted Llama model (`llama-3.3-70b-versatile`) to extract any booking details it contains, such as "tomorrow at 7 pm in Indore".
+- Spoken-email handling: phrases such as "at the rate" and "dot" are converted to `@` and `.`, and spaces are removed.
+- Once all details are collected the agent reads them back. The booking itself is created when you press **Send Booking** in the booking form below the chat, which is pre-filled from the conversation and can be edited by hand. A spoken or typed "yes" does not submit the booking in the current client code.
+- Visual monthly calendar. Dates are marked unavailable when the day's booking total reaches 10 or any single time slot reaches 5 bookings.
+- Capacity check on booking: a time slot accepts at most 5 bookings. When a slot is full the API responds with HTTP 409 and up to 10 alternative dates, and emails those dates to the customer. The 10-per-day limit is applied only to the calendar availability endpoint, not when a booking is created.
+- Weather forecast from OpenWeatherMap for the booking date and location. The server recommends indoor seating for rain, temperatures below 10 °C or above 35 °C, and outdoor seating otherwise.
+- Confirmation email to the customer and a notification email to the restaurant owner (sent via Gmail through Nodemailer). The owner email is skipped if `OWNER_EMAIL` is not set.
+- Bookings can be cancelled through the API, which sets the booking status to `cancelled`.
 
--   **📧 Dual Email Notifications**:
-    -   **Customer**: Receives a confirmation email with booking ID and weather info.
-    -   **Restaurant Owner**: Receives a detailed notification for every new booking.
-    -   Includes HTML-formatted templates.
+## Tech Stack
 
--   **📅 Smart Calendar System**:
-    -   Visual monthly calendar showing availability.
-    -   **Real-time Availability Logic**:
-        -   Max **5 bookings per time slot**.
-        -   Max **10 bookings per day**.
-    -   Dates turn **Red** when fully booked.
+- Frontend: React 19 (Create React App), Axios, date-fns, Web Speech API
+- Backend: Node.js, Express 5, Mongoose (MongoDB), Nodemailer, Axios, `groq-sdk`
+- External services: Groq API, OpenWeatherMap forecast API, Gmail SMTP
 
--   **🌤️ Weather Integration**:
-    -   Fetches real-time weather for the booking location and date.
-    -   Advises on seating (Indoor vs. Outdoor) based on rain/temperature.
+## Project Structure
 
-## 🛠️ Tech Stack
-
--   **Frontend**: React.js, Web Speech API (Voice Recognition)
--   **Backend**: Node.js, Express.js
--   **Database**: MongoDB (Atlas)
--   **AI Engine**: Groq SDK (Llama 3)
--   **Email Service**: Nodemailer (Gmail SMTP)
--   **Weather**: OpenWeatherMap API
-
----
-
-## 🚀 Setup & Installation
-
-### 1. Prerequisites
--   Node.js installed
--   MongoDB Atlas account (or local MongoDB)
--   Groq API Key
--   OpenWeatherMap API Key
--   Gmail Account with **App Password** (for sending emails)
-
-### 2. Clone the Repository
-```bash
-git clone <repository-url>
-cd vaiu
+```
+client/                  React app (proxies /api to http://localhost:4000)
+  src/VoiceAgent.js      Conversation flow, speech input/output, booking submission
+  src/Calendar.js        Availability calendar
+server/
+  index.js               Express entry point, MongoDB connection, route mounting
+  models/Booking.js      Booking schema
+  routes/bookings.js     Create, list, cancel bookings; availability checks
+  routes/parse.js        Groq-based extraction of booking details (English and Hindi prompts)
+  routes/weather.js      Forecast and seating recommendation
+  routes/ai.js           Generic Groq chat endpoint (not called by the client)
+  utils/weather.js       OpenWeatherMap lookup and seating rules
+  utils/emailService.js  Customer, owner and unavailable-date emails
 ```
 
-### 3. Backend Setup
+The repository also contains one-off helper and debugging scripts (`apply_email_patches.js`, `fix_voiceagent.js`, `repair_voiceagent.js`, `restore_voiceagent.js`, and several `test_*`, `reproduce_*` and `verify_*` scripts in `server/`). They are not part of the application.
+
+## API Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/bookings` | List all bookings, newest first |
+| GET | `/api/bookings/availability/:year/:month` | Per-day availability for a month |
+| POST | `/api/bookings/check-availability` | Check whether a date and time slot is free |
+| POST | `/api/bookings` | Create a booking, fetch weather, send emails |
+| PATCH | `/api/bookings/:bookingId/cancel` | Cancel a booking |
+| POST | `/api/parse` | Extract booking details from free text (`text`, `currentSlot`, `language`) |
+| POST | `/api/weather` | Forecast and seating recommendation for `date`, `lat`, `lon` |
+| POST | `/api/ai` | Forward chat `messages` to Groq |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js and npm
+- A MongoDB database (for example MongoDB Atlas)
+- A Groq API key
+- An OpenWeatherMap API key
+- A Gmail account with an app password, for outgoing email
+- A browser with Web Speech API support (the app shows a message recommending Chrome when it is missing)
+
+### Install
+
 ```bash
 cd server
 npm install
-```
 
-### 4. Frontend Setup
-```bash
 cd ../client
 npm install
 ```
 
----
+### Configure
 
-## ⚙️ Configuration
+The server loads a `.env` file from the repository root (`server/index.js` reads `../.env`). These variable names are read by the application:
 
-Create a `.env` file in the root `vaiu` directory (or inside `server` depending on your structure, currently configured to read from root or server).
+| Variable | Used for |
+| --- | --- |
+| `PORT` | Server port (defaults to 4000) |
+| `EMAIL_USER` | Gmail address used to send email |
+| `EMAIL_PASSWORD` | Gmail app password |
+| `OWNER_EMAIL` | Address that receives new-booking notifications |
 
-**`.env` Template:**
+Some settings are not yet read from the environment. In the current code they are set directly in source files, and you need to replace them with your own values before running the app:
 
-```env
-# Server Configuration
-PORT=4000
+- the MongoDB connection string, in `server/index.js`
+- the Groq API key, in `server/routes/parse.js` and `server/routes/ai.js`
+- the OpenWeatherMap API key, in `server/utils/weather.js`
 
-# Database (Hardcoded in server/index.js for reliability, but good to have here)
-MONGO_URI=your_mongodb_connection_string
+The helper scripts in `server/` that call Groq (for example `test_model.js`) read `GROQ_API_KEY` from `.env`.
 
-# APIs
-GROQ_API_KEY=your_groq_api_key
-WEATHER_KEY=your_openweather_api_key
+### Run
 
-# Email Configuration (Nodemailer)
-EMAIL_USER=your_gmail_address@gmail.com
-EMAIL_PASSWORD=your_gmail_app_specific_password
-OWNER_EMAIL=restaurant_owner_email@gmail.com
-```
+Start the backend and the frontend in separate terminals:
 
-> **Note**: The MongoDB URI is currently hardcoded in `server/index.js` to ensure stable connection during testing. You can revert this to `process.env.MONGO_URI` for production.
-
----
-
-## 🏃‍♂️ Running the Application
-
-You need to run both the backend and frontend servers.
-
-**1. Start Backend:**
 ```bash
 cd server
-npm start
-# Runs on http://localhost:4000
-```
+npm start        # http://localhost:4000 (npm run dev uses nodemon)
 
-**2. Start Frontend:**
-```bash
 cd client
-npm start
-# Runs on http://localhost:3000
+npm start        # http://localhost:3000
 ```
 
----
+Open `http://localhost:3000`, allow microphone access, choose a language and start speaking or typing. An example conversation:
 
-## 📝 Recent Updates & Fixes
+1. "Book a table for 2 tomorrow at 7 pm in Indore"
+2. "My name is John Doe"
+3. The email address, spoken or typed
+4. Review the summary the agent reads back, then press **Send Booking**
 
-### ✅ Voice Agent Improvements
--   **Name Extraction**: Fixed issue where "my name is Siddharth" was saved as the full sentence. Now extracts just "Siddharth".
--   **Email Parsing**: Added support for spoken symbols.
-    -   "at the rate" → `@`
-    -   "dot" → `.`
-    -   Removes spaces automatically.
+## Limitations
 
-### ✅ Booking Logic
--   **Availability**: Implemented a daily limit of **10 bookings** and a slot limit of **5 bookings**.
--   **Reliability**: Hardcoded MongoDB connection for stability.
--   **Feedback**: Frontend now correctly waits for the "Yes" confirmation before sending data to the backend.
-
-### ✅ Integration
--   **Calendar**: Visual feedback for fully booked dates.
--   **Emails**: Verified dual delivery to both customer and owner.
-
----
-
-## 🧪 Testing
-
-You can test the booking flow using the **Debug Input** on the frontend (typing instead of speaking) or by using the voice interface.
-
-**Example Flow:**
-1.  "Book a table for 2 tomorrow at 7 pm in Indore"
-2.  "My name is John Doe"
-3.  "john.doe@gmail.com"
-4.  "Yes" (to confirm)
-
----
-
-**Developed by VAIU Team**
-=======
-# Voice-assistant-Ai-agent
-VAIU is a smart Voice AI agent for restaurant bookings, powered by MERN &amp; Groq (Llama 3). It understands English &amp; Hindi, managing reservations via natural conversation. Key features: real-time availability checks, weather integration, visual calendar, and automated email confirmations for both customers and owners.
->>>>>>> 5786848bbb53b6a09d2a41105a7dc8762725b1e3
+- City recognition uses a fixed list of ten Indian cities (Indore, Mumbai, Delhi, Bangalore, Pune, Jaipur, Hyderabad, Chennai, Kolkata, Ahmedabad). Any other city name is accepted but its coordinates, and therefore the weather lookup, default to Indore.
+- The client has no automated tests beyond the Create React App placeholder.
