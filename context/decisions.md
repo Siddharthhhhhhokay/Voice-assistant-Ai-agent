@@ -74,5 +74,21 @@ One entry per choice: date, decision, why, alternatives rejected.
 - The single blind run moves to the model comparison in stage 4, with all versions together (PLAN.md).
 - Worker agents run on cheaper models; planning and review on the main model (user decision).
 
+## 2026-12-18: Fixes after the blind test (post-fix, not a blind score)
+- Fixed the five errors the blind set found: party double count, "we're going to be five" at the summary, "no, make it five" read as a decline, Devanagari cuisines, the hybrid's model city beating the rules. Tests: `tests/test_postfix_2026_12_18.py`. Why post-fix: the set was spent and the fixes were written after reading its four failing transcripts, so the old blind numbers stay as they were and new numbers are labelled post-fix.
+- A bare number at the summary is guests when it cannot be a time on that restaurant's grid, or names people; a time when it cannot be guests; otherwise the agent asks one short question ("5 guests or 5:00 pm?"), withdraws the summary (no proposal is left that a "yes" could confirm), and acts on the answer. Rejected: assuming guests (a wrong guess is a wrong booking if the user says yes without reading), keeping the old summary on screen while asking (a "yes" would confirm something the user was changing).
+- A stated total plus a list that adds up to it gives the total; a total and a list that disagree give nothing and the agent asks. Rejected: keeping the old sum (counted the people twice) and taking the list (guesses).
+- The hybrid's city and cuisine come from the rules; the model fills them only when the text supports it (and, for a city, when no other city is named and it is not negated: "Delhi or Mumbai" and "not Mumbai" give the rules nothing on purpose). In practice the model now adds nothing for these two fields; it is kept as a guard. `GroqExtractor` still lets the model override the rules for city, cuisine and name: not changed, out of scope.
+- After a correction at the summary the reply starts with what changed ("Okay, 5 guests.") in the user's language. Not said for edits made in the web form.
+
 ## Still to do by the user
 - Change the MongoDB, OpenWeather and Gmail passwords. The old values are still in the git history and, on 2026-12-18, MongoDB was still using the leaked one.
+
+## 2026-12-18: Leaked secrets stay in the git history
+- Decision (user): do not rewrite the history; keep the repository private. Rewriting would change every commit id, and GitHub keeps the old commits behind the merged pull requests anyway.
+- Done: MongoDB password changed (the old connection string is refused). New Groq key in use.
+- Still in the history: the Gmail app password and address, the OpenWeather key, three old Groq keys and the old MongoDB string. Revoke the Gmail password, the OpenWeather key and the old Groq keys in their consoles.
+- Before the repository is ever made public, rewrite the history first (scan of 54 commits on 2026-12-18: `.env`, `server/utils/weather.js`, `server/index.js`, `server/check_bookings.js`, `server/routes/parse.js`, `server/routes/ai.js`, `server/debug_key.js`, `server/test_key.js`, `server/verify_groq_integration.js`).
+
+## 2026-12-18: Weather and mail removed from the new app
+- Decision (user): the new app does not use weather or email. `backend/api/weather.py`, `POST /api/weather` and the seating suggestion on `POST /api/bookings` are removed, with `WEATHER_KEY` and the `EMAIL_*` settings. The old Node version in `server/` still has both and is kept unchanged for reference.

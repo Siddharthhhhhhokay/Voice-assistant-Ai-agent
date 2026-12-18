@@ -103,7 +103,7 @@ def test_allow_all_is_truthy_and_replaces_the_limiter_in_the_app():
 
 def test_the_default_limiter_would_block_but_the_runners_does_not():
     wrong = {"booking_id": "bk_000000000000", "email": "x@example.com"}
-    default = TestClient(create_app(extractor=RuleExtractor(R.NOW.date), weather=R.NoWeather(), today=lambda: R.NOW.date()))
+    default = TestClient(create_app(extractor=RuleExtractor(R.NOW.date), today=lambda: R.NOW.date()))
     assert 429 in [default.post("/api/bookings/lookup", json=wrong).status_code for _ in range(15)]
     app, _, _ = R.build_app()
     c = TestClient(app)

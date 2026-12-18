@@ -28,7 +28,6 @@ from backend.agent.graph import BookingAgent
 from backend.agent.nlu import RuleExtractor
 from backend.agent.schemas import SlotEdits, TIME_RE, looks_like_a_name
 from backend.agent.tools import BookingTools
-from backend.api.weather import WeatherClient, decide_seating
 from backend.booking import browse
 from backend.booking.idempotency import idempotency_key, proposal_hash
 from backend.booking.limits import CLIENT, RateLimiter
@@ -106,7 +105,7 @@ def _error(message, status=400, **extra):
     return JSONResponse({"error": message, **extra}, status_code=status)
 
 
-def create_app(store: Optional[BookingStore] = None, extractor=None, weather=None,
+def create_app(store: Optional[BookingStore] = None, extractor=None,
                today: Optional[Callable[[], _date]] = None, now: Optional[Callable[[], datetime]] = None,
                limiter: Optional[RateLimiter] = None) -> FastAPI:
     """`now` is the clock (default: real time in Asia/Kolkata); times already past today cannot be booked.
@@ -125,7 +124,6 @@ def create_app(store: Optional[BookingStore] = None, extractor=None, weather=Non
         else:
             extractor = RuleExtractor(today)
     agent = BookingAgent(tools, extractor, gate, today, choose_restaurant=True)
-    weather = weather or WeatherClient()
     replay = ReplayCache()
     app = FastAPI(title="VAIU backend", docs_url=None, redoc_url=None)
     app.state.store, app.state.tools, app.state.agent, app.state.gate = store, tools, agent, gate
@@ -200,16 +198,6 @@ def create_app(store: Optional[BookingStore] = None, extractor=None, weather=Non
             return _error(problem)
         found = browse.restaurant_detail(store, tools.past_until, slug, date)
         return found or _error("No such restaurant", 404)
-
-    # ---- weather ----
-    @app.post("/api/weather")
-    def weather_route(body: dict):
-        d, lat, lon = body.get("date"), body.get("lat"), body.get("lon")
-        if not d or lat is None or lon is None:
-            return JSONResponse({"error": "Missing required fields: date, lat, lon"}, status_code=400)
-        w = weather.forecast(d, lat, lon)
-        decision = decide_seating(w)
-        return {"weather": w, "seating": decision["seating"], "reason": decision["seating"]}
 
     # ---- bookings (same shapes the client expects) ----
     def _restaurant_for(body: dict):
@@ -311,10 +299,8 @@ def create_app(store: Optional[BookingStore] = None, extractor=None, weather=Non
                                      "message": "Please choose another time or date."}, status_code=409)
             return _error(e.message, details=e.details)
         b = store.get_booking(res.data["booking_id"])
-        loc = body.get("location") or {}
-        w = weather.forecast(d, loc.get("lat"), loc.get("lon"))
-        return {"message": "Booking confirmed", "seating": decide_seating(w)["seating"], "booking": _public(b),
-                "restaurant": r["name"], "replayed": res.data["replayed"], "emailSent": False, "ownerNotified": False}
+        return {"message": "Booking confirmed", "booking": _public(b),
+                "restaurant": r["name"], "replayed": res.data["replayed"]}
 
     @app.patch("/api/bookings/{booking_id}/cancel")
     def cancel_booking(booking_id: str, body: dict, request: Request):

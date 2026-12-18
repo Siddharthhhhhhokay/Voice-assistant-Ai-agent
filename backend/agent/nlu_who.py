@@ -304,13 +304,19 @@ _ALTERNATIVE = re.compile(_nfc(r"(?<![\wऀ-ॿ])(?:or|ya|yaa|ya phir|ya fir|eit
 _BARE_LIST = re.compile(_nfc(r"[\s,;&+/.-]*(?:(?:and|aur|plus|और)[\s,;&+/.-]*)?"))
 
 
-def extract_city(text: str) -> Optional[str]:
-    t = _nfc(split_email(text)[0]).lower()
+def _city_mentions(t: str):
+    """([(start, end, city)] named plainly, [(start, end, city)] named only as "from X"). A negated one ("not Delhi") is left out."""
     kept, weak = [], []
     for m in _CITY_RE.finditer(t):
         if _NEG_BEFORE.search(t[max(0, m.start() - 20): m.start()]) or _NEG_AFTER.match(t[m.end(): m.end() + 40]):
             continue
         (weak if re.search(r"\bfrom\s+$", t[max(0, m.start() - 10): m.start()]) else kept).append((m.start(), m.end(), _CITY_MAP[m.group(0)]))
+    return kept, weak
+
+
+def extract_city(text: str) -> Optional[str]:
+    t = _nfc(split_email(text)[0]).lower()
+    kept, weak = _city_mentions(t)
     chosen, unsure, prev = None, False, None
     for a, b, city in kept:
         if chosen is not None and city != chosen:
@@ -325,20 +331,51 @@ def extract_city(text: str) -> Optional[str]:
     return weak[-1][2] if weak else None
 
 
+def city_in_text(text: str, city: str) -> bool:
+    """Does the text name this city, or one of its other names ("Bombay" for Mumbai, "बॉम्बे", "Bengaluru"), and only this city?
+    A city that is negated ("not in Delhi"), named only as a choice between cities ("Delhi or Mumbai") or found only inside an
+    email address does not count. (Used to check a model's value; the rules have already read the text.)"""
+    kept, weak = _city_mentions(_nfc(split_email(text)[0]).lower())
+    return {c for _, _, c in kept + weak} == {str(city).lower()}
+
+
 # ---------------------------------------------------------------- cuisine
 # cuisines people ask for that no seed restaurant serves: recognised so the agent can say so instead of ignoring them
 ASKABLE_CUISINES = ["sushi", "pizza", "italian", "thai", "mexican", "japanese", "korean", "burger", "seafood", "vegan", "steak", "french"]
 _DEVANAGARI_CUISINES = {
     "नॉर्थ इंडियन": "north indian", "नार्थ इंडियन": "north indian", "नोर्थ इंडियन": "north indian", "उत्तर भारतीय": "north indian",
+    "नॉर्थ इण्डियन": "north indian", "नॉर्थ इन्डियन": "north indian", "नॉर्थइंडियन": "north indian", "नार्थ इन्डियन": "north indian",
     "साउथ इंडियन": "south indian", "साऊथ इंडियन": "south indian", "दक्षिण भारतीय": "south indian", "दक्षिणी भारतीय": "south indian",
-    "चाइनीज": "chinese", "चाइनीज़": "chinese", "चायनीज": "chinese", "चायनीज़": "chinese", "चाईनीज": "chinese", "चाइनीस": "chinese",
-    "सीफूड": "seafood", "सी फूड": "seafood", "सी-फूड": "seafood", "इटालियन": "italian", "इटैलियन": "italian", "कॉन्टिनेंटल": "continental",
-    "कांटिनेंटल": "continental", "राजस्थानी": "rajasthani", "हैदराबादी": "hyderabadi", "स्ट्रीट फूड": "street food",
-    "मल्टी कुजीन": "multi-cuisine", "मल्टी कुज़ीन": "multi-cuisine", "मल्टी क्यूजीन": "multi-cuisine",
-    "पिज़्ज़ा": "pizza", "पिज्जा": "pizza", "पिज़्जा": "pizza", "सुशी": "sushi", "थाई": "thai", "जापानी": "japanese", "कोरियन": "korean",
-    "बर्गर": "burger", "मैक्सिकन": "mexican", "फ्रेंच": "french",
+    "साउथ इण्डियन": "south indian", "साउथ इन्डियन": "south indian", "सॉउथ इंडियन": "south indian",
+    "चाइनीज": "chinese", "चायनीज": "chinese", "चाईनीज": "chinese", "चाइनीस": "chinese", "चाइनिज": "chinese", "चीनी खाना": "chinese",
+    "सीफूड": "seafood", "सी फूड": "seafood", "सी-फूड": "seafood", "सीफुड": "seafood", "समुद्री भोजन": "seafood",
+    "इटालियन": "italian", "इटैलियन": "italian", "इटेलियन": "italian", "इतालवी": "italian",
+    "कॉन्टिनेंटल": "continental", "कांटिनेंटल": "continental", "कॉन्टीनेंटल": "continental", "कंटिनेंटल": "continental", "कान्टिनेन्टल": "continental",
+    "राजस्थानी": "rajasthani", "हैदराबादी": "hyderabadi",
+    "स्ट्रीट फूड": "street food", "स्ट्रीट फुड": "street food", "स्ट्रीटफूड": "street food", "सड़क किनारे का खाना": "street food",
+    "मल्टी कुजीन": "multi-cuisine", "मल्टी क्यूजीन": "multi-cuisine", "मल्टी कुइजीन": "multi-cuisine", "मल्टी क्विजीन": "multi-cuisine",
+    "मल्टी कुजिन": "multi-cuisine", "मल्टी क्यूजिन": "multi-cuisine", "मल्टीक्यूजीन": "multi-cuisine", "मल्टी कूजीन": "multi-cuisine",
+    "पिज़्ज़ा": "pizza", "पिज्जा": "pizza", "पिज़्जा": "pizza", "पिज़ा": "pizza", "पीज़ा": "pizza", "सुशी": "sushi", "थाई": "thai", "जापानी": "japanese",
+    "कोरियन": "korean", "बर्गर": "burger", "मैक्सिकन": "mexican", "फ्रेंच": "french",
 }
-_DEVANAGARI_CUISINES = {re.sub(r"[\s\-]+", " ", _nfc(k)): v for k, v in _DEVANAGARI_CUISINES.items()}
+_FOLD_VOWELS = str.maketrans({"ँ": "ं", "ॉ": "ो", "ऑ": "ओ", "ै": "े", "ू": "ु", "ी": "ि", "ऊ": "उ", "ई": "इ", "ण": "न"})
+
+
+def _fold_devanagari(s: str) -> str:
+    """One spelling for the sounds a speech recogniser or a typist mixes up, so a cuisine matches however it is written:
+    no nukta (फ़ = फ, ज़ = ज), ँ = ं, long and short vowels alike, ॉ = ो, ै = े, a nasal before a consonant is an anusvara
+    (इन्डियन = इंडियन), and hyphens and zero-width marks do not count. Spaces are kept (one each)."""
+    s = unicodedata.normalize("NFC", s).translate(_FOLD_VOWELS)  # NFC splits फ़ into फ + nukta
+    s = s.translate(dict.fromkeys(map(ord, "़\u200b\u200c\u200d\u00ad"))).translate({ord(c): " " for c in "-‐–—"})
+    s = re.sub(r"[नम]्(?=[क-ह])", "ं", s)
+    return re.sub(r"\s+", " ", s)
+
+
+_DV = "ऀ-ॿ"
+# a Devanagari cuisine name may be written with or without spaces ("सी फूड", "सीफूड"), and may take a plural or a case ending ("फूड्स", "चाइनीज़ों")
+_DEVANAGARI_CUISINES = [
+    (re.compile(rf"(?<![{_DV}])" + r"\s?".join(re.escape(ch) for ch in _fold_devanagari(k).replace(" ", "")) + rf"(?:्स|स|ों|ो)?(?![{_DV}])"), v)
+    for k, v in sorted(_DEVANAGARI_CUISINES.items(), key=lambda kv: -len(kv[0]))]
 
 
 def extract_cuisine(text: str) -> Optional[str]:
@@ -346,11 +383,16 @@ def extract_cuisine(text: str) -> Optional[str]:
     for c in CUISINES + ASKABLE_CUISINES:
         if re.search(r"\b" + r"[\s-]+".join(re.escape(w) for w in re.split(r"[\s-]+", c)) + r"\b", t):
             return c
-    t = re.sub(r"[\s\-]+", " ", t)
-    for dv, c in _DEVANAGARI_CUISINES.items():
-        if dv in t:
+    t = _fold_devanagari(t)
+    for pattern, c in _DEVANAGARI_CUISINES:  # the longest spelling first
+        if pattern.search(t):
             return c
     return None
+
+
+def cuisine_in_text(text: str, cuisine: str) -> bool:
+    """Is this cuisine named in the text, in Latin letters or in Devanagari, however it is spelled? (Used to check a model's value.)"""
+    return bool(cuisine) and extract_cuisine(text) == str(cuisine).lower()
 
 
 # ---------------------------------------------------------------- names

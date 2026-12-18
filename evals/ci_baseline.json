@@ -1,0 +1,26 @@
+{
+ "note": "Baseline for evals/ci_gate.py. Written by `ci_gate.py --write-baseline`, not by hand. Zero wrong bookings is always required.",
+ "source_result": "evals/results/agent_eval_rules_rescore102_2026-12-18.json",
+ "source_git_sha": "8cac4b7f3dba42fa9b62e5258d553407b6eb1ce8",
+ "source_date": "2026-12-18",
+ "overall": {
+  "conversations": 102,
+  "task_success": {
+   "k": 102,
+   "n": 102,
+   "pct": 100.0
+  },
+  "tool_call_accuracy": {
+   "k": 183,
+   "n": 183,
+   "pct": 100.0
+  },
+  "wrong_booking_rate": {
+   "k": 0,
+   "n": 102,
+   "pct": 0.0
+  },
+  "duplicate_bookings": 0,
+  "wrong_cancellations": 0
+ }
+}

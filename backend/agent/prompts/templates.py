@@ -31,6 +31,12 @@ T = {
         "summary": "Please confirm: {restaurant} in {city}, {date} at {time}, for {party_size}, under the name {name}, email {email}. Shall I book it? (yes / no)",
         "reconfirm": "I didn't catch a clear yes. Do you want me to book {restaurant} on {date} at {time} for {party_size}? Say yes to confirm, or tell me what to change.",
         "declined": "Okay, I won't book that. What would you like to change?",
+        "ack": "Okay, {what}.",
+        "n_guests": "{n} guests",
+        "n_guest": "{n} guest",
+        "chg_name": "name {name}",
+        "chg_email": "email {email}",
+        "ask_number_kind": "Do you mean {guests} or {time}?",
         "booked": "Done. Your booking is confirmed. Booking ID: {booking_id}. {restaurant}, {date} at {time}, for {party_size}.",
         "full": "{time} on {date} is full. Free times that day: {alternatives}. Which one works?",
         "full_at": "{time} on {date} is full at {restaurant}. Free times that day: {alternatives}. Which one works?",
@@ -80,6 +86,12 @@ T = {
         "summary": "कृपया पुष्टि करें: {city} में {restaurant}, {date} को {time}, {party_size} लोगों के लिए, नाम {name}, ईमेल {email}। बुक कर दूं? (हाँ / नहीं)",
         "reconfirm": "मुझे साफ़ हाँ नहीं मिली। क्या {restaurant} में {date} को {time}, {party_size} लोगों के लिए बुक करूं? कन्फर्म करने के लिए हाँ कहें, या बताएं क्या बदलना है।",
         "declined": "ठीक है, बुक नहीं करूंगा। क्या बदलना है?",
+        "ack": "ठीक है, {what}।",
+        "n_guests": "{n} लोग",
+        "n_guest": "{n} लोग",
+        "chg_name": "नाम {name}",
+        "chg_email": "ईमेल {email}",
+        "ask_number_kind": "आपका मतलब {guests} या {time}?",
         "booked": "हो गया। बुकिंग पक्की है। बुकिंग ID: {booking_id}। {restaurant}, {date} को {time}, {party_size} लोग।",
         "full": "{date} को {time} जगह नहीं है। उस दिन खाली समय: {alternatives}। कौन सा ठीक रहेगा?",
         "full_at": "{restaurant} में {date} को {time} जगह नहीं है। उस दिन खाली समय: {alternatives}। कौन सा ठीक रहेगा?",
@@ -129,6 +141,12 @@ T = {
         "summary": "Confirm kijiye: {city} mein {restaurant}, {date} ko {time}, {party_size} log, naam {name}, email {email}. Book kar doon? (haan / nahi)",
         "reconfirm": "Mujhe clear haan nahi mila. Kya {restaurant} mein {date} ko {time}, {party_size} log ke liye book karun? Confirm ke liye haan bolein, ya batayein kya badalna hai.",
         "declined": "Theek hai, book nahi karunga. Kya badalna hai?",
+        "ack": "Theek hai, {what}.",
+        "n_guests": "{n} log",
+        "n_guest": "{n} log",
+        "chg_name": "naam {name}",
+        "chg_email": "email {email}",
+        "ask_number_kind": "Aapka matlab {guests} ya {time}?",
         "booked": "Ho gaya. Booking confirm hai. Booking ID: {booking_id}. {restaurant}, {date} ko {time}, {party_size} log.",
         "full": "{date} ko {time} jagah nahi hai. Us din khali time: {alternatives}. Kaun sa theek rahega?",
         "full_at": "{restaurant} mein {date} ko {time} jagah nahi hai. Us din khali time: {alternatives}. Kaun sa theek rahega?",
@@ -205,6 +223,43 @@ def city_name(lang: str, city: str) -> str:
 
 def cuisine_name(lang: str, cuisine: str) -> str:
     return _CUISINE_HI.get(cuisine, cuisine) if lang == "hi" else cuisine.title() if cuisine.islower() else cuisine
+
+
+CHANGE_ORDER = ("city", "restaurant", "cuisine", "date", "time", "party_size", "customer_name", "email")
+
+
+def guests(lang: str, n: int) -> str:
+    """"5 guests", "1 guest", "5 लोग", "5 log"."""
+    return say(lang, "n_guest" if n == 1 else "n_guests", n=n)
+
+
+def ack_change(lang: str, changes: dict) -> str:
+    """What the user just changed, in their language, to put before the new summary: "Okay, 5 guests." / "ठीक है, 5 लोग।" /
+    "Theek hai, 5 log." `changes` maps city, restaurant, cuisine, date, time, party_size, customer_name or email to the new value."""
+    parts = []
+    for k in CHANGE_ORDER:
+        v = changes.get(k)
+        if v in (None, ""):
+            continue
+        if k == "party_size":
+            parts.append(guests(lang, v))
+        elif k == "customer_name":
+            parts.append(say(lang, "chg_name", name=v))
+        elif k == "email":
+            parts.append(say(lang, "chg_email", email=v))
+        elif k == "restaurant":
+            parts.append(v)
+        else:  # city, cuisine, date and time are spoken the way the summary says them
+            parts.append(_spoken(lang, k, v))
+    return say(lang, "ack", what=", ".join(parts)) if parts else ""
+
+
+def _spoken(lang: str, key: str, value) -> str:
+    if key == "date":
+        return spoken_date(lang, value) if isinstance(value, str) and _ISO.match(value) else str(value)
+    if key == "time":
+        return spoken_time(lang, value) if isinstance(value, str) and _HHMM.match(value) else str(value)
+    return city_name(lang, value) if key == "city" else cuisine_name(lang, value)
 
 
 def say(lang: str, key: str, **kw) -> str:
