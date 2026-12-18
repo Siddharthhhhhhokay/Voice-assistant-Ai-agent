@@ -1,8 +1,19 @@
 import json
 from datetime import date
 
+import pytest
+
 from backend.llm import lora_extractor
 from backend.llm.lora_extractor import HybridExtractor
+
+
+@pytest.fixture
+def no_shortcut(monkeypatch):
+    """These tests are about the grounding check, so the model must be asked even where the shortcut would skip it.
+    The shortcut itself is tested in tests/test_model_shortcut.py (same answers, no call)."""
+    import backend.llm.lora_extractor as lx
+    monkeypatch.setattr(lx, "model_cannot_add", lambda *a, **k: False)
+
 
 
 def make(model_json):
@@ -64,7 +75,6 @@ def test_no_date_fill_still_lets_rules_date_win():
 
 
 # ---- the same guard on the hybrid merge ---------------------------------------------------------------------------------
-import pytest  # noqa: E402
 
 
 def test_a_model_only_date_without_a_date_word_is_dropped_and_counted():
@@ -74,6 +84,7 @@ def test_a_model_only_date_without_a_date_word_is_dropped_and_counted():
     assert ex.stats["ungrounded"] == {"date": 1, "time": 1, "party_size": 1}
 
 
+@pytest.mark.usefixtures("no_shortcut")
 def test_a_model_name_that_is_not_in_the_text_is_dropped():
     ex = make({"intent": "answer_slot", "slots": {"customer_name": "John Smith"}})
     assert ex.extract("yes", None).customer_name is None
@@ -111,6 +122,7 @@ def test_the_rules_city_beats_the_model_city_and_the_disagreement_is_logged():
     assert ex.stats["disagreements"] == [{"field": "city", "rules": "mumbai", "lora": "bangalore", "text": "book a table in Bombay for five"}]
 
 
+@pytest.mark.usefixtures("no_shortcut")
 @pytest.mark.parametrize("text", ["yes", "Delhi or Mumbai", "not in Mumbai"])
 def test_a_model_city_the_text_does_not_support_is_dropped(text):
     ex = make({"intent": "answer_slot", "slots": {"city": "mumbai"}})
