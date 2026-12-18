@@ -75,6 +75,9 @@ class HybridExtractor(LoraExtractor):
         from backend.llm.grounding import grounded
         text = (text or "")[:MAX_TEXT]
         base = self.rules.extract(text, asking)
+        if model_cannot_add(text, asking, base):
+            self.stats["skipped"] = self.stats.get("skipped", 0) + 1
+            return base  # the merge below could not use anything the model says here: answer now
         llm = {}
         try:
             system = self_prompt(self.today().isoformat(), asking)
@@ -120,6 +123,33 @@ class HybridExtractor(LoraExtractor):
                 self.stats["disagreements"].append({"field": k, "rules": rules[k], "lora": llm[k], "text": text})
         merged["email"] = extract_email(text) or merged.get("email")
         return Slots.model_validate(merged)
+
+
+_BARE = re.compile(r"^\s*(\d{1,2}([:.]\d{2})?|\d{1,2}\s*(am|pm|baje|बजे|log|logon|लोग|people|guests|persons))\s*[.!।]?\s*$", re.I)
+_EMAIL_FILLER = {"my", "email", "e-mail", "mail", "id", "is", "it", "its", "it's", "the", "address", "mera", "meri", "hai", "ye",
+                 "yeh", "मेरा", "मेरी", "ईमेल", "है", "यह", "ok", "okay", "sure", "here", "and", "please"}
+
+
+def model_cannot_add(text: str, asking, base) -> bool:
+    """True only when the hybrid merge could not use any value from the model, so calling it would only cost time.
+    What the merge takes from the model, and only when the user's own words support it (backend/llm/grounding.py):
+    a name or booking id, and city, cuisine, time or party size when the rules found none. Dates never. Email never.
+      * a plain yes or no ("yes", "haan", "हाँ", "no thanks"): no name, number or place is in it;
+      * an email address alone, with filler ("my email is ..."): grounding ignores the address, so nothing is supported;
+      * a bare answer to the question just asked ("6", "8 pm", "6 log") that the rules already read.
+    Checked on the 102 conversations: the same replies and bookings with and without this shortcut."""
+    from backend.agent.confirm import classify
+    from backend.agent.nlu_who import split_email
+    if not text.strip():
+        return True
+    if classify(text) == "yes" or (classify(text) == "no" and len(text.split()) <= 3 and not re.search(r"\d", text)):
+        return True
+    rest, email = split_email(text)
+    if email and all(w in _EMAIL_FILLER for w in re.findall(r"[^\s,.:;!?।]+", rest.lower())):
+        return True
+    if asking in ("time", "party_size") and getattr(base, asking) is not None and _BARE.match(text):
+        return True
+    return False
 
 
 def self_prompt(today, asking):
