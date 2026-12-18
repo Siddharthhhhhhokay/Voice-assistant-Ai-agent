@@ -98,10 +98,56 @@ Voice needs a browser with Web Speech, such as Chrome, which sends the audio to 
 | `GROQ_API_KEY` | Optional: adds a hosted model to the understanding step |
 | `VAIU_STAFF_TOKEN` | Optional: opens `GET /api/bookings` to requests that send it as `X-Staff-Token` |
 
+## Phone calls (Twilio)
+
+A caller dials a Twilio number and makes the same booking by voice, through the same agent, confirm gate and store as the web app.
+Twilio turns speech into text (`<Gather input="speech">`) and reads our reply aloud (`<Say>`); we only see text. Calls in only: no SMS, no outbound calls, no audio streaming. English and Hindi (no Hinglish handling on calls).
+
+- The call starts with "English or Hindi? Say it, or press 1 or 2". The answer sets the recognition language (`en-IN` / `hi-IN`) and the voice.
+- The caller says the city, then chooses the restaurant by name or number ("the second one"). The agent never picks one.
+- The caller's own number replaces the email: it is saved on the booking, and the summary says "phone number ending 0, 1, 2, 3". Saying yes to that summary is what books; a change after it needs a new yes.
+- After booking, the booking ID is read one character at a time ("b, k, 4, 0, 7, ..."); "say repeat" reads it again.
+- To cancel, the caller says the booking ID and calls from the same number the booking was made from, then says yes.
+- Silence or speech that does not help is asked again; after 3 tries on one question the call ends politely with nothing booked.
+- Twilio retries are safe: a repeated request gets the same answer and does not run the agent again, and a booking can never be made twice.
+
+Settings (environment variables; `.env.example` lists them). **The feature is off unless the first two are set**; then `/twilio/*` returns 404 and the app behaves as before.
+
+| Setting | Meaning |
+|---|---|
+| `TWILIO_AUTH_TOKEN` | Your Twilio auth token. Every request must carry a valid `X-Twilio-Signature`; unsigned or wrongly signed requests get 403 |
+| `TWILIO_PUBLIC_URL` | The public address of this app, for example `https://xxxx.ngrok-free.app`, no path. The signature is checked against this address, so it must be exactly what Twilio calls |
+| `TWILIO_VOICE_EN`, `TWILIO_VOICE_HI` | Voices for `<Say>`. Default `Polly.Aditi` for both |
+
+Try it with a free tunnel (the app runs on port 4000 as above):
+
+```bash
+ngrok http 4000                              # or: cloudflared tunnel --url http://localhost:4000
+# put the https address it prints into .env as TWILIO_PUBLIC_URL and your token as TWILIO_AUTH_TOKEN, then, in a second terminal,
+# start the backend through the helper, which loads the GROQ_, VAIU_ and TWILIO_ settings from .env without printing them:
+.venv/bin/python scripts/run_with_env.py .venv/bin/uvicorn backend.api.app:create_app --factory --port 4000
+```
+
+In the Twilio console, open your phone number and set, under Voice configuration:
+
+- **A call comes in**: Webhook, `POST`, `<TWILIO_PUBLIC_URL>/twilio/voice`
+- **Call status changes** (status callback): `POST`, `<TWILIO_PUBLIC_URL>/twilio/status`
+
+Then call the number from a phone. A free quick tunnel gets a new address each time it starts, so update both webhook URLs and `TWILIO_PUBLIC_URL` when it changes.
+
+Trial account limits (from Twilio's documentation, read on 2026-12-19): you can only call from phone numbers you have verified in the console; a call lasts at most 10 minutes and the trial has 75 minutes in total; the webhook must answer within 5 seconds on a trial account (15 on a paid one); calls must be within the country you signed up in. Check whether your Twilio number is a US number before calling it from India.
+
+Things to know:
+
+- **Caller ID can be spoofed.** Bookings and cancellations trust the number Twilio reports as the caller. A cancel also needs the unguessable booking ID, but the number alone is not proof of who is calling. Staff see only the last 2 digits of a number (`GET /api/bookings`); logs hold no numbers, speech or call IDs.
+- A withheld caller ID cannot book: the call says so and ends.
+- Call state is kept in memory. It is removed when Twilio reports the call finished, when we hang up, or after 30 minutes without a request. A restart ends the state of every call in progress.
+- **Not tested with real calls.** Everything is tested with simulated Twilio requests (`tests/test_phone_*.py`). Not tried: real speech recognition (especially Hindi, restaurant names and spelled booking IDs), the `Polly.Aditi` voice speaking Hindi, `hints` and `speechModel="experimental_conversations"` on a live account, and the 5-second limit with a slower message reader (Groq or the fine-tuned model).
+
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest                # 6,292 pass on 2026-12-18; most are short phrases checked one by one
+.venv/bin/python -m pytest                # 6,416 pass on 2026-12-19; most are short phrases checked one by one
 cd web && npm test && npm run build       # 90 pass
 ```
 

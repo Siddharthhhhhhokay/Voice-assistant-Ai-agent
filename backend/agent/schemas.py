@@ -22,6 +22,7 @@ def looks_like_a_name(v: str) -> bool:
     return (0 < len(v) <= 80 and v.lower() not in NOT_NAMES and "L" in kinds
             and all(k in "LM" or c in " .'’-" for k, c in zip(kinds, v)))
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+PHONE_RE = re.compile(r"^\+[1-9]\d{6,14}$")  # E.164: the caller's number as Twilio gives it
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 
@@ -126,6 +127,12 @@ class BookInput(Strict):
         return v
 
 
+class BookByPhoneInput(BookInput):
+    """A booking made on a phone call: the caller's number is the contact, there is no email."""
+    email: str = Field(default="", max_length=0)
+    phone: str = Field(pattern=PHONE_RE.pattern)
+
+
 class BookOutput(BaseModel):
     booking_id: str
     status: Literal["confirmed"]
@@ -157,6 +164,20 @@ class CancelInput(Strict):
 class CancelOutput(BaseModel):
     booking_id: str
     status: Literal["cancelled", "already_cancelled"]
+
+
+class CancelByPhoneInput(Strict):
+    booking_id: str = Field(pattern=r"^bk_[0-9a-f]{12}$")
+    phone: str = Field(pattern=PHONE_RE.pattern)
+
+    @field_validator("booking_id", mode="before")
+    @classmethod
+    def _id(cls, v):
+        return v.strip().lower() if isinstance(v, str) else v
+
+
+class LookupByPhoneInput(CancelByPhoneInput):
+    pass
 
 
 # ---- lookup: what a booking is, for the person who holds its id and email ----

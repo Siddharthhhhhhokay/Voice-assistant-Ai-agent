@@ -62,12 +62,24 @@ CREATE TABLE IF NOT EXISTS bookings (
     date TEXT NOT NULL,
     time TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'confirmed',
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    phone TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ux_bookings_idem
     ON bookings(idempotency_key) WHERE status = 'confirmed';
 CREATE INDEX IF NOT EXISTS ix_bookings_slot ON bookings(restaurant_id, date, time);
 """
+
+
+def _same_email(row: dict, email: str) -> bool:
+    """An empty email matches nothing (a phone booking has an empty email)."""
+    given = (email or "").strip().lower()
+    return bool(given) and (row["email"] or "").strip().lower() == given
+
+
+def _same_phone(row: dict, phone: str) -> bool:
+    given = (phone or "").strip()
+    return bool(given) and (row.get("phone") or "") == given
 
 
 class BookingStore:
@@ -77,8 +89,19 @@ class BookingStore:
         self._conn = sqlite3.connect(path, check_same_thread=False, isolation_level=None, timeout=15)
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(SCHEMA)
+        self._add_phone_column()
         if seed:
             self.seed()
+
+    def _add_phone_column(self):
+        """Database files made before phone bookings have no phone column: add it in place (existing rows keep NULL)."""
+        with self._lock:
+            cols = {r["name"] for r in self._conn.execute("PRAGMA table_info(bookings)")}
+            if "phone" not in cols:
+                try:
+                    self._conn.execute("ALTER TABLE bookings ADD COLUMN phone TEXT")
+                except sqlite3.OperationalError:  # another process added it first
+                    pass
 
     def seed(self):
         with self._lock:
@@ -214,8 +237,9 @@ class BookingStore:
         return out
 
     # ---- writes ----
-    def book(self, *, idempotency_key, restaurant_id, customer_name, email, party_size, date, time):
-        """Returns (booking, replayed). Raises SlotFull, DayFull, RestaurantNotFound."""
+    def book(self, *, idempotency_key, restaurant_id, customer_name, email, party_size, date, time, phone=None):
+        """Returns (booking, replayed). Raises SlotFull, DayFull, RestaurantNotFound.
+        A booking made by phone call has the caller's number in `phone` (E.164) and an empty email; a web booking has an email."""
         with self._lock:
             self._conn.execute("BEGIN IMMEDIATE")
             try:
@@ -237,9 +261,9 @@ class BookingStore:
                 booking_id = "bk_" + uuid.uuid4().hex[:12]
                 self._conn.execute(
                     "INSERT INTO bookings (booking_id, idempotency_key, restaurant_id, customer_name, email, "
-                    "party_size, date, time, status, created_at) VALUES (?,?,?,?,?,?,?,?, 'confirmed', ?)",
+                    "party_size, date, time, status, created_at, phone) VALUES (?,?,?,?,?,?,?,?, 'confirmed', ?, ?)",
                     (booking_id, idempotency_key, restaurant_id, customer_name, email, party_size, date, time,
-                     datetime.now(timezone.utc).isoformat()),
+                     datetime.now(timezone.utc).isoformat(), phone),
                 )
                 self._conn.execute("COMMIT")
                 return self.get_booking(booking_id), False
@@ -250,7 +274,14 @@ class BookingStore:
     def lookup(self, booking_id, email):
         """The booking, when the email matches. The same error for an unknown id and a wrong email."""
         row = self.get_booking(booking_id)
-        if not row or row["email"].strip().lower() != email.strip().lower():
+        if not row or not _same_email(row, email):
+            raise BookingNotFound(booking_id)
+        return row
+
+    def lookup_by_phone(self, booking_id, phone):
+        """The booking, when it was made by a call from exactly this number. Web bookings (no phone) never match."""
+        row = self.get_booking(booking_id)
+        if not row or not _same_phone(row, phone):
             raise BookingNotFound(booking_id)
         return row
 
@@ -260,15 +291,32 @@ class BookingStore:
             self._conn.execute("BEGIN IMMEDIATE")
             try:
                 row = self._conn.execute("SELECT * FROM bookings WHERE booking_id=?", (booking_id,)).fetchone()
-                if not row or row["email"].strip().lower() != email.strip().lower():
+                if not row or not _same_email(dict(row), email):
                     # same error for unknown id and wrong email: do not reveal which
                     raise BookingNotFound(booking_id)
-                if row["status"] == "cancelled":
-                    self._conn.execute("COMMIT")
-                    return dict(row), True
-                self._conn.execute("UPDATE bookings SET status='cancelled' WHERE booking_id=?", (booking_id,))
-                self._conn.execute("COMMIT")
-                return self.get_booking(booking_id), False
+                return self._cancel_row(booking_id, row)
             except BaseException:
                 self._conn.execute("ROLLBACK")
                 raise
+
+    def cancel_by_phone(self, booking_id, phone):
+        """Like cancel(), for a booking made by call: the caller's number must be the one on the booking."""
+        with self._lock:
+            self._conn.execute("BEGIN IMMEDIATE")
+            try:
+                row = self._conn.execute("SELECT * FROM bookings WHERE booking_id=?", (booking_id,)).fetchone()
+                if not row or not _same_phone(dict(row), phone):
+                    raise BookingNotFound(booking_id)
+                return self._cancel_row(booking_id, row)
+            except BaseException:
+                self._conn.execute("ROLLBACK")
+                raise
+
+    def _cancel_row(self, booking_id, row):
+        """Inside the open transaction of cancel() / cancel_by_phone(): marks the booking cancelled and commits."""
+        if row["status"] == "cancelled":
+            self._conn.execute("COMMIT")
+            return dict(row), True
+        self._conn.execute("UPDATE bookings SET status='cancelled' WHERE booking_id=?", (booking_id,))
+        self._conn.execute("COMMIT")
+        return self.get_booking(booking_id), False

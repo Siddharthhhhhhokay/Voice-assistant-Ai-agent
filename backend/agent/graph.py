@@ -18,6 +18,11 @@ With choose_restaurant=True (the web app) the agent never picks a restaurant: it
 chooses by name, number ("the second one") or by tapping. The default keeps the old behaviour, where the agent takes the
 first free restaurant (the evals and old tests rely on that).
 
+With phone=True (calls, needs choose_restaurant=True) the contact is the caller's phone number, which the call layer passes
+to chat() and which the agent never asks for: there is no email slot, the summary says "phone ending 1234", a cancel is
+looked up by booking id plus that same number, and the replies come from the phone templates (nothing to type or tap).
+The web path (phone=False) is unchanged.
+
 `book` is reachable only through the `confirm` node's yes edge, and the book
 tool independently refuses without a confirmation for the same proposal.
 """
@@ -33,7 +38,8 @@ from backend.agent.confirm import ConfirmationGate, cancel_intent, classify, lea
 from backend.agent.nlu import keep_language
 from backend.agent.nlu_who import split_email
 from backend.agent.nlu_when import number_kind, number_reading, resolve_option
-from backend.agent.prompts.templates import ack_change, guests, say, spoken_date
+from backend.agent.prompts.phone_templates import say_phone, spell
+from backend.agent.prompts.templates import ack_change, guests, say as _say, spoken_date
 from backend.agent.tools import BookingTools
 from backend.booking import browse
 from backend.booking.seed import SLOT_GRID
@@ -70,6 +76,8 @@ class AgentState(TypedDict, total=False):
     cancel_target: Optional[dict]  # the booking read back to the user, waiting for their yes to cancel it
     cancel_confirmed: bool
     cancel_misses: int  # id and email pairs in a row that matched no booking
+    phone: Optional[str]  # phone calls: the caller's number (E.164), given by the call layer, never by the user's words
+    force_lang: Optional[str]  # phone calls: the language chosen at the start of the call; replies never switch away from it
     refused_city: Optional[str]  # a city without restaurants that the user named this turn
     offered: list  # restaurant ids shown to the user, in the order shown
     offer_time: Optional[str]  # the time that was full, kept while other restaurants are offered for it
@@ -84,8 +92,13 @@ def _log(state, name, res):
 
 
 def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: Callable[[], _date] = _date.today,
-                choose_restaurant: bool = False):
+                choose_restaurant: bool = False, phone: bool = False):
+    if phone and not choose_restaurant:
+        raise ValueError("phone mode needs choose_restaurant=True: on a call the caller names the restaurant")
     required = REQUIRED_CHOOSING if choose_restaurant else REQUIRED
+    if phone:
+        required = [k for k in required if k != "email"]  # the caller's number is the contact
+    say = say_phone if phone else _say  # phone replies never ask to type or tap
 
     def served():
         return [c["id"] for c in tools.store.cities()]
@@ -145,6 +158,8 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
         prev = state.get("lang")
         words, _email = split_email(state["user_text"])  # "karan at the rate gmail dot com" says nothing about the language
         detected = keep_language(words, prev) if words.strip() else prev or "en"
+        if state.get("force_lang"):
+            detected = state["force_lang"]  # a call keeps the language the caller chose
         return {"confirmed": False, "reply": "", "booking": None, "tool_log": [], "alternatives": [], "cancelled_booking_id": None, "lang": detected,
                 "slots": state.get("slots") or {}, "refused_city": None, "cancel_confirmed": False, "change_note": None}
 
@@ -174,6 +189,8 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
             return dict(state["updates"])
         text = BOOKING_ID.sub(lambda m: m.group(0).lower(), state["user_text"])  # a spoken or typed id may be in capitals
         out = extractor.extract(text, asking=None if asking in ("restaurant", "cancel_confirm") else asking).model_dump()
+        if phone:
+            out["email"] = None  # an email heard on a call is not used: the contact is the caller's number
         r = named_restaurant(state, text, out, asking)
         if r:
             out["restaurant_id"], out["city"] = r["id"], r["city"]
@@ -306,28 +323,37 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
 
     def cancel(state):
         lang, slots = state["lang"], state["slots"]
-        bid, email, target = state.get("cancel_booking_id"), slots.get("email"), state.get("cancel_target")
+        bid, target = state.get("cancel_booking_id"), state.get("cancel_target")
+        # what has to match the booking besides its id: the email on the web, the number the call comes from on a call
+        email = state.get("phone") if phone else slots.get("email")
+        who = {"phone": email} if phone else {"email": email}
+        suffix = "_by_phone" if phone else ""
         if not bid:
             return {"reply": say(lang, "cancel_need_id"), "asking": "booking_id"}
         if not email:
+            if phone:
+                return {"reply": say(lang, "error"), "stage": "done", "asking": None, "cancel_booking_id": None, "cancel_target": None}
             return {"reply": say(lang, "cancel_need_email"), "asking": "email"}
         finished = {"stage": "done", "cancel_booking_id": None, "cancel_target": None, "asking": None, "cancel_misses": 0,
                     "slots": drop_email(slots)}
         if state.get("cancel_confirmed") and target and (target["booking_id"], target["email"]) == (bid, email):
-            res = tools.call("cancel", {"booking_id": bid, "email": email})  # only what the user said yes to
+            res = tools.call("cancel" + suffix, {"booking_id": bid, **who})  # only what the user said yes to
             log = _log(state, "cancel", res)
             if res.ok:
                 key = "already_cancelled" if res.data["status"] == "already_cancelled" else "cancelled"
                 return {"reply": say(lang, key, booking_id=bid), **finished, "tool_log": log, "cancelled_booking_id": bid}
             return {"reply": say(lang, "cancel_limit" if res.error.code == "rate_limited" else "cancel_not_found"),
                     **finished, "tool_log": log}
-        res = tools.call("lookup", {"booking_id": bid, "email": email})
+        res = tools.call("lookup" + suffix, {"booking_id": bid, **who})
         log = _log(state, "lookup", res)
         if not res.ok:
             if res.error.code == "booking_not_found":
                 misses = state.get("cancel_misses", 0) + 1
                 if misses >= MAX_CANCEL_MISSES:
                     return {"reply": say(lang, "cancel_not_found"), **finished, "tool_log": log}
+                if phone:  # the number is fixed, so the id was misheard or is not this caller's: ask for the id again
+                    return {"reply": say(lang, "cancel_not_found") + " " + say(lang, "cancel_need_id"), "asking": "booking_id",
+                            "cancel_booking_id": None, "cancel_target": None, "tool_log": log, "cancel_misses": misses}
                 return {"reply": say(lang, "cancel_not_found") + " " + say(lang, "cancel_need_email"), "asking": "email",  # keep the id: the email may be mistyped
                         "slots": {k: v for k, v in slots.items() if k != "email"}, "cancel_target": None, "tool_log": log,
                         "cancel_misses": misses}
@@ -337,7 +363,7 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
             return {"reply": say(lang, "already_cancelled", booking_id=bid), **finished, "tool_log": log}
         return {"reply": say(lang, "cancel_confirm", booking_id=bid, restaurant=d["restaurant"], date=d["date"], time=d["time"],
                              party_size=d["party_size"]),
-                "cancel_target": {"booking_id": bid, "email": email}, "asking": "cancel_confirm", "tool_log": log}
+                "cancel_target": {"booking_id": bid, "email": email}, "asking": "cancel_confirm", "tool_log": log}  # "email": the number on a call
 
     def plan(state):
         lang, slots, log = state["lang"], dict(state["slots"]), state.get("tool_log", [])
@@ -407,13 +433,16 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
             if res.data["available"]:
                 proposal = {"restaurant_id": r["id"], "restaurant": r["name"], "city": r["city"],
                             "date": slots["date"], "time": slots["time"], "party_size": slots["party_size"],
-                            "customer_name": slots["customer_name"], "email": slots["email"]}
+                            "customer_name": slots["customer_name"], "email": slots.get("email") or ""}
+                if phone:
+                    proposal["phone"] = state["phone"]
                 h = proposal_hash(proposal["restaurant_id"], proposal["date"], proposal["time"],
-                                  proposal["party_size"], proposal["customer_name"], proposal["email"])
+                                  proposal["party_size"], proposal["customer_name"], proposal["email"], proposal.get("phone"))
                 proposal["hash"] = h
                 gate.register(h)
                 summary = say(lang, "summary", restaurant=r["name"], city=r["city"], date=slots["date"], time=slots["time"],
-                              party_size=slots["party_size"], name=slots["customer_name"], email=slots["email"])
+                              party_size=slots["party_size"], name=slots["customer_name"], email=slots.get("email") or "",
+                              tail=spell(state["phone"][-4:]) if phone else "")
                 if dropped_cuisine:
                     summary = say(lang, "no_cuisine", cuisine=dropped_cuisine, city=r["city"]) + " " + summary
                 if state.get("change_note"):
@@ -511,10 +540,12 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
         args = {"restaurant_id": p["restaurant_id"], "date": p["date"], "time": p["time"],
                 "party_size": p["party_size"], "customer_name": p["customer_name"], "email": p["email"],
                 "idempotency_key": key, "confirmation_id": cid}
+        if phone:  # a call: the number replaces the email, and is part of what the caller said yes to
+            args = {k: v for k, v in args.items() if k != "email"} | {"phone": p["phone"]}
         log, res = state.get("tool_log", []), None
         for _attempt in range(MAX_BOOK_ATTEMPTS):
             try:
-                res = tools.call("book", args)  # same key every attempt: a retry cannot double-book
+                res = tools.call("book_by_phone" if phone else "book", args)  # same key every attempt: a retry cannot double-book
                 break
             except (ConnectionError, TimeoutError, OSError):
                 log = log + [("book", False, "transient_error")]
@@ -560,10 +591,15 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
 
 class BookingAgent:
     def __init__(self, tools: BookingTools, extractor, gate: Optional[ConfirmationGate] = None,
-                 today: Callable[[], _date] = _date.today, *, choose_restaurant: bool = False):
+                 today: Callable[[], _date] = _date.today, *, choose_restaurant: bool = False, phone: bool = False):
         self.tools = tools
         self.gate = gate or tools.gate
-        self.graph = build_graph(tools, extractor, self.gate, today, choose_restaurant)
+        self.phone = phone
+        self.graph = build_graph(tools, extractor, self.gate, today, choose_restaurant, phone)
+
+    def forget(self, session_id: str):
+        """Drops everything the agent remembers of one conversation (a call that has ended)."""
+        self.graph.checkpointer.delete_thread(session_id)
 
     def _restaurants(self, ids, slots):
         """The restaurants shown to the user, in the order shown, with free times when the date is known."""
@@ -574,9 +610,17 @@ class BookingAgent:
                 rows.append(browse.row_for(store, self.tools.past_until, r, slots.get("date"), slots.get("time")))
         return rows
 
-    def chat(self, session_id: str, text: str, updates: Optional[dict] = None) -> dict:
-        out = self.graph.invoke({"session_id": session_id, "user_text": text, "updates": updates or {}},
-                                config={"configurable": {"thread_id": session_id}})
+    def chat(self, session_id: str, text: str, updates: Optional[dict] = None, *, phone: Optional[str] = None,
+             lang: Optional[str] = None) -> dict:
+        """`phone` (the caller's E.164 number) and `lang` ("en" or "hi") are given by the call layer in phone mode only."""
+        turn = {"session_id": session_id, "user_text": text, "updates": updates or {}}
+        if self.phone:
+            if not phone:
+                raise ValueError("phone mode needs the caller's number")
+            turn["phone"] = phone
+            if lang:
+                turn["force_lang"] = lang
+        out = self.graph.invoke(turn, config={"configurable": {"thread_id": session_id}})
         slots, p = out.get("slots") or {}, out.get("proposal")
         chosen = self.tools.store.get_restaurant(slots["restaurant_id"]) if slots.get("restaurant_id") else None
         return {"reply": out["reply"], "stage": out.get("stage", "collecting"), "booking": out.get("booking"),

@@ -263,6 +263,10 @@ def _spoken(lang: str, key: str, value) -> str:
 
 
 def say(lang: str, key: str, **kw) -> str:
+    return render(T, lang, key, kw)
+
+
+def render(table: dict, lang: str, key: str, kw: dict) -> str:
     out = {}
     for k, v in kw.items():
         if k in ("date", "time", "open", "close") and isinstance(v, str) and (_ISO if k == "date" else _HHMM).match(v):
@@ -276,4 +280,4 @@ def say(lang: str, key: str, **kw) -> str:
         elif k == "alternatives":
             v = ", ".join(spoken_time(lang, t) for t in v)
         out[k] = v
-    return T.get(lang, T["en"])[key].format(**out)
+    return table.get(lang, table["en"])[key].format(**out)

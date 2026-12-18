@@ -33,6 +33,8 @@ from backend.booking.idempotency import idempotency_key, proposal_hash
 from backend.booking.limits import CLIENT, RateLimiter
 from backend.booking.seed import DEFAULT_RESTAURANT_ID
 from backend.booking.store import BookingStore
+from backend.phone import install as install_phone
+from backend.phone.settings import PhoneSettings
 
 MAX_TEXT = 500  # characters of one chat or parse message
 KOLKATA = ZoneInfo("Asia/Kolkata")
@@ -50,7 +52,18 @@ def _mask_email(e: str) -> str:
     return (name[:1] + "***@" + dom) if dom else "***"
 
 
+def _mask_phone(p: str) -> str:
+    return "***" + p[-2:]  # staff see only the last 2 digits
+
+
 def _public(b: dict) -> dict:
+    out = _public_web(b)
+    if b.get("phone"):  # a booking made by call: only then does the answer have a phone, and it is masked
+        out["phone"] = _mask_phone(b["phone"])
+    return out
+
+
+def _public_web(b: dict) -> dict:
     return {"bookingId": b["booking_id"], "restaurantId": b["restaurant_id"], "customerName": b["customer_name"],
             "email": _mask_email(b["email"]), "numberOfGuests": b["party_size"], "bookingDate": b["date"],
             "bookingTime": b["time"], "status": b["status"], "createdAt": b["created_at"]}
@@ -157,9 +170,10 @@ def pick_extractor(choice: str, today):
 
 def create_app(store: Optional[BookingStore] = None, extractor=None,
                today: Optional[Callable[[], _date]] = None, now: Optional[Callable[[], datetime]] = None,
-               limiter: Optional[RateLimiter] = None) -> FastAPI:
+               limiter: Optional[RateLimiter] = None, phone: Optional[PhoneSettings] = None) -> FastAPI:
     """`now` is the clock (default: real time in Asia/Kolkata); times already past today cannot be booked.
-    `today` defaults to the date on that clock. `limiter` caps lookup and cancel attempts per client."""
+    `today` defaults to the date on that clock. `limiter` caps lookup and cancel attempts per client.
+    `phone` turns on calls through Twilio (default: from TWILIO_AUTH_TOKEN and TWILIO_PUBLIC_URL; off when they are not both set)."""
     store = store or BookingStore(os.environ.get("VAIU_DB", ":memory:"))
     gate = ConfirmationGate()
     now = now or (lambda: datetime.now(KOLKATA))
@@ -187,6 +201,10 @@ def create_app(store: Optional[BookingStore] = None, extractor=None,
     @app.exception_handler(Exception)
     async def server_error(_req, _exc):
         return JSONResponse({"error": "Internal error"}, status_code=500)  # no trace, no message
+
+    phone = phone or PhoneSettings.from_env()
+    if phone:  # /twilio/voice and /twilio/status share this store, tools, confirm gate and extractor
+        install_phone(app, phone, tools, extractor, gate, today)
 
     # ---- agent ----
     @app.post("/api/agent/chat")

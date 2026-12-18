@@ -30,3 +30,6 @@ finetune/adapter/
 
 # local databases
 *.db
+
+# a symlinked virtualenv (worktrees)
+.venv
