@@ -73,11 +73,23 @@ VAIU_DB=vaiu.db .venv/bin/uvicorn backend.api.app:create_app --factory --port 40
 cd web && npm install && npm run dev      # second terminal, then open http://localhost:5173
 ```
 
+To read messages with the fine-tuned model + rules (the hybrid scored above), on a Mac or a machine with a GPU:
+
+```bash
+uv pip install --python .venv/bin/python -r requirements-model.txt    # PyTorch, transformers, peft
+# unzip the release model-lora-qwen2.5-1.5b-v1 into finetune/adapter/, set VAIU_EXTRACTOR=hybrid_nodatefill in .env, then:
+.venv/bin/python scripts/run_with_env.py .venv/bin/uvicorn backend.api.app:create_app --factory --port 4000
+```
+
+The model (about 3 GB with the base) is loaded at start-up. Each message then takes about 1.6 s on an Apple M5 (measured on a busy machine) instead of about 1 ms with the rules. The app stops at start-up if the adapter or the libraries are missing; it never quietly falls back to the rules.
+On the held-out tests the hybrid tied the rules on the blind set and made one more wrong value on the Hinglish sentences, so it is not the default.
+
 Voice needs a browser with Web Speech, such as Chrome, which sends the audio to Google. Without it the same page works by typing.
 
 | Variable | Use |
 |---|---|
 | `VAIU_DB` | SQLite file. Without it, bookings are lost on restart |
+| `VAIU_EXTRACTOR` | How messages are read: `rules`, `groq`, or `hybrid_nodatefill` (the fine-tuned model + rules). Unset: `groq` if `GROQ_API_KEY` is set, else `rules` |
 | `GROQ_API_KEY` | Optional: adds a hosted model to the understanding step |
 | `VAIU_STAFF_TOKEN` | Optional: opens `GET /api/bookings` to requests that send it as `X-Staff-Token` |
 

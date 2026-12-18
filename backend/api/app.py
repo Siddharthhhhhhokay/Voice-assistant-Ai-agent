@@ -105,6 +105,45 @@ def _error(message, status=400, **extra):
     return JSONResponse({"error": message, **extra}, status_code=status)
 
 
+EXTRACTORS = ("rules", "groq", "hybrid_nodatefill")
+
+
+def pick_extractor(choice: str, today):
+    """How the app reads messages, from VAIU_EXTRACTOR.
+      (unset)            Groq + rules when GROQ_API_KEY is set, else rules (the default, as before)
+      rules              rules only
+      groq               Groq + rules; needs GROQ_API_KEY
+      hybrid_nodatefill  the fine-tuned Qwen2.5-1.5B + rules, as scored in evals/results; needs requirements-model.txt and the
+                         adapter in finetune/adapter/ (release model-lora-qwen2.5-1.5b-v1). The model is loaded here, at start-up.
+    A choice that cannot be honoured stops the start with a message, so the app never silently runs something else."""
+    choice = (choice or "").strip().lower()
+    if not choice:
+        choice = "groq" if os.environ.get("GROQ_API_KEY") else "rules"
+    if choice not in EXTRACTORS:
+        raise ValueError(f"VAIU_EXTRACTOR must be one of {', '.join(EXTRACTORS)} (or unset), not {choice!r}")
+    if choice == "rules":
+        ex = RuleExtractor(today)
+    elif choice == "groq":
+        if not os.environ.get("GROQ_API_KEY"):
+            raise RuntimeError("VAIU_EXTRACTOR=groq needs GROQ_API_KEY")
+        from backend.llm.groq_extractor import GroqExtractor
+        ex = GroqExtractor(today)
+    else:
+        from finetune.qwen_lora import ADAPTER
+        if not os.path.isfile(os.path.join(ADAPTER, "adapter_model.safetensors")):
+            raise RuntimeError(f"VAIU_EXTRACTOR={choice} needs the fine-tuned adapter in {ADAPTER}: unzip the release "
+                               "model-lora-qwen2.5-1.5b-v1 there")
+        try:
+            import peft, torch, transformers  # noqa: F401
+        except ImportError as e:
+            raise RuntimeError(f"VAIU_EXTRACTOR={choice} needs the model libraries: pip install -r requirements-model.txt") from e
+        from backend.llm.lora_extractor import HybridExtractor, _model
+        ex = HybridExtractor(today, fill_date=False)
+        _model()  # load the 3 GB model now, not on the first customer's message
+    log.info("message reader: %s", choice)
+    return ex
+
+
 def create_app(store: Optional[BookingStore] = None, extractor=None,
                today: Optional[Callable[[], _date]] = None, now: Optional[Callable[[], datetime]] = None,
                limiter: Optional[RateLimiter] = None) -> FastAPI:
@@ -117,12 +156,7 @@ def create_app(store: Optional[BookingStore] = None, extractor=None,
     limiter = limiter or RateLimiter()
     tools = BookingTools(store, gate, today, clock=now, limiter=limiter)
     if extractor is None:
-        if os.environ.get("GROQ_API_KEY"):
-            from backend.llm.groq_extractor import GroqExtractor
-
-            extractor = GroqExtractor(today)
-        else:
-            extractor = RuleExtractor(today)
+        extractor = pick_extractor(os.environ.get("VAIU_EXTRACTOR", ""), today)
     agent = BookingAgent(tools, extractor, gate, today, choose_restaurant=True)
     replay = ReplayCache()
     app = FastAPI(title="VAIU backend", docs_url=None, redoc_url=None)

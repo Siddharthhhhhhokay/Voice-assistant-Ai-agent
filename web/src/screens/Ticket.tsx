@@ -38,9 +38,10 @@ function download(name: string, text: string) {
 
 export function Ticket({ id }: { id: string }) {
   const t = useT();
-  const { lang, lastBooking, person, cancelled, markCancelled } = useFlow();
-  const [typedBefore] = useState(person.email); // not what is being typed into the form below
-  const email = (lastBooking?.id === id ? lastBooking.email : typedBefore).trim();
+  const { lang, emailFor, cancelled, markCancelled } = useFlow();
+  // Only the email this booking was made or found with opens it by itself. Any other saved email (an earlier booking's,
+  // or what was typed for a different one) is never tried, so a link never opens on "no booking found" before anyone acted.
+  const email = (emailFor(id) ?? "").trim();
   const found = useQuery(email ? `ticket|${id}|${email.toLowerCase()}` : null, () => lookupBooking(id, email));
   const [step, setStep] = useState<"idle" | "asking" | "working" | "failed">("idle");
   const [copied, setCopied] = useState(false);

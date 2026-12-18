@@ -262,9 +262,36 @@ test("ticket: a link without the email asks for it with the ID filled in; a refr
   expect(await screen.findByText("Sat 19 Dec", { exact: false })).toBeInTheDocument();
 });
 
+test("ticket: two bookings in one tab each open by their own link; another booking's email is never tried", async () => {
+  seed();
+  be.api.bookings.set("bk_ffffffffffff", { booking_id: "bk_ffffffffffff", status: "confirmed", restaurant: restaurant("koregaon-kitchen"),
+    date: TOMORROW, time: "21:00", party_size: 2, customer_name: "Priya Desai", email: "priya@example.com" });
+  const first = open("/booking");
+  await heading("Find your booking");
+  for (const [id, email] of [["bk_0123456789ab", "asha@example.com"], ["bk_ffffffffffff", "priya@example.com"]] as const) {
+    await first.u.clear(screen.getByLabelText("Booking ID")); await first.u.clear(screen.getByLabelText("Email"));
+    await first.u.type(screen.getByLabelText("Booking ID"), id); await first.u.type(screen.getByLabelText("Email"), email);
+    await first.u.click(screen.getByRole("button", { name: "Find booking" }));
+    await waitPath(`/booking/${id}`);
+    first.unmount();
+    open("/booking"); await heading("Find your booking");
+  }
+  cleanup();
+  open("/booking/bk_0123456789ab"); // the earlier booking's link, after a later one: opens with its own email
+  expect(await heading("Booked")).toBeInTheDocument();
+  expect(screen.getByText("asha@example.com")).toBeInTheDocument();
+  cleanup();
+  const before = be.calls.filter((c) => c.url.endsWith("lookup")).length;
+  open("/booking/bk_999999999999"); // a booking this tab never saw: ask, do not search with someone else's email
+  expect(await screen.findByText("Enter the email you booked with to see this booking.")).toBeInTheDocument();
+  expect(screen.queryByText("We couldn't find a booking with that ID and email.")).not.toBeInTheDocument();
+  expect(be.calls.filter((c) => c.url.endsWith("lookup"))).toHaveLength(before);
+});
+
 test("ticket: copy ID, add to calendar, and a cancelled booking has no cancel button", async () => {
   seed();
   sessionStorage.setItem("vaiu-email", "asha@example.com"); // no name yet: no summary, so the assistant stays beside the page
+  sessionStorage.setItem("vaiu-bookings", JSON.stringify({ bk_0123456789ab: "asha@example.com" })); // this tab made the booking
   const make = vi.fn(() => "blob:x");
   Object.assign(URL, { createObjectURL: make, revokeObjectURL: vi.fn() });
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
