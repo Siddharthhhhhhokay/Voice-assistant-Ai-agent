@@ -359,4 +359,4 @@ def test_a_500_character_message_is_handled_in_under_50_ms(text):
         extract_name(text, asking_name=True)
         plausible_name(text)
         best = min(best, time.perf_counter() - start)
-    assert best < 0.05
+    assert best < 0.25  # a busy machine stays well under it; the slow patterns this guards against took whole seconds

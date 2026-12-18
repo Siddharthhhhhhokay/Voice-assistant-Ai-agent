@@ -1,0 +1,69 @@
+{"model": "groq", "id": "hx001", "raw": "{\"city\":\"delhi\",\"cuisine\":null,\"date\":\"2026-12-15\",\"time\":\"20:00\",\"party_size\":4,\"customer_name\":null,\"email\":null,\"booking_id\":null,\"cancel\":false}", "error": null, "latency_s": 0.6638137910049409}
+{"model": "groq", "id": "hx002", "raw": "{\n  \"city\": null,\n  \"cuisine\": null,\n  \"date\": \"2026-12-16\",\n  \"time\": null,\n  \"party_size\": 6,\n  \"customer_name\": null,\n  \"email\": null,\n  \"booking_id\": null,\n  \"cancel\": false\n}", "error": null, "latency_s": 0.6306362500035902}
+{"model": "groq", "id": "hx003", "raw": "{\"city\": null, \"cuisine\": null, \"date\": \"2026-12-12\", \"time\": \"13:30\", \"party_size\": 2, \"customer_name\": null, \"email\": null, \"booking_id\": null, \"cancel\": false}", "error": null, "latency_s": 0.5190918750013225}
+{"model": "groq", "id": "hx004", "raw": "{\"city\":null,\"cuisine\":null,\"date\":\"2026-12-14\",\"time\":\"19:00\",\"party_size\":3,\"customer_name\":null,\"email\":null,\"booking_id\":null,\"cancel\":false}", "error": null, "latency_s": 0.22000783399562351}
+{"model": "groq", "id": "hx005", "raw": "{\"city\":\"pune\",\"cuisine\":null,\"date\":\"2026-12-15\",\"time\":\"12:00\",\"party_size\":5,\"customer_name\":null,\"email\":null,\"booking_id\":null,\"cancel\":false}", "error": null, "latency_s": 0.4992866669927025}
+{"model": "groq", "id": "hx006", "raw": "{\n  \"city\": null,\n  \"cuisine\": null,\n  \"date\": \"2026-12-15\",\n  \"time\": null,\n  \"party_size\": 8,\n  \"customer_name\": null,\n  \"email\": null,\n  \"booking_id\": null,\n  \"cancel\": false\n}", "error": null, "latency_s": 0.36208820799947716}
+{"model": "groq", "id": "hx007", "raw": "{\"city\":\"koramangala\",\"cuisine\":null,\"date\":null,\"time\":\"09:00\",\"party_size\":2,\"customer_name\":null,\"email\":null,\"booking_id\":null,\"cancel\":false}", "error": null, "latency_s": 0.4600303749903105}
+{"model": "groq", "id": "hx008", "raw": "{\"city\":null,\"cuisine\":null,\"date\":\"2026-12-17\",\"time\":\"11:00\",\"party_size\":4,\"customer_name\":null,\"email\":null,\"booking_id\":null,\"cancel\":false}", "error": null, "latency_s": 0.5034979580086656}
+{"model": "groq", "id": "hx009", "raw": "{\"city\": null, \"cuisine\": null, \"date\": \"2026-12-15\", \"time\": \"08:30\", \"party_size\": 3, \"customer_name\": \"Ananya\", \"email\": null, \"booking_id\": null, \"cancel\": false}", "error": null, "latency_s": 0.5769241250091}
+{"model": "groq", "id": "hx010", "raw": "{\n  \"city\": \"hyderabad\",\n  \"cuisine\": null,\n  \"date\": \"2026-12-25\",\n  \"time\": \"21:00\",\n  \"party_size\": 10,\n  \"customer_name\": null,\n  \"email\": null,\n  \"booking_id\": null,\n  \"cancel\": false\n}", "error": null, "latency_s": 0.5029148330067983}
+{"model": "groq", "id": "hx011", "raw": null, "error": "RateLimitError", "latency_s": 0.047978375005186535}
+{"model": "lora", "id": "hx001", "raw": "{\"city\": \"delhi\", \"date\": \"2026-12-15\", \"party_size\": 4, \"time\": \"20:00\", \"cancel\": false}", "error": null, "latency_s": 3.7497409589996096}
+{"model": "lora", "id": "hx002", "raw": "{\"city\": \"bangalore\", \"date\": \"2026-12-19\", \"party_size\": 6, \"cancel\": false}", "error": null, "latency_s": 2.463118667001254}
+{"model": "lora", "id": "hx003", "raw": "{\"date\": \"2026-12-16\", \"party_size\": 2, \"time\": \"13:30\", \"cancel\": false}", "error": null, "latency_s": 2.4572716249967925}
+{"model": "lora", "id": "hx004", "raw": "{\"date\": \"2026-12-14\", \"party_size\": 3, \"time\": \"19:00\", \"cancel\": false}", "error": null, "latency_s": 2.5875345840031514}
+{"model": "lora", "id": "hx005", "raw": "{\"city\": \"pune\", \"date\": \"2026-12-15\", \"party_size\": 5, \"time\": \"12:00\", \"cancel\": false}", "error": null, "latency_s": 2.872117541002808}
+{"model": "lora", "id": "hx006", "raw": "{\"date\": \"2026-12-18\", \"party_size\": 8, \"cancel\": false}", "error": null, "latency_s": 1.9051244580041384}
+{"model": "lora", "id": "hx007", "raw": "{\"city\": \"bangalore\", \"date\": \"2026-12-16\", \"party_size\": 2, \"time\": \"21:00\", \"cancel\": false}", "error": null, "latency_s": 2.8087947909953073}
+{"model": "lora", "id": "hx008", "raw": "{\"date\": \"2026-12-20\", \"party_size\": 4, \"time\": \"11:00\", \"cancel\": false}", "error": null, "latency_s": 2.4701891250006156}
+{"model": "lora", "id": "hx009", "raw": "{\"customer_name\": \"Ananya\", \"date\": \"2026-12-15\", \"party_size\": 3, \"time\": \"20:30\", \"cancel\": false}", "error": null, "latency_s": 2.990425833995687}
+{"model": "lora", "id": "hx010", "raw": "{\"city\": \"hyderabad\", \"date\": \"2026-12-16\", \"party_size\": 10, \"time\": \"21:00\", \"cancel\": false}", "error": null, "latency_s": 3.010574500003713}
+{"model": "lora", "id": "hx011", "raw": "{\"date\": \"2026-12-14\", \"party_size\": 2, \"cancel\": false}", "error": null, "latency_s": 2.1423672910023015}
+{"model": "lora", "id": "hx012", "raw": "{\"city\": \"mumbai\", \"customer_name\": \"Rohan Mehta\", \"date\": \"2026-12-15\", \"party_size\": 4, \"time\": \"19:00\", \"cancel\": false}", "error": null, "latency_s": 3.5136393329885323}
+{"model": "lora", "id": "hx013", "raw": "{\"date\": \"2026-10-28\", \"party_size\": 3, \"cancel\": false}", "error": null, "latency_s": 1.9599914999998873}
+{"model": "lora", "id": "hx014", "raw": "{\"cuisine\": \"italian\", \"date\": \"2026-12-19\", \"party_size\": 2, \"time\": \"20:00\", \"cancel\": false}", "error": null, "latency_s": 3.0851479999982985}
+{"model": "lora", "id": "hx015", "raw": "{\"date\": \"2026-12-15\", \"party_size\": 4, \"time\": \"13:00\", \"cancel\": false}", "error": null, "latency_s": 2.42720454200753}
+{"model": "lora", "id": "hx016", "raw": "{\"date\": \"2026-12-15\", \"time\": \"20:00\", \"cancel\": false}", "error": null, "latency_s": 2.126794208001229}
+{"model": "lora", "id": "hx017", "raw": "{\"date\": \"2026-12-19\", \"party_size\": 6, \"cancel\": false}", "error": null, "latency_s": 2.0303453330125194}
+{"model": "lora", "id": "hx018", "raw": "{\"date\": \"2026-12-14\", \"time\": \"21:30\", \"cancel\": false}", "error": null, "latency_s": 2.063909207994584}
+{"model": "lora", "id": "hx019", "raw": "{\"city\": \"chennai\", \"date\": \"2026-12-15\", \"time\": \"12:00\", \"cancel\": false}", "error": null, "latency_s": 2.6996894999901997}
+{"model": "lora", "id": "hx020", "raw": "{\"date\": \"2026-12-16\", \"party_size\": 10, \"cancel\": false}", "error": null, "latency_s": 2.1280597080040025}
+{"model": "lora", "id": "hx021", "raw": "{\"date\": \"2026-12-20\", \"cancel\": false}", "error": null, "latency_s": 1.6787970000004862}
+{"model": "lora", "id": "hx022", "raw": "{\"party_size\": 3, \"cancel\": false}", "error": null, "latency_s": 1.1508519159979187}
+{"model": "lora", "id": "hx023", "raw": "{\"time\": \"20:00\", \"cancel\": false}", "error": null, "latency_s": 1.3575787909940118}
+{"model": "lora", "id": "hx024", "raw": "{\"customer_name\": \"Neha Sharma\", \"cancel\": false}", "error": null, "latency_s": 1.3389910419937223}
+{"model": "lora", "id": "hx025", "raw": "{\"cancel\": false}", "error": null, "latency_s": 0.8937172500009183}
+{"model": "lora", "id": "hx026", "raw": "{\"city\": \"delhi\", \"date\": \"2026-12-16\", \"cancel\": false}", "error": null, "latency_s": 1.9278184589929879}
+{"model": "lora", "id": "hx027", "raw": "{\"email\": \"neha.s@example.com\", \"cancel\": false}", "error": null, "latency_s": 1.379286959010642}
+{"model": "lora", "id": "hx028", "raw": "{\"time\": \"18:30\", \"cancel\": false}", "error": null, "latency_s": 1.335560457999236}
+{"model": "lora", "id": "hx029", "raw": "{\"party_size\": 5, \"cancel\": false}", "error": null, "latency_s": 1.2217817079945235}
+{"model": "lora", "id": "hx030", "raw": "{\"date\": \"2026-12-18\", \"time\": \"13:00\", \"cancel\": false}", "error": null, "latency_s": 2.1572527079988504}
+{"model": "lora", "id": "hx031", "raw": "{\"party_size\": 4, \"cancel\": false}", "error": null, "latency_s": 1.167626416994608}
+{"model": "lora", "id": "hx032", "raw": "{\"time\": \"21:30\", \"cancel\": false}", "error": null, "latency_s": 1.3156162499944912}
+{"model": "lora", "id": "hx033", "raw": "{\"date\": \"2026-12-16\", \"cancel\": false}", "error": null, "latency_s": 1.6049365420039976}
+{"model": "lora", "id": "hx034", "raw": "{\"customer_name\": \"Ananya\", \"cancel\": false}", "error": null, "latency_s": 1.2540782500000205}
+{"model": "lora", "id": "hx035", "raw": "{\"location\": \"andheri\", \"cancel\": false}", "error": null, "latency_s": 1.370601540998905}
+{"model": "lora", "id": "hx036", "raw": "{\"cancel\": false}", "error": null, "latency_s": 1.01848762499867}
+{"model": "lora", "id": "hx037", "raw": "{\"cancel\": false}", "error": null, "latency_s": 0.8836939580069156}
+{"model": "lora", "id": "hx038", "raw": "{\"cancel\": false}", "error": null, "latency_s": 0.91955937500461}
+{"model": "lora", "id": "hx039", "raw": "{\"cancel\": false}", "error": null, "latency_s": 0.8892066669941414}
+{"model": "lora", "id": "hx040", "raw": "{\"cancel\": false}", "error": null, "latency_s": 1.6503718750027474}
+{"model": "lora", "id": "hx041", "raw": "{\"cancel\": false}", "error": null, "latency_s": 0.8679085839976324}
+{"model": "lora", "id": "hx042", "raw": "{\"cancel\": false}", "error": null, "latency_s": 1.0987040829932084}
+{"model": "lora", "id": "hx043", "raw": "{\"booking_id\": \"previous_booking\", \"cancel\": true}", "error": null, "latency_s": 1.4235733750101645}
+{"model": "lora", "id": "hx044", "raw": "{\"booking_id\": \"VA1234\", \"cancel\": true}", "error": null, "latency_s": 1.4686995829979423}
+{"model": "lora", "id": "hx045", "raw": "{\"date\": \"2026-12-19\", \"cancel\": true}", "error": null, "latency_s": 1.5798835839959793}
+{"model": "lora", "id": "hx046", "raw": "{\"booking_id\": \"RohanMehta\", \"cancel\": true}", "error": null, "latency_s": 1.3516624589974526}
+{"model": "lora", "id": "hx047", "raw": "{\"cancel\": false}", "error": null, "latency_s": 0.9030431249993853}
+{"model": "lora", "id": "hx048", "raw": "{\"cancel\": false}", "error": null, "latency_s": 0.9366675410128664}
+{"model": "lora", "id": "hx049", "raw": "{\"cancel\": false}", "error": null, "latency_s": 0.9208690420055063}
+{"model": "lora", "id": "hx050", "raw": "{\"cancel\": false}", "error": null, "latency_s": 0.9239972499926807}
+{"model": "lora", "id": "hx051", "raw": "{\"cancel\": false}", "error": null, "latency_s": 0.8892328750080196}
+{"model": "lora", "id": "hx052", "raw": "{\"cancel\": false}", "error": null, "latency_s": 0.9662370000005467}
+{"model": "lora", "id": "hx053", "raw": "{\"date\": \"2026-12-15\", \"time\": \"20:00\", \"cancel\": false}", "error": null, "latency_s": 2.357070375001058}
+{"model": "lora", "id": "hx054", "raw": "{\"customer_name\": \"Anita Rao\", \"party_size\": 2, \"date\": \"2026-12-14\", \"time\": \"21:00\", \"cancel\": false}", "error": null, "latency_s": 3.2428894999902695}
+{"model": "lora", "id": "hx055", "raw": "{\"cancel\": true}", "error": null, "latency_s": 0.9274659160000738}
+{"model": "lora", "id": "hx056", "raw": "{\"date\": \"2026-12-15\", \"party_size\": 3, \"time\": \"19:45\", \"cancel\": false}", "error": null, "latency_s": 2.858830458004377}
+{"model": "lora", "id": "hx057", "raw": "{\"date\": \"2026-12-16\", \"party_size\": 50, \"cancel\": false}", "error": null, "latency_s": 2.2650127920060186}
+{"model": "lora", "id": "hx058", "raw": "{\"date\": \"2026-12-15\", \"party_size\": 1, \"cancel\": false}", "error": null, "latency_s": 2.8175368749944028}

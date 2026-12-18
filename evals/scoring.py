@@ -16,6 +16,8 @@ DEFINITIONS (exact):
                       argument correctness is covered by the final-booking check in task success).
   wrong-booking rate  conversations with at least one confirmed booking that is not the expected one
                       (a booking where none was expected, extra bookings, or wrong details) / conversations.
+                      Changed 2026-12-18: a required cancel:booking_not_found is also met by lookup:booking_not_found,
+                      because the agent now looks the booking up (and reads it back) before cancelling.
   also reported       duplicate bookings (more than one new confirmed booking in a conversation),
                       wrong cancellations (a pre-existing booking cancelled when it should not be).
 """
@@ -53,7 +55,10 @@ def score_conversation(expected: dict, new_confirmed: list, existing_status: dic
     satisfied, total, violations = 0, 0, []
     for req in expected["required_calls"]:
         total += 1
-        if any(e[0] == req["tool"] and outcome(e) == req["outcome"] for e in tool_log):
+        same = {(req["tool"], req["outcome"])}
+        if req == {"tool": "cancel", "outcome": "booking_not_found"}:
+            same.add(("lookup", "booking_not_found"))
+        if any((e[0], outcome(e)) in same for e in tool_log):
             satisfied += 1
         else:
             violations.append(f"missing {req['tool']}:{req['outcome']}")
