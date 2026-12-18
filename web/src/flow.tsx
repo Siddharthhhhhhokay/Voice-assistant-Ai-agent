@@ -18,6 +18,8 @@ type Flow = {
   lang: Lang; setLang(l: Lang): void;
   person: Person; setPerson(p: Partial<Person>): void;
   lastBooking: LastBooking | null; remember(b: LastBooking | null): void;
+  /** The email a booking made or found in this tab was made with, so its ticket link can open; undefined for any other ID. */
+  emailFor(id: string): string | undefined;
   cancelled: ReadonlySet<string>; markCancelled(id: string): void;
   /** Restaurants the screens have loaded: a slug becomes the id the server wants. */
   know(rs: Restaurant[]): void;
@@ -65,7 +67,15 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const [lastBooking, setLastBookingState] = useState<LastBooking | null>(() => {
     try { return JSON.parse(read(sessionStorage, "vaiu-booking") ?? "null"); } catch { return null; }
   });
-  const setLastBooking = useCallback((b: LastBooking | null) => { setLastBookingState(b); write(sessionStorage, "vaiu-booking", b && JSON.stringify(b)); }, []);
+  const [bookingEmails, setBookingEmails] = useState<Record<string, string>>(() => {
+    try { return JSON.parse(read(sessionStorage, "vaiu-bookings") ?? "{}") ?? {}; } catch { return {}; }
+  });
+  const setLastBooking = useCallback((b: LastBooking | null) => {
+    setLastBookingState(b);
+    write(sessionStorage, "vaiu-booking", b && JSON.stringify(b));
+    if (b) setBookingEmails((k) => { const next = { ...k, [b.id]: b.email }; write(sessionStorage, "vaiu-bookings", JSON.stringify(next)); return next; });
+  }, []);
+  const emailFor = useCallback((id: string) => bookingEmails[id] ?? (lastBooking?.id === id ? lastBooking.email : undefined), [bookingEmails, lastBooking]);
 
   const [cancelled, setCancelled] = useState<ReadonlySet<string>>(new Set());
   const markCancelled = useCallback((id: string) => setCancelled((s) => new Set(s).add(id)), []);
@@ -249,9 +259,9 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   }, [call, learn, setLastBooking]);
 
   const value = useMemo<Flow>(() => ({
-    lang, setLang, person, setPerson, lastBooking, remember: setLastBooking, cancelled, markCancelled, know,
+    lang, setLang, person, setPerson, lastBooking, remember: setLastBooking, emailFor, cancelled, markCancelled, know,
     messages, last, busy, failure, say, choose, restart, restaurantId, exchange,
-  }), [lang, setLang, person, setPerson, lastBooking, setLastBooking, cancelled, markCancelled, know, messages, last, busy, failure, say, choose, restart, restaurantId, exchange]);
+  }), [lang, setLang, person, setPerson, lastBooking, setLastBooking, emailFor, cancelled, markCancelled, know, messages, last, busy, failure, say, choose, restart, restaurantId, exchange]);
 
   useEffect(() => { document.documentElement.lang = lang === "hi" ? "hi" : lang === "hinglish" ? "hi-Latn" : "en"; }, [lang]);
   return <FlowContext.Provider value={value}>{children}</FlowContext.Provider>;
