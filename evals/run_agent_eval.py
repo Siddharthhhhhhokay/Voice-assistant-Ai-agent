@@ -27,6 +27,16 @@ from evals.scoring import aggregate, outcome, score_conversation, __doc__ as DEF
 ROOT = os.path.dirname(os.path.abspath(__file__))
 MAX_TURNS = 14
 PROBLEMS = {"slot_full", "day_full", "outside_hours", "date_in_past"}
+# The simulated user's answer to "are you sure you want to cancel?": yes only if the conversation expects that cancellation.
+CANCEL_ANSWER = {"en": ("yes", "no"), "hi": ("हाँ", "नहीं"), "hinglish": ("haan", "nahi")}
+
+
+def uniform_hours():
+    """Eval mode: every restaurant takes bookings 12:00-23:00, as when the conversation sets were written (2026-12-14).
+    The per-restaurant hours added on 2026-12-18 are app data; without this, old and new code would be judged on different rules."""
+    from backend.booking import seed
+    for d in getattr(seed, "DETAILS", {}).values():
+        d["hours"] = ("12:00", "23:00")
 
 
 def seed_store(store, conv):
@@ -82,6 +92,9 @@ def run_conversation(conv, extractor_factory, today):
             if confirm_i >= len(conv["on_confirm"]):
                 break  # the user goes quiet
             msg, confirm_i = sub(conv["on_confirm"][confirm_i]), confirm_i + 1
+        elif out["asking"] == "cancel_confirm":
+            yes, no = CANCEL_ANSWER.get(conv["language"], CANCEL_ANSWER["en"])
+            msg = yes if conv["expected"]["final_cancelled"] else no
         else:
             slot = out["asking"] or ""
             if any(outcome(t) in PROBLEMS for t in out["tool_log"]):  # agent just said full / bad time / past date
@@ -128,7 +141,10 @@ def main():
     ap.add_argument("--ids-from", default=None, help="a saved result file; run exactly its completed_ids (for same-ids comparisons)")
     ap.add_argument("--conversations", default="conversations", help="folder under evals/ holding en.json, hi.json, hinglish.json")
     ap.add_argument("--data-note", default="SIMULATED. Template-generated from hand-written phrase banks by a rule-based user model; no real users or speech.")
+    ap.add_argument("--app-hours", action="store_true", help="use the per-restaurant hours of the app instead of the eval's uniform 12:00-23:00")
     args = ap.parse_args()
+    if not args.app_hours:
+        uniform_hours()
     today_d = date(2026, 12, 14)
     today = lambda: today_d  # noqa: E731
     convs = []
@@ -211,7 +227,8 @@ def main():
                              "llm_calls": {"llm_used": llm_used, "fallbacks_by_error_type": dict(fallback)} if args.extractor != "rules" else None},
         "data": {"conversations": len(results), "per_language": {l: by_lang[l]["conversations"] for l in by_lang},
                  "kind": args.data_note, "folder": f"evals/{args.conversations}",
-                 "fixed_today": "2026-12-14", "store": "in-memory SQLite per conversation (not the production database)",
+                 "fixed_today": "2026-12-14", "hours": "per-restaurant app hours" if args.app_hours else "uniform 12:00-23:00 (eval mode)",
+                 "cancel_confirm_answer": "yes only if the conversation expects the cancellation, else no, in its language", "store": "in-memory SQLite per conversation (not the production database)",
                  "authorship_caveat": "The same model (Claude) wrote the agent, the scenarios and the scorer, so scores are likely optimistic."},
         "definitions": DEFINITIONS.strip(),
         "overall": aggregate(results), "per_language": by_lang,

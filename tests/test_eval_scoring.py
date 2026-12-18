@@ -141,3 +141,12 @@ def test_a_broken_agent_would_be_caught(monkeypatch):
     conv = next(c for c in _conversations() if c["scenario"] == "never_confirms")
     res = run_conversation(conv, lambda t: RuleExtractor(t), today)
     assert not res["success"] and res["wrong_booking"]
+
+
+def test_wrong_email_cancel_is_met_by_a_failed_lookup_but_nothing_else():
+    exp = {"final_booking": None, "final_cancelled": [], "must_remain_confirmed": ["B1"],
+           "required_calls": [{"tool": "cancel", "outcome": "booking_not_found"}], "forbidden_calls": []}
+    met = score_conversation(exp, [], {"B1": "confirmed"}, [("lookup", False, "booking_not_found")])
+    assert met["constraints_satisfied"] == 1 and met["success"]
+    other = score_conversation(exp, [], {"B1": "confirmed"}, [("lookup", True, None)])
+    assert other["constraints_satisfied"] == 0
