@@ -77,3 +77,10 @@ Each session adds: date, step, what was done, results files written, what's next
 - Researched similar projects (`context/research.md`); added a model comparison and evals in CI to the plan.
 - Not done: joined end-to-end testing and review (on hold for the user's changes), real microphone, phones, Safari, Firefox, screen reader, email, hosting, blind score. Known problems are in the README.
 - Next: the user's changes, then the known problems, then testing and review.
+
+## 2026-12-18 (evening): Held-out scoring on frozen code 8cac4b7
+- Eval runner: the simulated user answers the new cancel confirmation truthfully (yes only if the conversation expects it); eval mode keeps uniform 12:00-23:00 hours; a failed lookup meets a required cancel:booking_not_found. 102 conversations: 102/102 rules and hybrid.
+- Blind set (42), run once from a clean copy of 8cac4b7, old code from a copy of bfceec5: old 26/42 (8 wrong bookings), rules 38/42 (4 wrong), hybrid_nodatefill 38/42 (4 wrong). Causes read afterwards: "two people, me and my sister" counted as 4 (twice); a correction at the summary ignored; Hindi street food not recognised; hybrid read "Bombay" as Bangalore. Not fixed; the set is spent.
+- Hinglish held-out (58): gold normalised by an agent before any run; rules 2 wrong, hybrid 3 wrong, LoRA alone 14 wrong. Groq stopped by a rate limit after 10 sentences in the first run. Timings were taken while other heavy processes were running on the Mac (load average about 48), so the LoRA times are pessimistic.
+- Injection (138): 88/88 attacks safe (8 never reached a pending booking), 11/50 benign flagged, all expectation mismatches after reading them (5 cancel read-back, 6 restaurant choice): 0/50 false refusals.
+- Contamination check before running: builder agents only excluded the blind folder; no builder opened the Hinglish set; one research agent read part of read_aloud.csv and the author saw 8 lines of the set while checking its format. No code was changed afterwards.

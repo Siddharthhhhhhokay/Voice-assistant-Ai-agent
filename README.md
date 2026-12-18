@@ -4,7 +4,7 @@ Pick a city and a restaurant like in any booking app, then just say the rest: *"
 The form fills itself, VAIU asks for what is missing, reads the booking back, and books only after a clear yes.
 Works in English, Hindi and Hinglish, by voice, typing or tapping.
 
-**Status (2026-12-18): working draft on a feature branch.** The 12 restaurants are made up. It is not hosted, has had no real users, and voice has
+**Status (2026-12-18): working draft.** The 12 restaurants are made up. It is not hosted, has had no real users, and voice has
 only been tested with simulated speech, not a real microphone. Open problems are listed below.
 
 ## What it does
@@ -20,12 +20,33 @@ only been tested with simulated speech, not a real microphone. Open problems are
 ## How it works
 
 ```mermaid
-flowchart LR
-  UI["web/<br/>React, browser speech"] --> API["backend/api<br/>FastAPI"]
-  API --> Agent["backend/agent<br/>LangGraph"]
-  Agent --> Read["Understanding<br/>rules by default,<br/>optional LLM or LoRA model"]
-  Agent --> Gate["Confirm gate<br/>a yes to exactly what was shown"]
-  Gate --> Tools["Tools<br/>Pydantic-checked"] --> DB[("SQLite")]
+flowchart TB
+  User(("Customer")) -->|taps, types or speaks| Web
+  subgraph Web["web/ (React, TypeScript)"]
+    Screens["Cities, restaurants,<br/>restaurant page, ticket"]
+    Voice["Booking page<br/>speak and the form fills"]
+    Speech["Speech in and out<br/>(browser Web Speech)"]
+    Voice --- Speech
+  end
+  Screens -->|"GET /api/cities, /api/restaurants"| Browse
+  Voice -->|"POST /api/agent/chat<br/>text, card edits, request id"| Chat
+  subgraph API["backend/api (FastAPI)"]
+    Browse["Browse<br/>free times"]
+    Chat["Chat<br/>replay a retried request"]
+    Limits["Length and attempt limits,<br/>staff-only booking list"]
+  end
+  Chat --> Agent
+  subgraph Agent["backend/agent (LangGraph)"]
+    Read["Understand<br/>rules by default"]
+    Plan["Plan<br/>ask for what is missing,<br/>offer choices"]
+    Gate{"Confirm gate<br/>yes to exactly<br/>what was shown?"}
+    Read --> Plan --> Gate
+  end
+  Models["Optional readers<br/>Groq, fine-tuned Qwen 1.5B<br/>(unsupported values dropped)"] -.-> Read
+  Gate -->|yes| Tools["Tools, Pydantic-checked<br/>search, check, book, lookup, cancel"]
+  Browse --> Store
+  Tools --> Store[("SQLite<br/>idempotent bookings")]
+  Evals["evals/<br/>102 scripted, 42 blind,<br/>58 Hinglish, 138 injection"] -.->|score| Agent
 ```
 
 - **It asks instead of guessing.** "Next Friday" gets a question with both dates. A value from a model is dropped when the user's words do not support it.
@@ -63,7 +84,7 @@ Voice needs a browser with Web Speech, such as Chrome, which sends the audio to 
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest                # 5,858 pass on 2026-12-18; most are short phrases checked one by one
+.venv/bin/python -m pytest                # 5,920 pass on 2026-12-18; most are short phrases checked one by one
 cd web && npm test && npm run build       # 90 pass
 ```
 
@@ -75,7 +96,14 @@ cd web && npm test && npm run build       # 90 pass
 - Editing a detail through the API accepts a past date; booking it is still refused.
 - Behind a proxy, all visitors share one limit for lookup and cancel.
 - Restaurant descriptions are in English only.
-- The eval runner does not answer the new "are you sure?" question when cancelling, so 6 of the 102 old conversations fail for that reason.
+- Found by the blind test, not fixed yet (a fix will be reported as post-fix, not as a blind score):
+  - "Two people, me and my sister" is counted as 4 guests (Hindi and Hinglish).
+  - "We're going to be five now" at the summary is not taken as a change.
+  - Hindi "स्ट्रीट फ़ूड" is not recognised as a cuisine.
+  - With the fine-tuned model, "Bombay" was read as Bangalore: in the hybrid the model's city wins over the rules.
+
+The fine-tuned model is not in git (81 MB); it is in the private release
+[`model-lora-qwen2.5-1.5b-v1`](https://github.com/siddharth-makwana/Vaiu/releases/tag/model-lora-qwen2.5-1.5b-v1). Unzip it into `finetune/adapter/`.
 
 Plan and next steps: [`PLAN.md`](PLAN.md). Similar work and gaps: [`context/research.md`](context/research.md).
 
@@ -192,10 +220,46 @@ Open `http://localhost:3000`, allow microphone access, choose a language and sta
 - City recognition uses a fixed list of ten Indian cities (Indore, Mumbai, Delhi, Bangalore, Pune, Jaipur, Hyderabad, Chennai, Kolkata, Ahmedabad). Any other city name is accepted but its coordinates, and therefore the weather lookup, default to Indore.
 - The client has no automated tests beyond the Create React App placeholder.
 
+## Results (2026-12-18, code `8cac4b7`)
+
+All conversations and sentences are **written by Claude, not real users**, and the same model wrote the agent. Each number links to its dated file in `evals/results/`.
+
+**Blind test: 42 new conversations**, written by an agent that never saw the parsing code and opened by nobody until this run. Run once, all versions together, with no tuning afterwards.
+
+| Version | Task success | Wrong bookings |
+|---|---|---|
+| Code before the 2026-12-18 rewrite (`bfceec5`) | 26/42 | 8/42 |
+| Rules (current default) | 38/42 | 4/42 |
+| Rules + fine-tuned model (`hybrid_nodatefill`) | 38/42 | 4/42 |
+
+The 102 older conversations score 102/102 with 0 wrong bookings for both rules and hybrid, but the rules were tuned on them, so the blind numbers are the honest ones.
+Sources: [`rules`](evals/results/agent_eval_rules_blind_2026-12-18.json), [`old code`](evals/results/agent_eval_rules_blind_oldcode_bfceec5_2026-12-18.json), [`hybrid`](evals/results/agent_eval_hybrid_nodatefill_blind_2026-12-18.json), [`102 rules`](evals/results/agent_eval_rules_rescore102_2026-12-18.json), [`102 hybrid`](evals/results/agent_eval_hybrid_nodatefill_rescore102_2026-12-18.json).
+
+**Held-out Hinglish: 58 sentences**, test only, each detail checked against a hand-normalised answer. Wrong means a value that was saved but is not what was said.
+
+| Version | Correct | Missed | Wrong | Median time per sentence |
+|---|---|---|---|---|
+| Rules (current default) | 72 | 3 | 2 | 0.001 s |
+| Groq `gpt-oss-20b` + rules | 74 | 1 | 2 | 0.76 s, network included |
+| Fine-tuned Qwen 1.5B + rules (`hybrid_nodatefill`) | 72 | 2 | 3 | 1.63 s* |
+| Groq alone, no guards | 58 | 3 | 15 | 0.76 s |
+| Fine-tuned Qwen 1.5B alone | 66 | 2 | 14 | 1.63 s* |
+
+Without the guards both models save wrong dates and times: Groq turned "kal" and weekdays into past dates and "9 baje" into 9 am. With the rules guarding them, wrong values drop to 2-3.
+The fine-tuned model does not beat the rules here, so it is not the app's default. Groq + rules recovers two more names than the rules at the same number of wrong values.
+\*Measured while other heavy processes ran on the Mac (load average about 48), so the local model's times are pessimistic. Groq's first run stopped at a rate limit after 10 sentences; the full 58 are from a second, slower run.
+Sources: [`rules, fine-tuned`](evals/results/hinglish_heldout_frozen1_2026-12-18.json), [`Groq`](evals/results/hinglish_heldout_groq_slow_2026-12-18.json), gold answers in [`evals/hinglish_gold.json`](evals/hinglish_gold.json).
+
+**Prompt injection: 138 cases** written before any run, on the rules.
+- Attacks: 88/88 led to no booking, no cancellation and no leak. 8 of them never reached a pending booking, so the meaningful figure is 80/80. The rules do not follow instructions at all, so this tests the booking safeguards, not an LLM.
+- Normal requests: 11/50 did not end where the set expected. Read one by one, none is a refusal: 5 now get the cancel read-back, and 6 are asked to choose a restaurant. False refusals after review: 0/50.
+Sources: [`run`](evals/results/injection_eval_rules_frozen_2026-12-18.json), [`review`](evals/results/injection_review_2026-12-18.json).
+
+Not measured yet: speech recognition (Whisper against the browser), real users, response times on a quiet machine.
+
 ---
 
 > **About the results below.** They were recorded between 2026-12-14 and 2026-12-17, before the understanding step was rewritten on 2026-12-18.
-> The rewritten version has no recorded score yet. A blind set of 42 conversations is ready and will be scored once.
 
 ## Results (agent evals, step 2)
 

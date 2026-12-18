@@ -4,10 +4,12 @@
 Screens and rules: `context/flow.md`. Sources and what they say: `context/research.md`.
 This replaces the order of the history table below. Worker agents run on Sonnet or Haiku; Fable plans and reviews.
 
-### Where it stands (2026-12-18, 3 am)
-- Draft built: the fixes of stage 0 and the screens of stage 1, with the voice booking page (`context/voice-form.md`). 5,858 backend and 90 UI tests pass.
-- On hold until the user's changes are in: testing everything joined together, review, evals in CI. Known problems are listed in `README.md`.
-- Voice tried with simulated speech only. Everything so far uses simulated users.
+### Where it stands (2026-12-18, evening)
+- Merged into `main`. Fine-tuned model in a private GitHub release.
+- Scored on code `8cac4b7` (README "Results"): blind 42 conversations 38/42 with 4 wrong bookings (old code 26/42, 8 wrong); hybrid with the fine-tuned model ties the rules on the blind set and is slightly worse on 58 held-out Hinglish sentences; injection 88/88 attacks safe, 0/50 false refusals after review.
+- **The blind set is spent.** Any fix for its failures is post-fix. A new blind set is needed for the next held-out score.
+- Decision from the Hinglish test: the fine-tuned model does not become the default (it did not beat the rules). It stays available in the evals.
+- Waiting for the user: recordings of the 58 sentences for the speech test.
 
 ### Stage 0: Make the agent trustworthy
 Fix causes, not single phrases. The rule for all of them: **if part of the sentence was not understood, ask; never save a guess.**
@@ -21,7 +23,7 @@ Fix causes, not single phrases. The rule for all of them: **if part of the sente
 - The same checks for LLM extractors and for edits made in the card.
 - Friendly dates and city names in Hindi and Hinglish replies.
 
-**Done when:** every confirmed problem has a test, the old 102 conversations still pass, and CI is green. The one blind run happens in stage 4, with all versions together, next to the code from before the fixes.
+**Done when:** every confirmed problem has a test, the old 102 conversations still pass, and CI is green. The blind run was done on 2026-12-18 (rules, hybrid and the old code together); the set is spent.
 
 **Evals in CI** (added 2026-12-18), right after the fixes, so later stages cannot break them unnoticed:
 - GitHub Actions on every push and pull request: backend tests, UI tests, type check, build, and the old 102 conversations with the rules. No keys, no network models, no real data.
