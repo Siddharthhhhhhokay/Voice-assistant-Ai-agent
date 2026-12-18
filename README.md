@@ -84,23 +84,37 @@ Voice needs a browser with Web Speech, such as Chrome, which sends the audio to 
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest                # 5,920 pass on 2026-12-18; most are short phrases checked one by one
+.venv/bin/python -m pytest                # 6,292 pass on 2026-12-18; most are short phrases checked one by one
 cd web && npm test && npm run build       # 90 pass
 ```
 
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request, with no keys and no network models, in three jobs: backend tests (Python 3.12, `requirements.txt` only, no torch), web (Node 26 LTS: `npm ci`, type check, tests, build), and the **eval gate**. The gate runs the 102 conversations in `evals/conversations` with the rules extractor into a temporary folder, then `evals/ci_gate.py` compares the result with `evals/ci_baseline.json` (102/102 success, 183/183 tool calls, 0 wrong bookings). It fails on any wrong booking, duplicate booking or wrong cancellation, or if task success or tool-call accuracy is below the baseline. The before/after table is printed in the job log and the job summary. Model-based evals and the spent blind set (`conversations_fresh`) never run in CI.
+
+Run the gate locally:
+
+```bash
+.venv/bin/python evals/run_agent_eval.py --extractor rules --out /tmp/eval   # a NEW empty folder each time (the runner never overwrites); never evals/results
+.venv/bin/python evals/ci_gate.py /tmp/eval                                   # exit 0 green, 1 red, 2 broken input
+```
+
+To change the baseline **on purpose** (a better score, or conversations added or removed): run the eval as above, check the table and the failures yourself, then
+`.venv/bin/python evals/ci_gate.py --write-baseline /tmp/eval`, and commit `evals/ci_baseline.json` in the same pull request as the change, saying why in the message. It refuses a run with wrong bookings. Never edit the file by hand and never lower it to make a red check green.
+
 ## Known problems
 
-- "No, make it five" does not change the guests, and at the summary it counts as a no. "Five people" works.
-- After a Hindi or Hinglish correction, the app does not say what it changed.
 - A time typed in the chat that is not on the half hour (8:07) gets around the limit of 5 bookings per slot.
 - Editing a detail through the API accepts a past date; booking it is still refused.
 - Behind a proxy, all visitors share one limit for lookup and cancel.
 - Restaurant descriptions are in English only.
-- Found by the blind test, not fixed yet (a fix will be reported as post-fix, not as a blind score):
-  - "Two people, me and my sister" is counted as 4 guests (Hindi and Hinglish).
-  - "We're going to be five now" at the summary is not taken as a change.
-  - Hindi "स्ट्रीट फ़ूड" is not recognised as a cuisine.
-  - With the fine-tuned model, "Bombay" was read as Bangalore: in the hybrid the model's city wins over the rules.
+- Found by the blind test and fixed afterwards (2026-12-18, tests in `tests/test_postfix_2026_12_18.py`). These are post-fix results, not a blind score, because the set was already spent and the fixes were written after reading its failures:
+  - "Two people, me and my sister" counted 4: a stated total that the list adds up to is now the party; a total and a list that disagree ("3 people, me and my wife") are asked about.
+  - "We're going to be five now" at the summary was ignored: it is now a change.
+  - "No, make it five" at the summary was a decline: a bare number is read as guests when it cannot be a time on the restaurant's grid (or names people), and as a time when it cannot be guests. When it can be both ("5 guests or 5:00 pm?") the agent asks, withdraws the summary and books nothing until a new summary gets a yes.
+  - After a correction at the summary the reply says what changed in the user's language ("Okay, 5 guests." / "ठीक है, 5 लोग।" / "Theek hai, 5 log.") before the new summary.
+  - Hindi "स्ट्रीट फ़ूड" (and every other seed cuisine in Devanagari, with or without the nukta) is recognised.
+  - With the fine-tuned model, "Bombay" was read as Bangalore: in the hybrid the rules' city (and cuisine) now win, and the model's value is used only when the text supports it. The Groq extractor still lets a model value override the rules for city, cuisine and name; not changed.
 
 The fine-tuned model is not in git (81 MB); it is in the private release
 [`model-lora-qwen2.5-1.5b-v1`](https://github.com/siddharth-makwana/Vaiu/releases/tag/model-lora-qwen2.5-1.5b-v1). Unzip it into `finetune/adapter/`.
@@ -233,6 +247,7 @@ All conversations and sentences are **written by Claude, not real users**, and t
 | Rules + fine-tuned model (`hybrid_nodatefill`) | 38/42 | 4/42 |
 
 The 102 older conversations score 102/102 with 0 wrong bookings for both rules and hybrid, but the rules were tuned on them, so the blind numbers are the honest ones.
+After this run the causes of the 4 rule failures were fixed (commit `2e49993`): the same 42 now give 42/42 with 0 wrong bookings ([`post-fix`](evals/results/agent_eval_rules_postfix_2026-12-18.json)). That is a regression check, not a blind score, because the fixes were written after reading the failures.
 Sources: [`rules`](evals/results/agent_eval_rules_blind_2026-12-18.json), [`old code`](evals/results/agent_eval_rules_blind_oldcode_bfceec5_2026-12-18.json), [`hybrid`](evals/results/agent_eval_hybrid_nodatefill_blind_2026-12-18.json), [`102 rules`](evals/results/agent_eval_rules_rescore102_2026-12-18.json), [`102 hybrid`](evals/results/agent_eval_hybrid_nodatefill_rescore102_2026-12-18.json).
 
 **Held-out Hinglish: 58 sentences**, test only, each detail checked against a hand-normalised answer. Wrong means a value that was saved but is not what was said.
