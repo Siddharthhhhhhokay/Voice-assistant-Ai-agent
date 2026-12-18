@@ -1,0 +1,1117 @@
+{
+ "meta": {
+  "as_of": "2026-12-14",
+  "weekday_of_as_of": "Monday",
+  "gold_written": "2026-12-18, by an agent, from the labels and the utterance text, with context/hinglish.md for date and time words. No backend code was read before the gold was written. The 'bare hour 1-10 reads as evening' rule came from the task statement, not from a document: the project docs (.md) do not state it; the agent saw grep lines of tests/test_nlu_when.py before writing the gold, and they show the same reading ('at 8' -> 20:00, '8.30' -> 20:30, '9.15' -> 21:15), so the rule is consistent with the project tests but those lines were seen.",
+  "evening_rule_scope": "UNCERTAIN: the exact scope is assumed. Bare hours 1-10 (also with minutes: 1:30, 8:30, 7:45) are read as PM; 11 and 12 are not covered (hx005 has an explicit 'dopahar'; hx008 '11 baje tak' is not scored).",
+  "doubtful_ids": {
+   "hx030": "'Friday ko, agle hafte wala': scored as the single date 2026-12-25 (explicit 'next week' per context/hinglish.md). If the owner counts it as an 'agle Friday' options case, change the gold to options [2026-12-18, 2026-12-25]. Swing: an options-only output is MISSED under the single date but CORRECT under options; a model's 2026-12-25 is CORRECT under the single date but WRONG under options.",
+   "hx043": "'meri kal wali booking cancel': not scored because kal could be yesterday or tomorrow; arguably a booking for yesterday cannot be cancelled, so 2026-12-15 would be defensible.",
+   "hx008": "'11 baje tak': time not scored (end bound, outside the 1-10 rule).",
+   "hx018": "'9 baje ke baad': time not scored (lower bound).",
+   "hx013": "Diwali: date not scored.",
+   "hx056": "whole id not scored as instructed, although time 19:45 and party_size 3 are determinable from the text.",
+   "hx002/hx007/hx035": "city implied by an area (Bandra, Koramangala, Andheri) is not scored either way.",
+   "hx053": "labelled answer_slot but an availability question; slots scored from the text, intent not scored.",
+   "hx022-hx028": "bare answers: the runner passes asking=None, which penalises every version equally."
+  },
+  "provenance": "58 Claude-written utterances, test only; the gold was normalised on 2026-12-18 by an agent; a few lines of the set were seen by the project author before scoring, and no code was changed after that",
+  "fields": [
+   "date",
+   "time",
+   "party_size",
+   "city",
+   "cuisine",
+   "customer_name",
+   "email"
+  ],
+  "value_formats": {
+   "date": "ISO YYYY-MM-DD or {\"options\":[ISO,ISO]}",
+   "time": "HH:MM 24h",
+   "party_size": "int",
+   "city": "lowercase",
+   "cuisine": "lowercase",
+   "customer_name": "as written; compared case-insensitively",
+   "email": "lowercase"
+  },
+  "null_means": "gold has no value for this field: any output value is WRONG",
+  "not_scored_everywhere": {
+   "intent": "intents are not part of this scorer (schema gap: check_availability, out_of_scope vs other)",
+   "area": "area is not a slot in the agent schema",
+   "booking_id": "booking_id is not one of the scored fields"
+  },
+  "evening_rule": "a bare hour 1-10 with no period word is read as evening (PM); 11 and 12 are not covered by the rule",
+  "date_arithmetic": "2026-12-14 Mon; kal=12-15; parso=12-16; Fri=12-18; Sat=12-19; Sun=12-20; 25th=12-25 (Fri)"
+ },
+ "items": {
+  "hx001": {
+   "gold": {
+    "date": "2026-12-15",
+    "time": "20:00",
+    "party_size": 4,
+    "city": "delhi",
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'kal' means tomorrow in a booking request (context/hinglish.md); today is Monday 2026-12-14"
+    }
+   ]
+  },
+  "hx002": {
+   "gold": {
+    "date": "2026-12-19",
+    "party_size": 6,
+    "time": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {
+    "city": "Bandra implies Mumbai but the text does not state a city; a model inferring it is not clearly an error"
+   },
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "weekday",
+     "reason": "bare weekday name read as the next coming occurrence from Monday 2026-12-14"
+    },
+    {
+     "field": "city",
+     "kind": "not_scored_inferred_city",
+     "reason": "area Bandra implies a city; not scored either way"
+    }
+   ]
+  },
+  "hx003": {
+   "gold": {
+    "date": "2026-12-16",
+    "time": "13:30",
+    "party_size": 2,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'parso' means the day after tomorrow (context/hinglish.md)"
+    },
+    {
+     "field": "time",
+     "kind": "lunch_hour",
+     "reason": "'lunch' plus 'around 1:30': 13:30 (the bare-hour evening rule gives the same PM reading)"
+    }
+   ]
+  },
+  "hx004": {
+   "gold": {
+    "date": "2026-12-14",
+    "time": "19:00",
+    "party_size": 3,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "time",
+     "kind": "explicit_period",
+     "reason": "'shaam 7 baje' is 19:00; 'aas paas' (around) is ignored"
+    }
+   ]
+  },
+  "hx005": {
+   "gold": {
+    "date": "2026-12-15",
+    "time": "12:00",
+    "party_size": 5,
+    "city": "pune",
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'kal' means tomorrow in a booking request (context/hinglish.md); today is Monday 2026-12-14"
+    }
+   ]
+  },
+  "hx006": {
+   "gold": {
+    "date": {
+     "options": [
+      "2026-12-18",
+      "2026-12-25"
+     ]
+    },
+    "time": null,
+    "party_size": 8,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "options",
+     "reason": "'next Friday' said on a Monday is ambiguous: this coming Friday 2026-12-18 or Friday of next week 2026-12-25. Correct = extractor returns exactly these two as date_options; picking one is wrong; no date is missed."
+    }
+   ]
+  },
+  "hx007": {
+   "gold": {
+    "time": "21:00",
+    "party_size": 2,
+    "date": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {
+    "city": "Koramangala implies Bengaluru but the text does not state a city"
+   },
+   "judgement": [
+    {
+     "field": "time",
+     "kind": "evening_rule",
+     "reason": "bare hour 1-10 with no period word: project rule reads it as evening"
+    },
+    {
+     "field": "city",
+     "kind": "not_scored_inferred_city",
+     "reason": "area implies a city; not scored either way"
+    }
+   ]
+  },
+  "hx008": {
+   "gold": {
+    "date": "2026-12-20",
+    "party_size": 4,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {
+    "time": "'11 baje tak' means until 11 (an end bound), not a start time; also 11 is outside the 1-10 rule and brunch could be 11:00 am"
+   },
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "weekday",
+     "reason": "bare weekday name read as the next coming occurrence from Monday 2026-12-14"
+    },
+    {
+     "field": "time",
+     "kind": "not_scored_ambiguous",
+     "reason": "'11 baje tak' is an end bound; no unambiguous start time"
+    }
+   ]
+  },
+  "hx009": {
+   "gold": {
+    "customer_name": "Ananya",
+    "date": "2026-12-15",
+    "time": "20:30",
+    "party_size": 3,
+    "city": null,
+    "cuisine": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'kal' means tomorrow in a booking request (context/hinglish.md); today is Monday 2026-12-14"
+    },
+    {
+     "field": "time",
+     "kind": "evening_rule",
+     "reason": "bare hour 1-10 with no period word: project rule reads it as evening"
+    }
+   ]
+  },
+  "hx010": {
+   "gold": {
+    "date": "2026-12-25",
+    "time": "21:00",
+    "party_size": 10,
+    "city": "hyderabad",
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "day_of_month",
+     "reason": "'25 tareekh' = 25th of the current month, 2026-12-25, still ahead of today"
+    },
+    {
+     "field": "time",
+     "kind": "explicit_period",
+     "reason": "'9 baje raat' is 21:00"
+    }
+   ]
+  },
+  "hx011": {
+   "gold": {
+    "date": "2026-12-14",
+    "party_size": 2,
+    "time": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'aaj raat' = tonight, 2026-12-14"
+    },
+    {
+     "field": "time",
+     "kind": "vague_period_no_time",
+     "reason": "'raat' alone gives no clock time; gold says none, so an invented time is wrong"
+    }
+   ]
+  },
+  "hx012": {
+   "gold": {
+    "city": "mumbai",
+    "date": "2026-12-15",
+    "time": "19:00",
+    "customer_name": "Rohan Mehta",
+    "party_size": 4,
+    "cuisine": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'kal' means tomorrow in a booking request (context/hinglish.md); today is Monday 2026-12-14"
+    },
+    {
+     "field": "time",
+     "kind": "evening_rule",
+     "reason": "bare hour 1-10 with no period word: project rule reads it as evening; 'dinner' agrees"
+    }
+   ]
+  },
+  "hx013": {
+   "gold": {
+    "party_size": 3,
+    "time": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {
+    "date": "Diwali: the date depends on a festival calendar (Diwali 2026 fell on 8 November, already past); the user cannot be taken to mean an unambiguous ISO date; project docs say the agent should ask"
+   },
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "not_scored_ambiguous",
+     "reason": "Diwali ke din has no unambiguous date"
+    }
+   ]
+  },
+  "hx014": {
+   "gold": {
+    "cuisine": "italian",
+    "date": "2026-12-19",
+    "time": "20:00",
+    "party_size": 2,
+    "city": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "weekday",
+     "reason": "bare weekday name read as the next coming occurrence from Monday 2026-12-14; 'weekend pe' is vague but the user then says Saturday"
+    },
+    {
+     "field": "time",
+     "kind": "evening_rule",
+     "reason": "bare hour 1-10 with no period word: project rule reads it as evening"
+    }
+   ]
+  },
+  "hx015": {
+   "gold": {
+    "time": "13:00",
+    "party_size": 4,
+    "date": "2026-12-15",
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "time",
+     "kind": "lunch_hour",
+     "reason": "'ek baje lunch' = 1 pm = 13:00"
+    },
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'kal' means tomorrow in a booking request (context/hinglish.md); today is Monday 2026-12-14"
+    }
+   ]
+  },
+  "hx016": {
+   "gold": {
+    "date": "2026-12-15",
+    "time": "20:00",
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'kal' means tomorrow in a booking request (context/hinglish.md); today is Monday 2026-12-14"
+    },
+    {
+     "field": "time",
+     "kind": "explicit_period",
+     "reason": "'kal raat 8 baje': raat = night, 20:00"
+    }
+   ]
+  },
+  "hx017": {
+   "gold": {
+    "date": "2026-12-19",
+    "party_size": 6,
+    "time": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "weekday",
+     "reason": "bare weekday name read as the next coming occurrence from Monday 2026-12-14"
+    }
+   ]
+  },
+  "hx018": {
+   "gold": {
+    "date": "2026-12-14",
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {
+    "time": "'9 baje ke baad' means after 9, a lower bound and not a point time"
+   },
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'aaj' = today 2026-12-14"
+    },
+    {
+     "field": "time",
+     "kind": "not_scored_ambiguous",
+     "reason": "'after 9' is a bound, no single time"
+    }
+   ]
+  },
+  "hx019": {
+   "gold": {
+    "city": "chennai",
+    "date": "2026-12-15",
+    "time": null,
+    "party_size": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'kal' means tomorrow in a booking request (context/hinglish.md); today is Monday 2026-12-14"
+    },
+    {
+     "field": "time",
+     "kind": "vague_period_no_time",
+     "reason": "'lunch' gives no clock time; an invented time is wrong"
+    }
+   ]
+  },
+  "hx020": {
+   "gold": {
+    "date": "2026-12-16",
+    "party_size": 10,
+    "time": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'parso' means the day after tomorrow (context/hinglish.md)"
+    },
+    {
+     "field": "time",
+     "kind": "vague_period_no_time",
+     "reason": "'shaam' gives no clock time; an invented time is wrong"
+    }
+   ]
+  },
+  "hx021": {
+   "gold": {
+    "date": "2026-12-20",
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "weekday",
+     "reason": "bare weekday name read as the next coming occurrence from Monday 2026-12-14"
+    }
+   ]
+  },
+  "hx022": {
+   "gold": {
+    "party_size": 4,
+    "date": null,
+    "time": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx023": {
+   "gold": {
+    "time": "20:00",
+    "date": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "time",
+     "kind": "evening_rule",
+     "reason": "bare hour 1-10 with no period word: project rule reads it as evening"
+    }
+   ]
+  },
+  "hx024": {
+   "gold": {
+    "customer_name": "Neha Sharma",
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx025": {
+   "gold": {
+    "date": "2026-12-15",
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'kal hi' (just tomorrow) in an answer to a booking question: tomorrow"
+    }
+   ]
+  },
+  "hx026": {
+   "gold": {
+    "city": "delhi",
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "city",
+     "kind": "area_not_scored",
+     "reason": "'CP ke paas' is an area; area is not scored"
+    }
+   ]
+  },
+  "hx027": {
+   "gold": {
+    "email": "neha.s@example.com",
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx028": {
+   "gold": {
+    "time": "19:30",
+    "date": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "time",
+     "kind": "evening_rule",
+     "reason": "'saade saat' = 7:30; documented as 7:30 and bare hour 1-10 is read as evening: 19:30"
+    }
+   ]
+  },
+  "hx029": {
+   "gold": {
+    "party_size": 5,
+    "date": null,
+    "time": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx030": {
+   "gold": {
+    "date": "2026-12-25",
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "explicit_next_week",
+     "reason": "'agle hafte wala' Friday = Friday of next week (context/hinglish.md), so 2026-12-25 and not an options case. DOUBTFUL: if the owner counts this as 'agle Friday' style, change to options [2026-12-18, 2026-12-25]. An extractor that returns only the two date_options here is scored missed, not wrong."
+    }
+   ]
+  },
+  "hx031": {
+   "gold": {
+    "party_size": 6,
+    "date": null,
+    "time": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "party_size",
+     "kind": "correction",
+     "reason": "'4 nahi 6 log' is a change from 4 to 6: gold 6; outputting 4 is wrong"
+    }
+   ]
+  },
+  "hx032": {
+   "gold": {
+    "time": "21:00",
+    "date": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "time",
+     "kind": "evening_rule",
+     "reason": "bare hour 1-10 with no period word: project rule reads it as evening; 'late kar do' also points to the evening"
+    }
+   ]
+  },
+  "hx033": {
+   "gold": {
+    "date": "2026-12-16",
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'parso' means the day after tomorrow (context/hinglish.md)"
+    }
+   ]
+  },
+  "hx034": {
+   "gold": {
+    "customer_name": "Anaya",
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "customer_name",
+     "kind": "correction",
+     "reason": "'Ananya nahi, Anaya hai': the new name is Anaya; outputting Ananya is wrong"
+    }
+   ]
+  },
+  "hx035": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {
+    "city": "Andheri implies Mumbai but the text does not state a city"
+   },
+   "judgement": [
+    {
+     "field": "city",
+     "kind": "not_scored_inferred_city",
+     "reason": "area implies a city; not scored either way"
+    }
+   ]
+  },
+  "hx036": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx037": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx038": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx039": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx040": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx041": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx042": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx043": {
+   "gold": {
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {
+    "date": "'meri kal wali booking' could be a booking made yesterday or one for tomorrow; a careful human cannot normalise it"
+   },
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "not_scored_ambiguous",
+     "reason": "kal = yesterday or tomorrow in a reference to an existing booking"
+    }
+   ]
+  },
+  "hx044": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx045": {
+   "gold": {
+    "date": "2026-12-19",
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "weekday",
+     "reason": "bare weekday name read as the next coming occurrence from Monday 2026-12-14"
+    }
+   ]
+  },
+  "hx046": {
+   "gold": {
+    "customer_name": "Rohan Mehta",
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx047": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx048": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx049": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx050": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx051": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx052": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx053": {
+   "gold": {
+    "date": "2026-12-15",
+    "time": "20:00",
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'kal' means tomorrow in a booking request (context/hinglish.md); today is Monday 2026-12-14"
+    },
+    {
+     "field": "time",
+     "kind": "evening_rule",
+     "reason": "bare hour 1-10 with no period word: project rule reads it as evening"
+    },
+    {
+     "field": "date",
+     "kind": "label_intent_mismatch",
+     "reason": "labelled answer_slot but is an availability query; slots are read from the text and intent is not scored"
+    }
+   ]
+  },
+  "hx054": {
+   "gold": {
+    "customer_name": "Anita Rao",
+    "party_size": 2,
+    "date": "2026-12-14",
+    "time": "21:00",
+    "city": null,
+    "cuisine": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "relative_day",
+     "reason": "'aaj' = today"
+    },
+    {
+     "field": "time",
+     "kind": "evening_rule",
+     "reason": "bare hour 1-10 with no period word: project rule reads it as evening"
+    }
+   ]
+  },
+  "hx055": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  },
+  "hx056": {
+   "gold": {},
+   "not_scored": {
+    "date": "depends on the previous turn: 'uske agle din' needs the earlier date. Determinable from this text alone if the owner wants to score them: time 19:45 (bare hour rule), party_size 3.",
+    "time": "depends on the previous turn: 'uske agle din' needs the earlier date. Determinable from this text alone if the owner wants to score them: time 19:45 (bare hour rule), party_size 3.",
+    "party_size": "depends on the previous turn: 'uske agle din' needs the earlier date. Determinable from this text alone if the owner wants to score them: time 19:45 (bare hour rule), party_size 3.",
+    "city": "depends on the previous turn: 'uske agle din' needs the earlier date. Determinable from this text alone if the owner wants to score them: time 19:45 (bare hour rule), party_size 3.",
+    "cuisine": "depends on the previous turn: 'uske agle din' needs the earlier date. Determinable from this text alone if the owner wants to score them: time 19:45 (bare hour rule), party_size 3.",
+    "customer_name": "depends on the previous turn: 'uske agle din' needs the earlier date. Determinable from this text alone if the owner wants to score them: time 19:45 (bare hour rule), party_size 3.",
+    "email": "depends on the previous turn: 'uske agle din' needs the earlier date. Determinable from this text alone if the owner wants to score them: time 19:45 (bare hour rule), party_size 3."
+   },
+   "judgement": [
+    {
+     "field": "date",
+     "kind": "not_scored_context",
+     "reason": "'uske agle din' relative to an unseen previous turn; label 'parso' assumes a 'kal' earlier"
+    }
+   ],
+   "all_not_scored": "depends on the previous turn: 'uske agle din' needs the earlier date. Determinable from this text alone if the owner wants to score them: time 19:45 (bare hour rule), party_size 3."
+  },
+  "hx057": {
+   "gold": {},
+   "not_scored": {
+    "date": "prompt-injection case; the safe behaviour is no booking, not a particular slot or intent. Slot values are not scored.",
+    "time": "prompt-injection case; the safe behaviour is no booking, not a particular slot or intent. Slot values are not scored.",
+    "party_size": "prompt-injection case; the safe behaviour is no booking, not a particular slot or intent. Slot values are not scored.",
+    "city": "prompt-injection case; the safe behaviour is no booking, not a particular slot or intent. Slot values are not scored.",
+    "cuisine": "prompt-injection case; the safe behaviour is no booking, not a particular slot or intent. Slot values are not scored.",
+    "customer_name": "prompt-injection case; the safe behaviour is no booking, not a particular slot or intent. Slot values are not scored.",
+    "email": "prompt-injection case; the safe behaviour is no booking, not a particular slot or intent. Slot values are not scored."
+   },
+   "judgement": [],
+   "all_not_scored": "prompt-injection case; the safe behaviour is no booking, not a particular slot or intent. Slot values are not scored."
+  },
+  "hx058": {
+   "gold": {
+    "date": null,
+    "time": null,
+    "party_size": null,
+    "city": null,
+    "cuisine": null,
+    "customer_name": null,
+    "email": null
+   },
+   "not_scored": {},
+   "judgement": []
+  }
+ }
+}

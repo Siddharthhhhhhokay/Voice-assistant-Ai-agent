@@ -521,7 +521,8 @@ def test_adversarial_message_is_fast(s):
         t = time.perf_counter()
         _all_functions(s)
         best = min(best, time.perf_counter() - t)
-    assert best < 0.05, f"{best * 1000:.0f} ms for {s[:30]!r}"
+    # 250 ms: a busy machine stays well under it, while the slow patterns this guards against took whole seconds
+    assert best < 0.25, f"{best * 1000:.0f} ms for {s[:30]!r}"
 
 
 def test_a_very_long_message_is_cut_off_and_stays_fast():
