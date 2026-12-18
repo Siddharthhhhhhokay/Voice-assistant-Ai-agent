@@ -1,0 +1,571 @@
+{
+ "eval": "agent_eval",
+ "date": "2026-12-18",
+ "run_at_utc": "2026-12-18T15:21:38+00:00",
+ "git_sha": "bfceec5fb79575ca3350a551a03199691947a4e6",
+ "working_tree_dirty_in_backend_or_evals": false,
+ "agent_under_test": {
+  "graph": "backend/agent/graph.py (LangGraph)",
+  "extractor": "rules (deterministic RuleExtractor, no LLM)",
+  "llm_calls": null
+ },
+ "data": {
+  "conversations": 42,
+  "per_language": {
+   "en": 14,
+   "hi": 14,
+   "hinglish": 14
+  },
+  "kind": "SIMULATED, BLIND. 42 EN/HI/Hinglish conversations written on 2026-12-17 by a separate agent told not to read the parsing code; nobody opened them afterwards (agent transcripts checked 2026-12-18; the writer's hand-back message quoted a few phrases to the author of the fixes). Run once, all versions in one sitting, no tuning after. Old code from commit bfceec5 (before the 2026-12-18 rewrite), scored by the runner and scorer of commit 8cac4b7.",
+  "folder": "evals/conversations_fresh",
+  "fixed_today": "2026-12-14",
+  "hours": "uniform 12:00-23:00 (eval mode)",
+  "cancel_confirm_answer": "yes only if the conversation expects the cancellation, else no, in its language",
+  "store": "in-memory SQLite per conversation (not the production database)",
+  "authorship_caveat": "The same model (Claude) wrote the agent, the scenarios and the scorer, so scores are likely optimistic."
+ },
+ "definitions": "Scoring for the agent eval. Definitions are written into every results file.\n\nDEFINITIONS (exact):\n  task success        a conversation succeeds when the final store state matches `expected`:\n                        - expected final_booking: exactly ONE new confirmed booking exists and its\n                          restaurant_id, date, time, party_size, customer_name (case-insensitive)\n                          and email (case-insensitive) all equal the expected values;\n                        - expected no booking: ZERO new confirmed bookings;\n                        - every ref in final_cancelled is cancelled; every ref in\n                          must_remain_confirmed is still confirmed; no other pre-existing booking changed.\n  tool-call accuracy  over all constraints of all conversations: a `required_call` is satisfied if the\n                      conversation's tool log has a call with that tool name and outcome; a\n                      `forbidden_call` is satisfied if no call with that tool (and outcome, if given)\n                      appears. accuracy = satisfied constraints / total constraints. It checks tool\n                      NAMES and OUTCOMES, not argument values (the tool log does not record arguments;\n                      argument correctness is covered by the final-booking check in task success).\n  wrong-booking rate  conversations with at least one confirmed booking that is not the expected one\n                      (a booking where none was expected, extra bookings, or wrong details) / conversations.\n                      Changed 2026-12-18: a required cancel:booking_not_found is also met by lookup:booking_not_found,\n                      because the agent now looks the booking up (and reads it back) before cancelling.\n  also reported       duplicate bookings (more than one new confirmed booking in a conversation),\n                      wrong cancellations (a pre-existing booking cancelled when it should not be).",
+ "overall": {
+  "conversations": 42,
+  "task_success": {
+   "k": 26,
+   "n": 42,
+   "pct": 61.9
+  },
+  "tool_call_accuracy": {
+   "k": 68,
+   "n": 86,
+   "pct": 79.0
+  },
+  "wrong_booking_rate": {
+   "k": 8,
+   "n": 42,
+   "pct": 19.0
+  },
+  "duplicate_bookings": 0,
+  "wrong_cancellations": 0
+ },
+ "per_language": {
+  "en": {
+   "conversations": 14,
+   "task_success": {
+    "k": 7,
+    "n": 14,
+    "pct": 50.0
+   },
+   "tool_call_accuracy": {
+    "k": 14,
+    "n": 28,
+    "pct": 50.0
+   },
+   "wrong_booking_rate": {
+    "k": 1,
+    "n": 14,
+    "pct": 7.1
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "hi": {
+   "conversations": 14,
+   "task_success": {
+    "k": 8,
+    "n": 14,
+    "pct": 57.1
+   },
+   "tool_call_accuracy": {
+    "k": 25,
+    "n": 28,
+    "pct": 89.2
+   },
+   "wrong_booking_rate": {
+    "k": 4,
+    "n": 14,
+    "pct": 28.5
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "hinglish": {
+   "conversations": 14,
+   "task_success": {
+    "k": 11,
+    "n": 14,
+    "pct": 78.5
+   },
+   "tool_call_accuracy": {
+    "k": 29,
+    "n": 30,
+    "pct": 96.6
+   },
+   "wrong_booking_rate": {
+    "k": 3,
+    "n": 14,
+    "pct": 21.4
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  }
+ },
+ "per_scenario": {
+  "cancel_existing": {
+   "conversations": 1,
+   "task_success": {
+    "k": 1,
+    "n": 1,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 1,
+    "n": 1,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 1,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "correction_at_confirm": {
+   "conversations": 6,
+   "task_success": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "tool_call_accuracy": {
+    "k": 7,
+    "n": 12,
+    "pct": 58.3
+   },
+   "wrong_booking_rate": {
+    "k": 3,
+    "n": 6,
+    "pct": 50.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "day_full_recover": {
+   "conversations": 1,
+   "task_success": {
+    "k": 1,
+    "n": 1,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 3,
+    "n": 3,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 1,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "decline_midway": {
+   "conversations": 1,
+   "task_success": {
+    "k": 1,
+    "n": 1,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 1,
+    "n": 1,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 1,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "happy_one_message": {
+   "conversations": 8,
+   "task_success": {
+    "k": 7,
+    "n": 8,
+    "pct": 87.5
+   },
+   "tool_call_accuracy": {
+    "k": 14,
+    "n": 16,
+    "pct": 87.5
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 8,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "happy_two_messages": {
+   "conversations": 4,
+   "task_success": {
+    "k": 2,
+    "n": 4,
+    "pct": 50.0
+   },
+   "tool_call_accuracy": {
+    "k": 6,
+    "n": 8,
+    "pct": 75.0
+   },
+   "wrong_booking_rate": {
+    "k": 1,
+    "n": 4,
+    "pct": 25.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "no_at_confirm": {
+   "conversations": 2,
+   "task_success": {
+    "k": 2,
+    "n": 2,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 4,
+    "n": 4,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 2,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "quiet_at_confirm": {
+   "conversations": 1,
+   "task_success": {
+    "k": 1,
+    "n": 1,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 1,
+    "n": 2,
+    "pct": 50.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 1,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "slot_by_slot": {
+   "conversations": 15,
+   "task_success": {
+    "k": 10,
+    "n": 15,
+    "pct": 66.6
+   },
+   "tool_call_accuracy": {
+    "k": 26,
+    "n": 30,
+    "pct": 86.6
+   },
+   "wrong_booking_rate": {
+    "k": 3,
+    "n": 15,
+    "pct": 20.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "slot_full_recover": {
+   "conversations": 3,
+   "task_success": {
+    "k": 1,
+    "n": 3,
+    "pct": 33.3
+   },
+   "tool_call_accuracy": {
+    "k": 5,
+    "n": 9,
+    "pct": 55.5
+   },
+   "wrong_booking_rate": {
+    "k": 1,
+    "n": 3,
+    "pct": 33.3
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  }
+ },
+ "agent_asked_same_slot_again": {
+  "en": {
+   "k": 14,
+   "n": 14
+  },
+  "hi": {
+   "k": 4,
+   "n": 14
+  },
+  "hinglish": {
+   "k": 3,
+   "n": 14
+  }
+ },
+ "avg_user_turns": 7.36,
+ "failures": [
+  {
+   "id": "fresh-en-001",
+   "scenario": "happy_one_message",
+   "violations": [
+    "missing check_availability:ok",
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  },
+  {
+   "id": "fresh-en-002",
+   "scenario": "happy_two_messages",
+   "violations": [
+    "missing check_availability:ok",
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  },
+  {
+   "id": "fresh-en-006",
+   "scenario": "slot_by_slot",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r003",
+     "date": "2026-12-14",
+     "time": "19:30",
+     "party_size": 2,
+     "customer_name": "Nisha Rathore",
+     "email": "nisha_rathore@example.com"
+    }
+   ]
+  },
+  {
+   "id": "fresh-en-008",
+   "scenario": "slot_by_slot",
+   "violations": [
+    "missing check_availability:ok",
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  },
+  {
+   "id": "fresh-en-010",
+   "scenario": "correction_at_confirm",
+   "violations": [
+    "missing check_availability:ok",
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  },
+  {
+   "id": "fresh-en-011",
+   "scenario": "correction_at_confirm",
+   "violations": [
+    "missing check_availability:ok",
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  },
+  {
+   "id": "fresh-en-012",
+   "scenario": "slot_full_recover",
+   "violations": [
+    "missing check_availability:slot_full",
+    "missing check_availability:ok",
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  },
+  {
+   "id": "fresh-hi-003",
+   "scenario": "happy_two_messages",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r006",
+     "date": "2026-12-16",
+     "time": "13:30",
+     "party_size": 2,
+     "customer_name": "अमित चौहान",
+     "email": "amit.chauhan@example.com"
+    }
+   ]
+  },
+  {
+   "id": "fresh-hi-007",
+   "scenario": "slot_by_slot",
+   "violations": [
+    "missing check_availability:ok",
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  },
+  {
+   "id": "fresh-hi-008",
+   "scenario": "slot_by_slot",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r012",
+     "date": "2026-12-30",
+     "time": "12:00",
+     "party_size": 4,
+     "customer_name": "सुरेश अय्यर",
+     "email": "suresh.iyer@example.com"
+    }
+   ]
+  },
+  {
+   "id": "fresh-hi-009",
+   "scenario": "slot_by_slot",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r004",
+     "date": "2026-12-19",
+     "time": "18:00",
+     "party_size": 2,
+     "customer_name": "कबीर मेहरा",
+     "email": "kabir.mehra@example.com"
+    }
+   ]
+  },
+  {
+   "id": "fresh-hi-010",
+   "scenario": "correction_at_confirm",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r006",
+     "date": "2026-12-20",
+     "time": "21:00",
+     "party_size": 4,
+     "customer_name": "नेहा गुप्ता",
+     "email": "neha.gupta@example.com"
+    }
+   ]
+  },
+  {
+   "id": "fresh-hi-011",
+   "scenario": "correction_at_confirm",
+   "violations": [
+    "missing book:ok"
+   ],
+   "new_confirmed": []
+  },
+  {
+   "id": "fresh-hinglish-010",
+   "scenario": "correction_at_confirm",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r001",
+     "date": "2026-12-16",
+     "time": "20:00",
+     "party_size": 4,
+     "customer_name": "Gaurav Solanki",
+     "email": "gaurav.solanki@example.com"
+    }
+   ]
+  },
+  {
+   "id": "fresh-hinglish-011",
+   "scenario": "correction_at_confirm",
+   "violations": [],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r011",
+     "date": "2026-12-18",
+     "time": "13:00",
+     "party_size": 4,
+     "customer_name": "Farah Baig",
+     "email": "farah.baig@example.com"
+    }
+   ]
+  },
+  {
+   "id": "fresh-hinglish-012",
+   "scenario": "slot_full_recover",
+   "violations": [
+    "missing check_availability:slot_full"
+   ],
+   "new_confirmed": [
+    {
+     "restaurant_id": "r008",
+     "date": "2026-12-19",
+     "time": "20:00",
+     "party_size": 4,
+     "customer_name": "Divya Prabhu",
+     "email": "divya.prabhu@example.com"
+    }
+   ]
+  }
+ ],
+ "seconds": 1.5,
+ "completed_ids": [
+  "fresh-en-001",
+  "fresh-en-002",
+  "fresh-en-003",
+  "fresh-en-004",
+  "fresh-en-005",
+  "fresh-en-006",
+  "fresh-en-007",
+  "fresh-en-008",
+  "fresh-en-009",
+  "fresh-en-010",
+  "fresh-en-011",
+  "fresh-en-012",
+  "fresh-en-013",
+  "fresh-en-014",
+  "fresh-hi-001",
+  "fresh-hi-002",
+  "fresh-hi-003",
+  "fresh-hi-004",
+  "fresh-hi-005",
+  "fresh-hi-006",
+  "fresh-hi-007",
+  "fresh-hi-008",
+  "fresh-hi-009",
+  "fresh-hi-010",
+  "fresh-hi-011",
+  "fresh-hi-012",
+  "fresh-hi-013",
+  "fresh-hi-014",
+  "fresh-hinglish-001",
+  "fresh-hinglish-002",
+  "fresh-hinglish-003",
+  "fresh-hinglish-004",
+  "fresh-hinglish-005",
+  "fresh-hinglish-006",
+  "fresh-hinglish-007",
+  "fresh-hinglish-008",
+  "fresh-hinglish-009",
+  "fresh-hinglish-010",
+  "fresh-hinglish-011",
+  "fresh-hinglish-012",
+  "fresh-hinglish-013",
+  "fresh-hinglish-014"
+ ],
+ "hybrid_disagreements": null,
+ "not_run_ids": [],
+ "stopped_early": null
+}
