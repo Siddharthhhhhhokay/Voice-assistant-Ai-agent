@@ -19,10 +19,6 @@ def today():
     return TODAY
 
 
-class NoWeather:
-    def forecast(self, *a, **k):
-        return None
-
 
 @pytest.fixture
 def store():
@@ -48,7 +44,7 @@ def agent(tools, gate):
 
 @pytest.fixture
 def client(store):
-    return TestClient(create_app(store=store, extractor=RuleExtractor(today), weather=NoWeather(), today=today))
+    return TestClient(create_app(store=store, extractor=RuleExtractor(today), today=today))
 
 
 @pytest.fixture

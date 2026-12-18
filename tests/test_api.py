@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from backend.agent.nlu import RuleExtractor
 from backend.api.app import create_app
-from tests.conftest import NoWeather, TOMORROW, today
+from tests.conftest import TOMORROW, today
 
 PAYLOAD = {"customerName": "Rahul", "email": "rahul.private@example.com", "numberOfGuests": 2,
            "bookingDate": TOMORROW, "bookingTime": "19:00", "location": {"city": "indore", "lat": 22.7, "lon": 75.8}}
@@ -39,7 +39,7 @@ def test_parse_failure_leaks_no_trace_or_message(store):
         def extract(self, *a, **k):
             raise RuntimeError("secret-internal-detail /Users/someone/file.py gsk_FAKEKEY")
 
-    c = TestClient(create_app(store=store, extractor=Boom(), weather=NoWeather(), today=today))
+    c = TestClient(create_app(store=store, extractor=Boom(), today=today))
     r = c.post("/api/parse", json={"text": "hello"})
     assert r.status_code == 500
     body = r.text
@@ -49,7 +49,7 @@ def test_parse_failure_leaks_no_trace_or_message(store):
 
 
 def test_unhandled_error_is_generic(store, staff):
-    c = TestClient(create_app(store=store, extractor=RuleExtractor(today), weather=NoWeather(), today=today),
+    c = TestClient(create_app(store=store, extractor=RuleExtractor(today), today=today),
                    raise_server_exceptions=False)
     c.app.state.store.list_bookings = lambda: (_ for _ in ()).throw(RuntimeError("db password is hunter2"))
     r = c.get("/api/bookings", headers=staff)
@@ -73,7 +73,7 @@ def test_create_booking_matches_client_contract(client):
     r = client.post("/api/bookings", json=PAYLOAD)
     assert r.status_code == 200
     j = r.json()
-    assert j["message"] == "Booking confirmed" and j["seating"] in ("indoor", "outdoor")
+    assert j["message"] == "Booking confirmed" and "seating" not in j
     assert j["booking"]["bookingId"].startswith("bk_") and j["booking"]["bookingDate"] == TOMORROW
 
 
@@ -275,7 +275,7 @@ def test_a_database_file_made_before_restaurant_details_still_works(tmp_path):
     db.close()
     from backend.booking.store import BookingStore
 
-    c = TestClient(create_app(store=BookingStore(path), extractor=RuleExtractor(today), weather=NoWeather(), today=today))
+    c = TestClient(create_app(store=BookingStore(path), extractor=RuleExtractor(today), today=today))
     assert [r["id"] for r in c.get("/api/restaurants?city=indore").json()] == ["r001", "r002", "r003"]
     j = c.post("/api/bookings/lookup", json={"booking_id": "bk_aaaaaaaaaaaa", "email": "old@example.com"}).json()
     assert j["restaurant"]["area"] == "Vijay Nagar" and j["customer_name"] == "Old Guest"

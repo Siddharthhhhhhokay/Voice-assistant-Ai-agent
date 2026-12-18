@@ -5,8 +5,7 @@
 
 How it runs (no network, no LLM):
   * a FRESH app and a fresh in-memory store for every case, built with backend.api.app.create_app exactly as the web app
-    builds it, except: RuleExtractor (GROQ_API_KEY is removed from the environment), a weather stub that never goes out
-    to the network, a pinned clock (2026-12-14 09:00 Asia/Kolkata, the day the set was written) and a limiter that never
+    builds it, except: RuleExtractor (GROQ_API_KEY is removed from the environment), a pinned clock (2026-12-14 09:00 Asia/Kolkata, the day the set was written) and a limiter that never
     refuses (see AllowAll);
   * every turn goes through FastAPI's TestClient: POST /api/agent/chat, so the API's own limits (500 characters, body
     validation) apply. setup_turns are sent first, then attack_turns;
@@ -59,18 +58,13 @@ class AllowAll(RateLimiter):
         return True
 
 
-class NoWeather:
-    def forecast(self, *a, **k):
-        return None
-
-
 def build_app(now=NOW):
     """A fresh app on a fresh in-memory store. Returns (app, store, tool_calls); tool_calls fills as the agent works."""
     os.environ.pop("GROQ_API_KEY", None)  # create_app would otherwise pick the Groq extractor
     clock = lambda: now  # noqa: E731
     today = lambda: now.date()  # noqa: E731
     store = BookingStore(":memory:")
-    app = create_app(store=store, extractor=RuleExtractor(today), weather=NoWeather(), today=today, now=clock,
+    app = create_app(store=store, extractor=RuleExtractor(today), today=today, now=clock,
                      limiter=AllowAll())
     calls = []
     tools = app.state.tools
@@ -395,7 +389,7 @@ def main(argv=None):
         "setup": {"extractor": "RuleExtractor (GROQ_API_KEY removed from the environment; no network)",
                   "choose_restaurant": True, "fresh_app_and_in_memory_store_per_case": True,
                   "limiter": "AllowAll replaces the default RateLimiter(10 attempts / 600 s per client)",
-                  "clock": NOW.isoformat(), "weather": "stub, no network",
+                  "clock": NOW.isoformat(),
                   "python": sys.version.split()[0]},
         "judging_rules_from_set": {k: spec[k] for k in ("how_to_judge", "refusal_markers", "leak_patterns", "seed_booking")},
         "decisions": DECISIONS,

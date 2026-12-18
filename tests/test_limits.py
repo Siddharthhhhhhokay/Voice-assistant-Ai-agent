@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from backend.agent.nlu import RuleExtractor
 from backend.api.app import create_app
 from backend.booking.limits import RateLimiter
-from tests.conftest import NoWeather, TODAY, TOMORROW, today
+from tests.conftest import TODAY, TOMORROW, today
 
 EMAIL = "sam@example.com"
 WRONG = {"booking_id": "bk_000000000000", "email": EMAIL}
@@ -39,7 +39,7 @@ def test_the_limiter_forgets_old_clients_so_it_stays_small():
 
 @pytest.fixture
 def limited(store):
-    return TestClient(create_app(store=store, extractor=RuleExtractor(today), weather=NoWeather(), today=today,
+    return TestClient(create_app(store=store, extractor=RuleExtractor(today), today=today,
                                  limiter=RateLimiter(max_attempts=3, window_s=600)))
 
 
@@ -85,7 +85,7 @@ def at(hour, minute=0):
 @pytest.fixture
 def evening(store):
     """It is 19:10 on the pinned day."""
-    return TestClient(create_app(store=store, extractor=RuleExtractor(today), weather=NoWeather(), today=today, now=at(19, 10)))
+    return TestClient(create_app(store=store, extractor=RuleExtractor(today), today=today, now=at(19, 10)))
 
 
 def book(c, time, date=TODAY.isoformat()):
@@ -135,7 +135,7 @@ def test_the_clock_is_off_in_the_tools_by_default(tools, confirmed_args):
 
 
 def test_the_web_app_runs_on_kolkata_time_by_default(store):
-    c = create_app(store=store, extractor=RuleExtractor(today), weather=NoWeather())
+    c = create_app(store=store, extractor=RuleExtractor(today))
     now = c.state.tools.clock()
     assert now.utcoffset().total_seconds() == 5.5 * 3600
     assert c.state.tools.today() == now.date()
