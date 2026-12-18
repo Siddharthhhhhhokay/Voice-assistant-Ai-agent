@@ -32,7 +32,9 @@ def test_lora_fills_when_rules_find_nothing_and_the_text_supports_it():
 def test_model_supplies_name_city_cuisine_booking_and_cancel_email_from_rules():
     ex = make({"intent": "cancel", "slots": {"customer_name": "Neha Gupta", "city": "pune", "cuisine": "thai",
                                               "booking_id": "bk_aaaaaaaaaaaa", "email": "wrong@x.com"}})
-    s = ex.extract("cancel bk_aaaaaaaaaaaa for Neha Gupta, neha@example.com", None)
+    # the city and the cuisine are only used when the user's text says them (they used to be taken from the model alone;
+    # fix of 2026-12-18, see tests/test_postfix_2026_12_18.py): so this message names both
+    s = ex.extract("cancel bk_aaaaaaaaaaaa for Neha Gupta, neha@example.com, the thai place in pune", None)
     assert s.cancel is True and s.customer_name == "Neha Gupta" and s.city == "pune"
     assert s.cuisine == "thai" and s.booking_id == "bk_aaaaaaaaaaaa" and s.email == "neha@example.com"
 
@@ -101,3 +103,15 @@ def test_the_model_only_sees_the_start_of_a_very_long_message():
     lora_extractor._MODEL = Fake()
     HybridExtractor(lambda: date(2026, 12, 14)).extract("table for 4 " + "x " * 20000, None)
     assert seen and seen[0] <= 800
+
+
+def test_the_rules_city_beats_the_model_city_and_the_disagreement_is_logged():
+    ex = make({"intent": "book", "slots": {"city": "bangalore"}})
+    assert ex.extract("book a table in Bombay for five", None).city == "mumbai"
+    assert ex.stats["disagreements"] == [{"field": "city", "rules": "mumbai", "lora": "bangalore", "text": "book a table in Bombay for five"}]
+
+
+@pytest.mark.parametrize("text", ["yes", "Delhi or Mumbai", "not in Mumbai"])
+def test_a_model_city_the_text_does_not_support_is_dropped(text):
+    ex = make({"intent": "answer_slot", "slots": {"city": "mumbai"}})
+    assert ex.extract(text, None).city is None and ex.stats["ungrounded"] == {"city": 1}

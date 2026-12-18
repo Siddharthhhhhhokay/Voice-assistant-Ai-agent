@@ -32,10 +32,11 @@ from backend.agent.choose import match_restaurant, pick_index
 from backend.agent.confirm import ConfirmationGate, cancel_intent, classify, leave_intent
 from backend.agent.nlu import keep_language
 from backend.agent.nlu_who import split_email
-from backend.agent.nlu_when import resolve_option
-from backend.agent.prompts.templates import say, spoken_date
+from backend.agent.nlu_when import number_kind, number_reading, resolve_option
+from backend.agent.prompts.templates import ack_change, guests, say, spoken_date
 from backend.agent.tools import BookingTools
 from backend.booking import browse
+from backend.booking.seed import SLOT_GRID
 from backend.booking.idempotency import idempotency_key, proposal_hash
 
 REQUIRED = ["city", "date", "time", "party_size", "customer_name", "email"]
@@ -74,6 +75,8 @@ class AgentState(TypedDict, total=False):
     offer_time: Optional[str]  # the time that was full, kept while other restaurants are offered for it
     time_options: list  # free times offered, so "the first one" can pick one
     tool_log: list  # (tool name, ok, error code), no argument values
+    change_note: Optional[str]  # "Okay, 5 guests.": what the user just changed at the summary, said before the new summary
+    number_choice: Optional[dict]  # {"n", "time"}: the user said a bare number at the summary and was asked "guests or that time?"
 
 
 def _log(state, name, res):
@@ -96,13 +99,54 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
         res = tools.call("check_availability", {"restaurant_id": r["id"], "date": slots["date"], "time": slots["time"],
                                                 "party_size": slots.get("party_size") or 1})
         return res.data["available"] if res.ok else None
+    def note_for(lang, old, new):
+        """"Okay, 5 guests." for what differs between the slots before and after a correction, in the user's language."""
+        changes = {k: new[k] for k in ("city", "cuisine", "date", "time", "party_size", "customer_name", "email")
+                   if new.get(k) is not None and new.get(k) != old.get(k)}
+        r = tools.store.get_restaurant(new["restaurant_id"]) if new.get("restaurant_id") and new.get("restaurant_id") != old.get("restaurant_id") else None
+        if r:
+            changes.pop("city", None)
+            changes["restaurant"] = r["name"]
+        return ack_change(lang, changes)
+
+    def on_grid_of(restaurant_id):
+        """Is "HH:MM" a time that restaurant takes bookings for? (the slot grid, inside its opening hours)"""
+        r = tools.store.get_restaurant(restaurant_id) if restaurant_id else None
+        open_, close = (r["hours"]["open"], r["hours"]["close"]) if r else ("00:00", "24:00")
+        return lambda t: t in SLOT_GRID and open_ <= t < close
+
+    def number_question(lang, pending):
+        return say(lang, "ask_number_kind", guests=guests(lang, pending["n"]), time=pending["time"])
+
+    def bare_number_turn(state, slots, restaurant_id):
+        """A reply at the summary that is only a number ("no, make it five", "make it 6", "5"). Guests or time? When it can only
+        be one, the slot changes; when it can be both, the user is asked, and the summary is withdrawn so that no "yes" can book
+        what was shown before. Returns the update for the graph, {"same": True} when it names what is already there, or None."""
+        lang = state["lang"]
+        reading = number_reading(state["user_text"], on_grid_of(restaurant_id))
+        if reading is None:
+            return None
+        if reading[0] == "ask":
+            pending = {"n": reading[1], "time": reading[2], "restaurant_id": restaurant_id}
+            return {"reply": number_question(lang, pending), "stage": "collecting", "proposal": None, "confirmed": False,
+                    "number_choice": pending, "asking": None, "misses": 0}
+        if reading[0] == "range":
+            return {"reply": say(lang, "again_party_size"), "stage": "collecting", "proposal": None, "confirmed": False,
+                    "number_choice": None, "asking": "party_size", "misses": 0}
+        key = "party_size" if reading[0] == "party" else "time"
+        if slots.get(key) == reading[1]:
+            return {"same": True}
+        new = {**slots, key: reading[1]}
+        return {"slots": new, "stage": "collecting", "proposal": None, "confirmed": False, "number_choice": None, "misses": 0,
+                "change_note": note_for(lang, slots, new)}
+
     def route(state):
         # a fresh turn: nothing is confirmed yet
         prev = state.get("lang")
         words, _email = split_email(state["user_text"])  # "karan at the rate gmail dot com" says nothing about the language
         detected = keep_language(words, prev) if words.strip() else prev or "en"
         return {"confirmed": False, "reply": "", "booking": None, "tool_log": [], "alternatives": [], "cancelled_booking_id": None, "lang": detected,
-                "slots": state.get("slots") or {}, "refused_city": None, "cancel_confirmed": False}
+                "slots": state.get("slots") or {}, "refused_city": None, "cancel_confirmed": False, "change_note": None}
 
     def named_restaurant(state, text, extracted, asking):
         """The restaurant the user chose this turn: one of the offered ones by number or part of its name, or any by full name."""
@@ -168,7 +212,7 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
     def after_route(state):
         return "confirm" if state.get("stage") == "awaiting_confirm" and state.get("proposal") else "understand"
 
-    def understand(state):
+    def understand_turn(state):
         lang, text, slots = state["lang"], state["user_text"], dict(state["slots"])
         cancelling, target = state.get("stage") == "cancelling", state.get("cancel_target")
         intent = None if state.get("updates") else cancel_intent(text)
@@ -226,6 +270,31 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
                 update["cancel_booking_id"] = bid
         return update
 
+    def understand(state):
+        pending = state.get("number_choice")
+        if not pending:
+            return understand_turn(state)
+        # the user was asked "5 guests or 5:00 pm?": their answer is read first, and nothing here can book
+        lang, text, old = state["lang"], state["user_text"], dict(state["slots"])
+        if not state.get("updates") and not cancel_intent(text) and not leave_intent(text):
+            said = read(state, None)
+            if not any(said.get(k) is not None for k in SLOT_KEYS) and not said.get("date_options"):
+                kind = number_kind(text)
+                if kind:
+                    new = {**old, "party_size": pending["n"]} if kind == "party" else {**old, "time": pending["time"]}
+                    return {"slots": new, "number_choice": None, "misses": 0, "change_note": note_for(lang, old, new)}
+                turn = bare_number_turn(state, old, pending.get("restaurant_id"))
+                if turn and not turn.get("same"):
+                    return turn
+                if not turn and classify(text) == "no":
+                    return {"reply": say(lang, "declined"), "stage": "collecting", "proposal": None, "asking": None,
+                            "number_choice": None}
+                return {"reply": number_question(lang, pending), "number_choice": pending, "asking": None}  # "yes" is not an answer
+        out = {**understand_turn(state), "number_choice": None}
+        if not out.get("reply") and out.get("slots") is not None and not state.get("updates"):
+            out["change_note"] = note_for(lang, old, out["slots"])
+        return out
+
     def drop_email(slots):
         """An email given only to cancel is not the start of a new booking."""
         return {} if set(k for k, v in slots.items() if v) <= {"email"} else slots
@@ -276,7 +345,7 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
 
         def out(reply, asking=None, stage="collecting", **kw):
             return {"reply": reply, "asking": asking, "stage": stage, "proposal": None, "slots": slots, "tool_log": log,
-                    "offered": [], "time_options": [], "offer_time": None, **kw}
+                    "offered": [], "time_options": [], "offer_time": None, "change_note": None, "number_choice": None, **kw}
 
         if state.get("refused_city"):
             return out(say(lang, "no_city", city=state["refused_city"], cities=cities), "city")
@@ -347,6 +416,8 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
                               party_size=slots["party_size"], name=slots["customer_name"], email=slots["email"])
                 if dropped_cuisine:
                     summary = say(lang, "no_cuisine", cuisine=dropped_cuisine, city=r["city"]) + " " + summary
+                if state.get("change_note"):
+                    summary = state["change_note"] + " " + summary  # what the user just changed, before the new summary
                 return out(summary, None, "awaiting_confirm", proposal=proposal)
             if first_alternatives is None:
                 first_alternatives = res.data["alternative_times"]
@@ -405,12 +476,19 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
         if options:
             slots.pop("date", None)
             changed = True
-        if changed:
+        if changed:  # a leading "no" with a change in it ("no, make it 5 people") is a change, not a decline
+            note = "" if state.get("updates") else note_for(lang, state["slots"], slots)
             return {"slots": slots, "date_options": options, "misses": 0, "stage": "collecting", "proposal": None,
-                    "confirmed": False, "refused_city": refused}
+                    "confirmed": False, "refused_city": refused, "change_note": note, "number_choice": None}
         verdict = classify(state["user_text"])
         if verdict == "yes":
             return {"confirmed": True}
+        if not state.get("updates"):
+            turn = bare_number_turn(state, slots, p["restaurant_id"])  # "no, make it five": guests or a time? never a decline
+            if turn and not turn.get("same"):
+                return turn
+            if turn:
+                verdict = "unclear"  # it names what is already there
         if verdict == "no":
             return {"confirmed": False, "stage": "collecting", "proposal": None, "reply": say(lang, "declined")}
         return {"confirmed": False,

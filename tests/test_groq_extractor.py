@@ -221,7 +221,7 @@ def test_a_model_date_that_contradicts_the_weekday_in_the_text_is_dropped():
     ("booking_id", "bk_0123456789ab", "cancel bk_0123456789ab", True), ("booking_id", "bk_0123456789ab", "cancel BK_0123456789AB", True),
     ("booking_id", "bk_0123456789ab", "cancel it", False), ("booking_id", 5, "5", False),
     # fields that are not checked
-    ("city", "pune", "yes", True),
+    ("email", "a@example.com", "yes", True),  # (a city and a cuisine are checked since 2026-12-18: tests/test_postfix_2026_12_18.py)
 ])
 def test_grounded(field, value, text, ok):
     assert grounded(field, value, text, today()) is ok

@@ -360,3 +360,12 @@ def test_a_500_character_message_is_handled_in_under_50_ms(text):
         plausible_name(text)
         best = min(best, time.perf_counter() - start)
     assert best < 0.25  # a busy machine stays well under it; the slow patterns this guards against took whole seconds
+
+
+# ---- fixes of 2026-12-18 (whole set in tests/test_postfix_2026_12_18.py) ----
+@pytest.mark.parametrize("text,cuisine", [
+    ("स्ट्रीट फ़ूड", "street food"), ("स्ट्रीट फूड", "street food"), ("street food wala", "street food"), ("नॉर्थ इंडियन", "north indian"),
+    ("चाइनीज़", "chinese"), ("इटैलियन", "italian"), ("सीफ़ूड", "seafood"), ("कॉन्टिनेंटल", "continental"), ("सुशीला", None), ("नमस्ते", None),
+])
+def test_cuisine_in_devanagari_with_and_without_the_nukta(text, cuisine):
+    assert extract_cuisine(text) == cuisine

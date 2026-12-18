@@ -18,7 +18,7 @@ from datetime import date, timedelta
 from itertools import combinations
 from typing import Optional
 
-from backend.agent.nlu_who import plausible_name
+from backend.agent.nlu_who import city_in_text, cuisine_in_text, plausible_name
 
 _ID_OR_EMAIL = re.compile(r"\bbk_[0-9a-f]{12}\b|\S+@\S+", re.I)
 _TIME = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
@@ -279,4 +279,8 @@ def grounded(field: str, value, text: str, today: Optional[date] = None, asking:
         return _name_ok(value, text)
     if field == "booking_id":
         return isinstance(value, str) and value.lower() in (text or "").lower()
+    if field == "city":  # the city, or one of its other names, is in the text and no other city is
+        return isinstance(value, str) and city_in_text(text, value)
+    if field == "cuisine":
+        return isinstance(value, str) and cuisine_in_text(text, value)
     return True

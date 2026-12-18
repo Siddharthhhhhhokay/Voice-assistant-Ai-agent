@@ -531,3 +531,14 @@ def test_a_very_long_message_is_cut_off_and_stays_fast():
     _all_functions("a " * 100000)
     _all_functions("kal ya parso 8 baje " * 5000)
     assert time.perf_counter() - t < 0.5
+
+
+# ---- fixes of 2026-12-18 (whole set in tests/test_postfix_2026_12_18.py) ----
+@pytest.mark.parametrize("text,n", [
+    ("two people, me and my sister", 2), ("बस दो लोग, मैं और मेरी बहन", 2), ("Do log, main aur mere husband", 2),   # the total is the party
+    ("me and 3 friends", 4), ("4 adults and 2 kids", 6), ("2 people and 2 kids", 4),                                 # lists still add up
+    ("we're going to be five now", 5), ("हम पांच लोग होंगे", 5), ("hum 5 log honge", 5), ("5 of us now", 5),            # "going to be"
+    ("3 people, me and my wife", None), ("we'll be there at 8", None),                                               # unclear: nothing
+])
+def test_party_total_list_and_going_to_be(text, n):
+    assert extract_party(text) == n

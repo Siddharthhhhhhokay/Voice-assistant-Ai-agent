@@ -830,8 +830,9 @@ _P_PATS = [_re(p) for p in (
     rf"{_B}(?:party|group|family|table|total|gang|bunch)\s+(?:of|for)\s+(?:about\s+|around\s+)?({_N}){_P_AFTER}",
     rf"{_B}(?:party|group)\s+size\s*(?:to|is|=|:)?\s*({_N}){_P_AFTER}",
     rf"{_B}(?:total|kul|कुल|टोटल)\s+({_N}){_P_AFTER}",
-    rf"{_B}(?:hum|ham|हम)\s+(?:(?:log|लोग|total|sab|सब|kul|कुल)\s+)*({_N}){_P_AFTER}",
-    rf"{_B}(?:we\s+are|we're|we'll\s+be|we\s+will\s+be|there\s+are|there're|there'll\s+be|there\s+will\s+be|there\s+would\s+be)\s+"
+    rf"{_B}(?:hum|ham|हम)\s+(?:(?:log|लोग|total|sab|सब|kul|कुल|ab|abhi|bas|sirf|अब|अभी|बस|सिर्फ)\s+)*({_N}){_P_AFTER}",
+    rf"{_B}(?:we\s+are|we're|we'll\s+be|we\s+will\s+be|we'd\s+be|we\s+would\s+be|we(?:'re|\s+are)\s+(?:going\s+to|gonna)\s+be|we\s+(?:going\s+to|gonna)\s+be|"
+    rf"there\s+are|there're|there'll\s+be|there\s+will\s+be|there\s+would\s+be|there(?:'s|\s+is)\s+going\s+to\s+be|there\s+are\s+going\s+to\s+be)\s+"
     rf"(?:about\s+|around\s+|just\s+|only\s+|total\s+)*({_N}){_P_AFTER}",
     rf"{_B}(?:number\s+of\s+)?(?:guests|people|log|लोग)\s*(?::|=|to|are|is|hain|honge|हैं|होंगे)?\s*({_N}){_P_AFTER}(?!\s*{_PEOPLE})",
 )]
@@ -849,10 +850,27 @@ def _item_value(m) -> int:
     return n * 2 if kind == "couples" else n
 
 
+def _stated_total(cur, gaps):
+    """"2 people, me and my sister": a total ("2 people") set off by a comma from a list of who is coming. When the list adds up
+    to the total, the total is the party (counting both would make 4). When it does not ("3 people, me and my wife") the
+    sentence does not say, so the answer is None and the agent asks. Returns (True, total or None) when this is that shape."""
+    totals = [i for i, it in enumerate(cur) if it[4] == "people"]
+    if len(totals) != 1 or len(cur) < 2:
+        return False, None
+    k = totals[0]
+    near = [gaps[j] for j in (k - 1, k) if 0 <= j < len(gaps)]
+    if not all(re.search(r",", g) and not re.search(_nfc(rf"{_B}{_AND}{_E}|&|\+"), g) for g in near):
+        return False, None  # joined by "and" ("2 people and 2 kids"): the parts add up
+    listed = sum(it[3] for j, it in enumerate(cur) if j != k)
+    return True, cur[k][3] if listed == cur[k][3] else None
+
+
 def _party_sums(work: str):
     """[(start, end, total or None)] for lists such as "me and my wife and two kids" or "4 adults 2 kids"."""
     # "main" is also "in" (typed for "mein"), so it and "N people" items are only added up across an explicit "and"
-    items = [(m.start(), m.end(), "people" if m.group("people") or m.group("hum") or m.group("shi") else "other", _item_value(m)) for m in _P_ITEM.finditer(work)]
+    items = [(m.start(), m.end(), "people" if m.group("people") or m.group("hum") or m.group("shi") else "other", _item_value(m),
+              next(k for k in ("self", "shi", "hum", "couples", "comp", "rev", "single", "people") if m.group(k) is not None))
+             for m in _P_ITEM.finditer(work)]
     groups, cur, gaps = [], [], []
     for it in items + [None]:
         if it and cur:
@@ -862,7 +880,8 @@ def _party_sums(work: str):
                 cur.append(it)
                 continue
         if len(cur) > 1 and any(re.search(_nfc(rf"{_B}{_AND}{_E}|&|\+"), g) for g in gaps) or len(cur) > 1 and all(not g.strip() for g in gaps):
-            groups.append((cur[0][0], cur[-1][1], sum(i[3] for i in cur)))
+            stated, total = _stated_total(cur, gaps)
+            groups.append((cur[0][0], cur[-1][1], total if stated else sum(i[3] for i in cur)))
         cur, gaps = ([it] if it else []), []
     out = []
     for a, b, total in groups:
@@ -871,14 +890,24 @@ def _party_sums(work: str):
     return out
 
 
+_TOTAL_GAP = _re(rf"(?:[\s,:;\-–—]|{_B}(?:hain|hai|honge|hongi|hoga|are|is|will\s+be|हैं|है|होंगे){_E})*")  # dates and times are blanked to commas, so they may sit in between
+
+
+def _total_gap(gap: str) -> bool:
+    return bool(re.search(r"[,:;\-–—]", gap)) and bool(_TOTAL_GAP.fullmatch(gap))
+
+
 @lru_cache(maxsize=512)
 def _party_hits(t: str):
     """((start, value or None, end), ...), on text whose dates and times are already blanked."""
     hits, work = [], t
+    lists, totals = [], []
 
-    def add(m, n):
+    def add(m, n, bucket=None):
         nonlocal work
         hits.append((m.start(), n, m.end()))
+        if bucket is not None:
+            bucket.append(hits[-1])
         work = _blank(work, [m.span()])
 
     for p in (_P_RANGE, _P_PAIR):
@@ -890,6 +919,7 @@ def _party_hits(t: str):
         add(m, _val(m.group(1)) + 1)
     for a, b, total in _party_sums(work):
         hits.append((a, total, b))
+        lists.append(hits[-1])
         work = _blank(work, [(a, b)])
     for m in _P_COUPLES.finditer(work):
         add(m, _val(m.group(1)) * 2)
@@ -902,10 +932,19 @@ def _party_hits(t: str):
             add(m, n)
     for p in _P_PATS:
         for m in p.finditer(work):
-            add(m, _val(m.group(1)))
+            add(m, _val(m.group(1)), totals)
     for m in _P_KELIYE.finditer(work):
         if _val(m.group(1)) <= 12:
-            add(m, _val(m.group(1)))
+            add(m, _val(m.group(1)), totals)
+    # "3 log hain, main aur meri wife", "for 4, me and my wife": a stated total set off by a comma from a list of who is coming.
+    # One party, not two: the total stands when the list adds up to it (or does not say how many), otherwise the sentence
+    # contradicts itself and the answer is nothing, so the agent asks.
+    for lst in lists:
+        for tot in totals:
+            first, second = (tot, lst) if tot[0] < lst[0] else (lst, tot)
+            if tot in hits and lst in hits and _total_gap(t[first[2]:second[0]]):
+                value = tot[1] if lst[1] is None or lst[1] == tot[1] else None
+                hits = [h for h in hits if h is not tot and h is not lst] + [(first[0], value, second[2])]
     return tuple(hits)
 
 
@@ -931,4 +970,57 @@ def extract_party(text: str, asking_party: bool = False) -> Optional[int]:
             n = _lone_number(w)
             if n:
                 return ok(n)
+    return None
+
+
+# ---- a bare number at the summary: guests or time? ----
+def bare_number(text: str) -> Optional[int]:
+    """The one number that a reply consists of, whatever it could mean ("no, make it five" -> 5, "make it 25" -> 25), else None."""
+    t = _prep(text)
+    dated = _no_dates(t)
+    for _, start in _cuts(t):
+        if got := _lone(dated[start:]):
+            return got[0]
+    return None
+
+
+def number_reading(text: str, on_grid):
+    """What a correction made of a bare number says ("no, make it five", "make it 6", "5"), or None when it is not one.
+    A number that cannot be a time on the restaurant's grid (`on_grid(hhmm)` is False) is guests; one that cannot be guests
+    (above 20) is a time; one that can be both is a question for the user. Returns
+      ("party", n)       guests only
+      ("time", "HH:MM")  a time only
+      ("ask", n, "HH:MM") both readings are possible: ask which
+      ("range", n)       a number that is neither (25, 99): not a head count we can book, not a time
+    A sentence that names people ("make it five people") or a time ("5 pm") is read by extract_party / extract_time as always."""
+    n = bare_number(text)
+    # "asking" mode, which takes a bare number as the answer, only when the reply is a bare number: "give me a couple minutes" is not 2
+    party, clock = (extract_party(text, True), extract_time(text, True)) if n is not None else (extract_party(text), extract_time(text))
+    if clock is not None and not on_grid(clock):
+        clock = None
+    if party is not None and clock is not None:
+        return "ask", party, clock
+    if party is not None:
+        return "party", party
+    if clock is not None:
+        return "time", clock
+    return ("range", n) if n is not None else None
+
+
+_KIND_PARTY = frozenset(_nfc(w) for w in """guest guests people person persons pax log logon lok mehmaan mehmano bande aadmi diners members
+head heads गेस्ट गेस्ट्स लोग लोगों मेहमान मेहमानों आदमी बंदे व्यक्ति""".split())
+_KIND_TIME = frozenset(_nfc(w) for w in """time timing samay waqt baje bajey pm am clock oclock hour hours टाइम समय वक्त बजे घंटे""".split())
+_FIRST = frozenset(_nfc(w) for w in "first 1st former pehla pehli pehle pahla pahli पहला पहली पहले".split())
+_SECOND = frozenset(_nfc(w) for w in "second 2nd latter doosra doosri dusra dusri दूसरा दूसरी".split())
+
+
+def number_kind(text: str) -> Optional[str]:
+    """The answer to "5 guests or 5:00 pm?": "party" ("guests", "people", "the first one"), "time" ("the time", "pm", "the second") or None."""
+    words = set(_WORD.findall(_nfc((text or "")[:200]).lower()))
+    party, clock = bool(words & _KIND_PARTY), bool(words & _KIND_TIME)
+    first, second = bool(words & _FIRST), bool(words & _SECOND)
+    if (party or first) and not (clock or second):
+        return "party"
+    if (clock or second) and not (party or first):
+        return "time"
     return None
