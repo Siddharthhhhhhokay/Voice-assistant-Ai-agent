@@ -277,8 +277,9 @@ def grounded(field: str, value, text: str, today: Optional[date] = None, asking:
         return _party_ok(value, text, asking)
     if field == "customer_name":
         return _name_ok(value, text)
-    if field == "booking_id":
-        return isinstance(value, str) and value.lower() in (text or "").lower()
+    if field == "booking_id":  # a real id (bk_ and 12 hex digits) that the user typed; a name in that field is not an id
+        return isinstance(value, str) and bool(re.fullmatch(r"bk_[0-9a-f]{12}", value.strip(), re.I)) and \
+            value.strip().lower() in (text or "").lower()
     if field == "city":  # the city, or one of its other names, is in the text and no other city is
         return isinstance(value, str) and city_in_text(text, value)
     if field == "cuisine":

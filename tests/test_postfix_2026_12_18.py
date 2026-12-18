@@ -22,6 +22,14 @@ from backend.llm.grounding import grounded
 from backend.llm.lora_extractor import HybridExtractor
 from tests.conftest import today
 
+@pytest.fixture
+def no_shortcut(monkeypatch):
+    """These tests are about the grounding check, so the model must be asked even where the shortcut would skip it.
+    The shortcut itself is tested in tests/test_model_shortcut.py (same answers, no call)."""
+    import backend.llm.lora_extractor as lx
+    monkeypatch.setattr(lx, "model_cannot_add", lambda *a, **k: False)
+
+
 
 def talk(agent, *turns, sid="p1"):
     return [agent.chat(sid, t) for t in turns]
@@ -532,6 +540,7 @@ def test_an_agreeing_model_is_not_a_disagreement():
     assert ex.extract("table in Bombay", None).city == "mumbai" and ex.stats["disagreements"] == []
 
 
+@pytest.mark.usefixtures("no_shortcut")
 @pytest.mark.parametrize("text", ["yes", "haan", "नहीं", "tomorrow at 8 pm for 4", "Rahul Sharma", "table in sahil.bombay@example.com", "bombay@example.com"])
 def test_a_model_city_that_is_not_in_the_text_is_dropped_and_counted(text):
     ex = hybrid({"intent": "answer_slot", "slots": {"city": "bangalore"}})

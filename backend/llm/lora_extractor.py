@@ -5,6 +5,7 @@ failures fall back to the rules and are counted. The model answers {"intent", "s
 shape the shared extract() expects (cancel = intent is cancel).
 """
 import json
+import os
 import re
 from datetime import date
 
@@ -13,11 +14,28 @@ from backend.llm.groq_extractor import GroqExtractor
 _MODEL = None  # loaded once per process (about 3 GB)
 
 
+RUNTIMES = ("torch", "mlx")
+
+
+def runtime() -> str:
+    """VAIU_MODEL_RUNTIME: "torch" (default: PyTorch with the LoRA merged in) or "mlx" (Apple Silicon: the same merged model,
+    8-bit, about twice as fast; built with `python -m finetune.fast_runtime build`). On the synthetic test set the two give the
+    same slots on 100 of 100 inputs; two intent labels differ, and the hybrid takes no intent from the model."""
+    r = (os.environ.get("VAIU_MODEL_RUNTIME") or "torch").strip().lower()
+    if r not in RUNTIMES:
+        raise ValueError(f"VAIU_MODEL_RUNTIME must be one of {', '.join(RUNTIMES)}, not {r!r}")
+    return r
+
+
 def _model():
     global _MODEL
     if _MODEL is None:
-        from finetune.qwen_lora import ADAPTER, QwenModel
-        _MODEL = QwenModel(ADAPTER)
+        if runtime() == "mlx":
+            from finetune.fast_runtime import FastModel
+            _MODEL = FastModel()
+        else:
+            from finetune.qwen_lora import ADAPTER, QwenModel
+            _MODEL = QwenModel(ADAPTER)
     return _MODEL
 
 
@@ -75,6 +93,9 @@ class HybridExtractor(LoraExtractor):
         from backend.llm.grounding import grounded
         text = (text or "")[:MAX_TEXT]
         base = self.rules.extract(text, asking)
+        if model_cannot_add(text, asking, base):
+            self.stats["skipped"] = self.stats.get("skipped", 0) + 1
+            return base  # the merge below could not use anything the model says here: answer now
         llm = {}
         try:
             system = self_prompt(self.today().isoformat(), asking)
@@ -94,7 +115,7 @@ class HybridExtractor(LoraExtractor):
                 if k in ("customer_name", "booking_id") and not grounded(k, llm[k], text, today, asking):
                     self.note_dropped(k)  # a name or id the user never typed
                     continue
-                merged[k] = llm[k]
+                merged[k] = llm[k].strip() if isinstance(llm[k], str) else llm[k]
         for k in self.FROM_RULES_FIRST:
             if llm.get(k) in (None, False):
                 continue
@@ -120,6 +141,33 @@ class HybridExtractor(LoraExtractor):
                 self.stats["disagreements"].append({"field": k, "rules": rules[k], "lora": llm[k], "text": text})
         merged["email"] = extract_email(text) or merged.get("email")
         return Slots.model_validate(merged)
+
+
+_BARE = re.compile(r"^\s*(\d{1,2}([:.]\d{2})?|\d{1,2}\s*(am|pm|baje|बजे|log|logon|लोग|people|guests|persons))\s*[.!।]?\s*$", re.I)
+_EMAIL_FILLER = {"my", "email", "e-mail", "mail", "id", "is", "it", "its", "it's", "the", "address", "mera", "meri", "hai", "ye",
+                 "yeh", "मेरा", "मेरी", "ईमेल", "है", "यह", "ok", "okay", "sure", "here", "and", "please"}
+
+
+def model_cannot_add(text: str, asking, base) -> bool:
+    """True only when the hybrid merge could not use any value from the model, so calling it would only cost time.
+    What the merge takes from the model, and only when the user's own words support it (backend/llm/grounding.py):
+    a name or booking id, and city, cuisine, time or party size when the rules found none. Dates never. Email never.
+      * a plain yes or no ("yes", "haan", "हाँ", "no thanks"): no name, number or place is in it;
+      * an email address alone, with filler ("my email is ..."): grounding ignores the address, so nothing is supported;
+      * a bare answer to the question just asked ("6", "8 pm", "6 log") that the rules already read.
+    Checked on the 102 conversations: the same replies and bookings with and without this shortcut."""
+    from backend.agent.confirm import classify
+    from backend.agent.nlu_who import split_email
+    if not text.strip():
+        return True
+    if classify(text) == "yes" or (classify(text) == "no" and len(text.split()) <= 3 and not re.search(r"\d", text)):
+        return True
+    rest, email = split_email(text)
+    if email and all(w in _EMAIL_FILLER for w in re.findall(r"[^\s,.:;!?।]+", rest.lower())):
+        return True
+    if asking in ("time", "party_size") and getattr(base, asking) is not None and _BARE.match(text):
+        return True
+    return False
 
 
 def self_prompt(today, asking):
