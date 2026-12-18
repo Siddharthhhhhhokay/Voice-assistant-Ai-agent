@@ -127,3 +127,15 @@ def test_the_rules_city_beats_the_model_city_and_the_disagreement_is_logged():
 def test_a_model_city_the_text_does_not_support_is_dropped(text):
     ex = make({"intent": "answer_slot", "slots": {"city": "mumbai"}})
     assert ex.extract(text, None).city is None and ex.stats["ungrounded"] == {"city": 1}
+
+
+@pytest.mark.usefixtures("no_shortcut")
+@pytest.mark.parametrize("model_id", ["Rohan Mehta", "bk_123", "booking 5", "bk_0123456789ab "])
+def test_a_booking_id_from_the_model_must_be_a_real_id_the_user_typed(model_id):
+    """Found on 2026-12-18: the 8-bit MLX model put the name 'Rohan Mehta' in the booking-id slot, and it was accepted
+    because the name was in the text."""
+    ex = make({"intent": "cancel", "slots": {"booking_id": model_id}})
+    got = ex.extract("Rohan Mehta wali booking cancel karni hai bk_0123456789ab", None).booking_id
+    assert got == "bk_0123456789ab"  # the rules' id, never the model's non-id
+    ex2 = make({"intent": "cancel", "slots": {"booking_id": "Rohan Mehta"}})
+    assert ex2.extract("Rohan Mehta wali booking cancel karni hai", None).booking_id is None

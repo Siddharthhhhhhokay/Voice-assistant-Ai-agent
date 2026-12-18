@@ -1,0 +1,55 @@
+{
+ "eval": "model_runtime",
+ "date": "2026-12-18",
+ "question": "Can the fine-tuned Qwen2.5-1.5B (LoRA) answer faster on this Mac without changing what the hybrid saves?",
+ "machine": "Apple M5 Mac, shared with other heavy processes for part of the day: absolute times vary 3x or more with load; only same-run ratios are quoted",
+ "changes": {
+  "merge_adapter_at_load": {
+   "what": "peft merge_and_unload when the model loads",
+   "answers": "58/58 Hinglish held-out answers identical to the stored unmerged answers",
+   "speed": "about 20% fewer seconds on 5 sentences in one run at high load (18.9 s -> 15.3 s); noisy"
+  },
+  "skip_model_when_it_cannot_add": {
+   "what": "no model call for a plain yes/no, an email alone, or a bare answer the rules already read (backend/llm/lora_extractor.model_cannot_add)",
+   "answers": "102 scripted conversations: every turn and booking identical with and without it (booking ids masked)",
+   "model_calls": {
+    "without": 528,
+    "with": 320
+   }
+  },
+  "mlx_8bit": {
+   "what": "the merged model in MLX, 8-bit (finetune/fast_runtime.py, VAIU_MODEL_RUNTIME=mlx)",
+   "speed": {
+    "source": "same-run comparisons at load 2-3 on the first 20 synthetic test rows (scratch benchmark, 2026-12-18)",
+    "speedup_vs_pytorch": [
+     1.79,
+     2.1,
+     1.75
+    ],
+    "ms_per_output_token": {
+     "pytorch_mps": [
+      45.6,
+      55.0
+     ],
+     "mlx_q8": [
+      25.4,
+      26.1
+     ]
+    },
+    "median_seconds_per_hinglish_sentence_mlx": 0.456
+   },
+   "answers": {
+    "synthetic_test_100": "slots identical 100/100; 2 intent labels differ (the hybrid takes no intent from the model)",
+    "hinglish_58_same_rules": "hybrid scores identical (73 correct, 1 missed, 3 wrong); 2 outputs differ, both in unscored fields (hx018 time, hx046 booking_id)",
+    "scripted_102": "every turn and booking identical to PyTorch (both with the skip)"
+   },
+   "found": "hx046: MLX put a name in the booking-id slot and the hybrid accepted it because the name was in the text. Fixed: a model booking id must look like bk_ and 12 hex digits."
+  },
+  "rejected": {
+   "mlx_4bit_group64": "31/100 synthetic answers changed",
+   "mlx_4bit_group32": "9/100 changed",
+   "ollama_q4_K_M": "5/100 changed, about 2.1-2.4x faster, needs a separate server and a hand-fixed config; not adopted"
+  }
+ },
+ "not_measured": "times on a quiet machine end to end in the web app beyond the spot check in the session log; real speech"
+}

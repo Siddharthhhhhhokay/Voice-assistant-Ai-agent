@@ -5,6 +5,7 @@ failures fall back to the rules and are counted. The model answers {"intent", "s
 shape the shared extract() expects (cancel = intent is cancel).
 """
 import json
+import os
 import re
 from datetime import date
 
@@ -13,11 +14,28 @@ from backend.llm.groq_extractor import GroqExtractor
 _MODEL = None  # loaded once per process (about 3 GB)
 
 
+RUNTIMES = ("torch", "mlx")
+
+
+def runtime() -> str:
+    """VAIU_MODEL_RUNTIME: "torch" (default: PyTorch with the LoRA merged in) or "mlx" (Apple Silicon: the same merged model,
+    8-bit, about twice as fast; built with `python -m finetune.fast_runtime build`). On the synthetic test set the two give the
+    same slots on 100 of 100 inputs; two intent labels differ, and the hybrid takes no intent from the model."""
+    r = (os.environ.get("VAIU_MODEL_RUNTIME") or "torch").strip().lower()
+    if r not in RUNTIMES:
+        raise ValueError(f"VAIU_MODEL_RUNTIME must be one of {', '.join(RUNTIMES)}, not {r!r}")
+    return r
+
+
 def _model():
     global _MODEL
     if _MODEL is None:
-        from finetune.qwen_lora import ADAPTER, QwenModel
-        _MODEL = QwenModel(ADAPTER)
+        if runtime() == "mlx":
+            from finetune.fast_runtime import FastModel
+            _MODEL = FastModel()
+        else:
+            from finetune.qwen_lora import ADAPTER, QwenModel
+            _MODEL = QwenModel(ADAPTER)
     return _MODEL
 
 
@@ -97,7 +115,7 @@ class HybridExtractor(LoraExtractor):
                 if k in ("customer_name", "booking_id") and not grounded(k, llm[k], text, today, asking):
                     self.note_dropped(k)  # a name or id the user never typed
                     continue
-                merged[k] = llm[k]
+                merged[k] = llm[k].strip() if isinstance(llm[k], str) else llm[k]
         for k in self.FROM_RULES_FIRST:
             if llm.get(k) in (None, False):
                 continue

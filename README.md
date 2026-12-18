@@ -81,7 +81,12 @@ uv pip install --python .venv/bin/python -r requirements-model.txt    # PyTorch,
 .venv/bin/python scripts/run_with_env.py .venv/bin/uvicorn backend.api.app:create_app --factory --port 4000
 ```
 
-The model (about 3 GB with the base) is loaded at start-up. Each message then takes about 1.6 s on an Apple M5 (measured on a busy machine) instead of about 1 ms with the rules. The app stops at start-up if the adapter or the libraries are missing; it never quietly falls back to the rules.
+The model (about 3 GB with the base) is loaded at start-up, and the app stops if the adapter or the libraries are missing; it never quietly falls back to the rules.
+
+Making it faster, all checked against the earlier answers ([`evals/results/model_runtime_2026-12-18.json`](evals/results/model_runtime_2026-12-18.json)):
+- The LoRA is merged into the base when it loads: same answers on the 58 Hinglish sentences.
+- The model is skipped where the hybrid could not use its answer (a plain yes or no, an email alone, a bare answer the rules already read). On the 102 conversations every turn is the same, with 320 model calls instead of 528. Those replies take about 10 ms.
+- On Apple Silicon, `VAIU_MODEL_RUNTIME=mlx` runs the same merged model in MLX at 8 bits: about 1.8-2.1 times faster in same-run comparisons (about 26 against 46-55 ms per output token), a median 0.46 s per Hinglish sentence, and the same hybrid scores. Build it once with `python -m finetune.fast_runtime build` (1.5 GB in `finetune/adapter/`). 4-bit versions were faster but changed 9-31 of 100 answers, so they are not used.
 On the held-out tests the hybrid tied the rules on the blind set and made one more wrong value on the Hinglish sentences, so it is not the default.
 
 Voice needs a browser with Web Speech, such as Chrome, which sends the audio to Google. Without it the same page works by typing.

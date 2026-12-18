@@ -129,14 +129,25 @@ def pick_extractor(choice: str, today):
         from backend.llm.groq_extractor import GroqExtractor
         ex = GroqExtractor(today)
     else:
-        from finetune.qwen_lora import ADAPTER
-        if not os.path.isfile(os.path.join(ADAPTER, "adapter_model.safetensors")):
-            raise RuntimeError(f"VAIU_EXTRACTOR={choice} needs the fine-tuned adapter in {ADAPTER}: unzip the release "
-                               "model-lora-qwen2.5-1.5b-v1 there")
-        try:
-            import peft, torch, transformers  # noqa: F401
-        except ImportError as e:
-            raise RuntimeError(f"VAIU_EXTRACTOR={choice} needs the model libraries: pip install -r requirements-model.txt") from e
+        from backend.llm.lora_extractor import runtime
+        if runtime() == "mlx":
+            from finetune.fast_runtime import DEFAULT_DIR
+            path = os.environ.get("VAIU_FAST_MODEL") or DEFAULT_DIR
+            try:
+                import mlx_lm  # noqa: F401
+            except ImportError as e:
+                raise RuntimeError("VAIU_MODEL_RUNTIME=mlx needs mlx-lm (Apple Silicon): pip install mlx-lm") from e
+            if not os.path.isdir(path):
+                raise RuntimeError(f"VAIU_MODEL_RUNTIME=mlx needs the 8-bit model in {path}: python -m finetune.fast_runtime build")
+        else:
+            from finetune.qwen_lora import ADAPTER
+            if not os.path.isfile(os.path.join(ADAPTER, "adapter_model.safetensors")):
+                raise RuntimeError(f"VAIU_EXTRACTOR={choice} needs the fine-tuned adapter in {ADAPTER}: unzip the release "
+                                   "model-lora-qwen2.5-1.5b-v1 there")
+            try:
+                import peft, torch, transformers  # noqa: F401
+            except ImportError as e:
+                raise RuntimeError(f"VAIU_EXTRACTOR={choice} needs the model libraries: pip install -r requirements-model.txt") from e
         from backend.llm.lora_extractor import HybridExtractor, _model
         ex = HybridExtractor(today, fill_date=False)
         _model()  # load the 3 GB model now, not on the first customer's message
