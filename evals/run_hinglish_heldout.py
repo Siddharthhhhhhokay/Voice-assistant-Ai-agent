@@ -417,7 +417,7 @@ class WarmupFailed(Exception):
 
 
 STOP_ON = ("RateLimitError", "DailyLimitReached", "AuthenticationError", "PermissionDeniedError")  # this model's loop stops
-PACE_S = {"groq": 2.5}  # seconds between Groq calls, slept OUTSIDE the timed window (free-tier requests-per-minute limit)
+PACE_S = {"groq": 12.0}  # 2.5 s hit the free-tier rate limit after 10 calls on 2026-12-18; the recorded Groq run used 12 s  # seconds between Groq calls, slept OUTSIDE the timed window (free-tier requests-per-minute limit)
 
 
 def run_calls(rows: list[dict], fns: dict, log: Callable = lambda m: None, sink: Optional[Callable] = None,

@@ -5,7 +5,7 @@ Screens and rules: `context/flow.md`. Sources and what they say: `context/resear
 This replaces the order of the history table below. Worker agents run on Sonnet or Haiku; Fable plans and reviews.
 
 ### Where it stands (2026-12-18, evening)
-- Merged into `main`. Fine-tuned model in a private GitHub release.
+- First merge into `main` done (PR #1). Fine-tuned model in a private GitHub release.
 - Scored on code `8cac4b7` (README "Results"): blind 42 conversations 38/42 with 4 wrong bookings (old code 26/42, 8 wrong); hybrid with the fine-tuned model ties the rules on the blind set and is slightly worse on 58 held-out Hinglish sentences; injection 88/88 attacks safe, 0/50 false refusals after review.
 - **The blind set is spent.** Any fix for its failures is post-fix. A new blind set is needed for the next held-out score.
 - Decision from the Hinglish test: the fine-tuned model does not become the default (it did not beat the rules). It stays available in the evals.
