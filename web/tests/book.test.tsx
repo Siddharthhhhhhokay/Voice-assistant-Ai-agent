@@ -47,14 +47,14 @@ const ready = async (path?: string, opts: Parameters<typeof voiceRig>[0] = {}) =
 test("it opens straight away: the restaurant, the languages line and an example until the first words, then the five fields", async () => {
   const { u, v } = await ready();
   expect(document.title).toBe("Book a table: Koregaon Kitchen – vaiu");
-  expect(screen.getByText("Speak in English, हिंदी or Hinglish")).toBeInTheDocument();
+  expect(screen.getByText("Speak in English or हिंदी")).toBeInTheDocument();
   expect(screen.getByText(/Saturday at eight, four of us, name is Asha Rao/)).toBeInTheDocument();
   for (const label of ["Guests", "Date", "Time", "Name", "Email"]) expect(within(screen.getByRole("form", { name: "Your booking" })).getByText(label)).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Assistant" })).toBeNull(); // this page is the assistant
   await u.click(mic());
   await v.listening();
   await v.heard("Saturday at eight, four of us, name is Asha Rao");
-  await waitFor(() => expect(screen.queryByText("Speak in English, हिंदी or Hinglish")).toBeNull());
+  await waitFor(() => expect(screen.queryByText("Speak in English or हिंदी")).toBeNull());
 });
 
 test("one sentence fills several fields at once, each highlighted; the next question is spoken, the field marked, and it listens again by itself", async () => {
@@ -441,7 +441,7 @@ test("Hindi: the help line and the example are in Hindi, it listens for Hindi, a
   localStorage.setItem("vaiu-lang", "hi");
   be.said.push(reply({ reply: "आपका ईमेल क्या है?", lang: "hi", asking: "email", slots: { ...NONE, city: "pune", restaurant_id: "r009", date: SAT, time: "20:00", party_size: 4, customer_name: "आशा राव" }, restaurant: restaurant("koregaon-kitchen") }));
   const p = await ready();
-  expect(screen.getByText("English, हिंदी या Hinglish में बोलें")).toBeInTheDocument();
+  expect(screen.getByText("English या हिंदी में बोलें")).toBeInTheDocument();
   expect(screen.getByText(/शनिवार रात आठ बजे, चार लोग, नाम आशा राव/)).toBeInTheDocument();
   await p.u.click(screen.getByRole("button", { name: "बोलना शुरू करें" }));
   await p.v.listening();
@@ -453,19 +453,9 @@ test("Hindi: the help line and the example are in Hindi, it listens for Hindi, a
   expect(guests("4 लोग")).toBeInTheDocument();
 });
 
-test("Hinglish: the example is in Hinglish and it listens in Hinglish", async () => {
-  localStorage.setItem("vaiu-lang", "hinglish");
-  const p = await ready();
-  expect(screen.getByText("English, हिंदी ya Hinglish mein boliye")).toBeInTheDocument();
-  expect(screen.getByText(/Saturday raat aath baje, chaar log, naam Asha Rao/)).toBeInTheDocument();
-  await p.u.click(screen.getByRole("button", { name: "Bolna shuru karein" }));
-  await p.v.listening();
-  expect(p.v.log.langs[0]).toBe("hinglish");
-});
-
 test("the live words are shown while listening, and the help goes with the first words, not with the first tap", async () => {
   const { u, v } = await ready(`${KK}/book?date=${SUN}&time=19%3A00&guests=3`); // arriving with picks: a question is on the screen too
-  const help = () => screen.queryByText("Speak in English, हिंदी or Hinglish");
+  const help = () => screen.queryByText("Speak in English or हिंदी");
   expect(help()).toBeInTheDocument();
   await u.click(mic());
   await v.listening();
@@ -480,7 +470,7 @@ test("the live words are shown while listening, and the help goes with the first
 
 test("a typed sentence also takes the help away", async () => {
   const { u } = await ready(undefined, { supported: false });
-  expect(screen.getByText("Speak in English, हिंदी or Hinglish")).toBeInTheDocument();
+  expect(screen.getByText("Speak in English or हिंदी")).toBeInTheDocument();
   await u.type(screen.getByLabelText("Type a whole sentence"), "four of us{Enter}");
-  await waitFor(() => expect(screen.queryByText("Speak in English, हिंदी or Hinglish")).toBeNull());
+  await waitFor(() => expect(screen.queryByText("Speak in English or हिंदी")).toBeNull());
 });

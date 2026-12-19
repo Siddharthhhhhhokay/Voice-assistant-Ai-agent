@@ -127,7 +127,6 @@ def reach_summary(client, sid, opening, pick, name):
     ("en", "table for 2 in Indore tomorrow at 12:30 pm", "the second one", "Sam Roy",
      ["Sarafa Nights in Indore", "Tuesday 15 December at 12:30 pm"]),
     ("hi", "कल शाम 7 बजे इंदौर में 4 लोग", "दूसरा", "राहुल शर्मा", ["इंदौर में Sarafa Nights", "मंगलवार 15 दिसंबर को शाम 7:00 बजे"]),
-    ("hl", "kal raat 9 baje mumbai mein 2 log", "pehla wala", "Sam Roy", ["Mumbai mein Marine Drive Grill", "Tuesday 15 December ko raat 9:00 baje"]),
 ])
 def test_replies_use_spoken_dates_times_and_city_names_in_every_language(client, sid, opening, pick, name, expected):
     j = reach_summary(client, sid, opening, pick, name)

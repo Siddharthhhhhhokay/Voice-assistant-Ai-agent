@@ -48,7 +48,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const hereRef = useRef(here);
   hereRef.current = here;
 
-  const [lang, setLangState] = useState<Lang>(() => { const l = read(localStorage, "vaiu-lang"); return l === "hi" || l === "hinglish" ? l : "en"; });
+  const [lang, setLangState] = useState<Lang>(() => { const l = read(localStorage, "vaiu-lang"); return l === "hi" ? l : "en"; });
   const setLang = useCallback((l: Lang) => { setLangState(l); write(localStorage, "vaiu-lang", l); }, []);
   const langRef = useRef(lang);
   langRef.current = lang;
@@ -263,7 +263,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     messages, last, busy, failure, say, choose, restart, restaurantId, exchange,
   }), [lang, setLang, person, setPerson, lastBooking, setLastBooking, emailFor, cancelled, markCancelled, know, messages, last, busy, failure, say, choose, restart, restaurantId, exchange]);
 
-  useEffect(() => { document.documentElement.lang = lang === "hi" ? "hi" : lang === "hinglish" ? "hi-Latn" : "en"; }, [lang]);
+  useEffect(() => { document.documentElement.lang = lang === "hi" ? "hi" : "en"; }, [lang]);
   return <FlowContext.Provider value={value}>{children}</FlowContext.Provider>;
 }
 

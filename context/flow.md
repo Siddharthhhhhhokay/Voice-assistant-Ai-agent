@@ -56,7 +56,7 @@ Voice and typing work on every screen. Tapping and talking change the same booki
 ## Rules on every screen
 - Back never loses details, and a refresh keeps the booking in progress.
 - Every screen has loading, empty, error and offline states.
-- Hindi, English and Hinglish everywhere, including emails.
+- Hindi and English everywhere, including emails.
 - Works at phone size first, by keyboard, and with a screen reader.
 
 ## What has to change

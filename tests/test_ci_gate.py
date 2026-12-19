@@ -147,4 +147,4 @@ def test_write_baseline_copies_the_numbers_and_refuses_a_bad_run(tmp_path, monke
 def test_committed_baseline_is_complete_and_clean():
     base = ci_gate.read_numbers(copy.deepcopy(ci_gate.load_json(ci_gate.BASELINE)), "baseline")
     assert base["wrong"] == 0 and base["duplicates"] == 0 and base["bad_cancels"] == 0
-    assert base["success"][1] == base["n"] == 102
+    assert base["success"][1] == base["n"] == 68

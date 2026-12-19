@@ -60,4 +60,4 @@ def test_nothing_found_returns_empty_slots():
 def test_language_detection():
     assert detect_language("book a table") == "en"
     assert detect_language("कल शाम 7 बजे") == "hi"
-    assert detect_language("kal raat 8 baje 4 logon ke liye") == "hinglish"
+    assert detect_language("kal raat 8 baje 4 logon ke liye") == "en"  # Hinglish is no longer a supported language

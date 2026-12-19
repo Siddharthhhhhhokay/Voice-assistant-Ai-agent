@@ -92,3 +92,8 @@ One entry per choice: date, decision, why, alternatives rejected.
 
 ## 2026-12-18: Weather and mail removed from the new app
 - Decision (user): the new app does not use weather or email. `backend/api/weather.py`, `POST /api/weather` and the seating suggestion on `POST /api/bookings` are removed, with `WEATHER_KEY` and the `EMAIL_*` settings. The old Node version in `server/` still has both and is kept unchanged for reference.
+
+## 2026-12-19: Hinglish removed from the product (user's call)
+- Scope chosen by the user: whole product. Removed: the `hinglish` language mode (detection, reply templates, Groq prompt text), the web app's Hinglish option and strings, the 34 Hinglish scripted conversations, the Hinglish held-out scorer (`evals/run_hinglish_heldout.py`, `evals/hinglish_gold.json`, `tests/test_hinglish_scorer.py`). Roman-script Hindi is now detected as English and gets English replies.
+- Kept on purpose: every existing result file (history, not edited); the Roman-Hindi vocabulary inside the parsers (`kal`, `baje`, `haan`), because removing it would take capability away with no user benefit; the injection set, personas, blind set `conversations_fresh/hinglish.json` and the `finetune/` data and adapter, which were built with Hinglish rows. The adapter was trained partly on Hinglish; retraining without it was not done.
+- CI baseline reset to the 68 English and Hindi conversations: 68/68 success, 122/122 tool calls, 0 wrong bookings (`agent_eval_rules_lang2_baseline_2026-12-19.json`, rules only). It is a regression check, not a held-out score.

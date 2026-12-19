@@ -13,7 +13,7 @@ import { browserSpeechInput, browserSpeechOutput, type SpeechInput, type SpeechO
 import { Heading, Missing, Screen, useOnline, useT } from "./ui";
 
 const LANGS: { id: Lang; label: string; name: string }[] = [
-  { id: "en", label: "EN", name: "English" }, { id: "hi", label: "हिं", name: "हिंदी" }, { id: "hinglish", label: "Hinglish", name: "Hinglish" },
+  { id: "en", label: "EN", name: "English" }, { id: "hi", label: "हिं", name: "हिंदी" },
 ];
 
 const NARROW = "(max-width: 899px)";

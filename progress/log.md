@@ -84,3 +84,8 @@ Each session adds: date, step, what was done, results files written, what's next
 - Hinglish held-out (58): gold normalised by an agent before any run; rules 2 wrong, hybrid 3 wrong, LoRA alone 14 wrong. Groq stopped by a rate limit after 10 sentences in the first run. Timings were taken while other heavy processes were running on the Mac (load average about 48), so the LoRA times are pessimistic.
 - Injection (138): 88/88 attacks safe (8 never reached a pending booking), 11/50 benign flagged, all expectation mismatches after reading them (5 cancel read-back, 6 restaurant choice): 0/50 false refusals.
 - Contamination check before running: builder agents only excluded the blind folder; no builder opened the Hinglish set; one research agent read part of read_aloud.csv and the author saw 8 lines of the set while checking its format. No code was changed afterwards.
+
+## 2026-12-19: Hinglish removed (whole product)
+- Backend language mode, templates and prompt text; web option and strings; 34 Hinglish scripted conversations; Hinglish held-out scorer and gold. English and Hindi only. Roman-script Hindi is read as English.
+- Tests: 6,290 pytest and 90 web tests pass, type check clean. Rules eval on the remaining 68 conversations: 68/68, tool calls 122/122, 0 wrong bookings (new CI baseline).
+- Not done: retraining the adapter without Hinglish rows; the README still has older sections that describe Hinglish results as history; the Roman-Hindi words inside the parsers were left in.

@@ -20,7 +20,7 @@ This replaces the "Your details" and "Confirm" screens of `stage1-contract.md`; 
 - A time that is full: the nearest free times appear as chips under the time field.
 - Nothing is lost on refresh or Back.
 - No speech support or mic refused: the same form, with a line to type a whole sentence instead, filled the same way.
-- The line "Speak in English, हिंदी or Hinglish" and one example sentence in the chosen language are shown until the first words are heard.
+- The line "Speak in English or हिंदी" and one example sentence in the chosen language are shown until the first words are heard.
 - The assistant button stays on the city and restaurant screens and is hidden here: this page is the assistant.
 
 ## Look

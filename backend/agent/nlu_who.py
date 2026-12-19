@@ -1,4 +1,4 @@
-"""Who and where: name, email, city and cuisine, for English, Hindi and Hinglish.
+"""Who and where: name, email, city and cuisine, for English and Hindi.
 
 Deterministic, no network. The rule throughout: when it is not clear, return None so the agent asks,
 because a wrong name or address can end up on a real booking.

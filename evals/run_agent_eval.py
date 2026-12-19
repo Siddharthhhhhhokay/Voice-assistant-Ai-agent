@@ -28,7 +28,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 MAX_TURNS = 14
 PROBLEMS = {"slot_full", "day_full", "outside_hours", "date_in_past"}
 # The simulated user's answer to "are you sure you want to cancel?": yes only if the conversation expects that cancellation.
-CANCEL_ANSWER = {"en": ("yes", "no"), "hi": ("हाँ", "नहीं"), "hinglish": ("haan", "nahi")}
+CANCEL_ANSWER = {"en": ("yes", "no"), "hi": ("हाँ", "नहीं")}
 
 
 def uniform_hours():
@@ -139,7 +139,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "results"))
     ap.add_argument("--tag", default="", help="suffix for the result file name, e.g. postfix, so an earlier run is never overwritten")
     ap.add_argument("--ids-from", default=None, help="a saved result file; run exactly its completed_ids (for same-ids comparisons)")
-    ap.add_argument("--conversations", default="conversations", help="folder under evals/ holding en.json, hi.json, hinglish.json")
+    ap.add_argument("--conversations", default="conversations", help="folder under evals/ holding en.json and hi.json")
     ap.add_argument("--data-note", default="SIMULATED. Template-generated from hand-written phrase banks by a rule-based user model; no real users or speech.")
     ap.add_argument("--app-hours", action="store_true", help="use the per-restaurant hours of the app instead of the eval's uniform 12:00-23:00")
     args = ap.parse_args()
@@ -148,7 +148,7 @@ def main():
     today_d = date(2026, 12, 14)
     today = lambda: today_d  # noqa: E731
     convs = []
-    for lang in ("en", "hi", "hinglish"):
+    for lang in ("en", "hi"):
         with open(os.path.join(ROOT, args.conversations, f"{lang}.json"), encoding="utf-8") as f:
             c = json.load(f)
             convs += c[: args.limit] if args.limit else c
@@ -191,7 +191,7 @@ def main():
     results = []
     stopped = None
     if args.extractor == "groq":  # interleave languages so a quota stop still covers all three
-        by = {l: [c for c in convs if c["language"] == l] for l in ("en", "hi", "hinglish")}
+        by = {l: [c for c in convs if c["language"] == l] for l in ("en", "hi")}
         convs = [c for grp in zip(*by.values()) for c in grp]
     for conv in convs:
         try:
@@ -205,7 +205,7 @@ def main():
             break
     if not results:
         sys.exit("No conversation finished; nothing to record.")
-    by_lang = {lang: aggregate([r for r in results if r["language"] == lang]) for lang in ("en", "hi", "hinglish")}
+    by_lang = {lang: aggregate([r for r in results if r["language"] == lang]) for lang in ("en", "hi")}
     by_scn = defaultdict(list)
     for r in results:
         by_scn[r["scenario"]].append(r)

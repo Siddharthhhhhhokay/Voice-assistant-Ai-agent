@@ -1,4 +1,4 @@
-"""Everyday yes and no in English, Hindi and Hinglish, and the cancel / leave readers.
+"""Everyday yes and no in English and Hindi, and the cancel / leave readers.
 
 A yes must be a plain, complete yes. Anything with a change, a condition, a question, a correction ("theek karo" = fix
 it) or a word we do not know is never a yes: asking again is cheap, a booking on a wrong yes is not.
@@ -281,16 +281,7 @@ def test_leave_intent_no(text):
     assert leave_intent(text) is False
 
 
-# ---- language: a Hinglish chat stays Hinglish --------------------------------------------------------------------------
-@pytest.mark.parametrize("text", [
-    "Rahul bol raha hoon", "Anita bol rahi hoon", "main Rahul Sharma bol raha hoon", "aane wale shanivar ko",
-    "hum char adult aur do bacche honge", "delhi mein karte hain", "kya aap mere liye ek table rakh sakte ho", "kal ke liye",
-    "cancel kardo", "mera naam Rahul hai", "sirf Rahul", "chalega",
-])
-def test_hinglish_is_detected(text):
-    assert detect_language(text) == "hinglish"
-
-
+# ---- language: Hindi stays Hindi, Roman-script text is treated as English (Hinglish is not supported) -----------------
 @pytest.mark.parametrize("text", [
     "book a table for two in pune tomorrow at 8", "my name is Rahul Sharma", "yes", "hello", "I want a window seat", "rahul@gmail.com",
     "Ravi Kar", "Abhi", "Abhi Sharma", "Rahi Patel", "Shakti", "Sakti Roy", "Bade", "Ko Lee", "mere", "a mere 4 people",
@@ -306,7 +297,7 @@ def test_hindi_script_is_hindi():
 
 
 @pytest.mark.parametrize("text", ["Rahul", "yes", "ok", "rahul@gmail.com", "4", "Pune", "tomorrow", "Rahul Sharma", "8 pm", "no thanks"])
-@pytest.mark.parametrize("previous", ["hinglish", "hi"])
+@pytest.mark.parametrize("previous", ["hi"])
 def test_a_short_english_looking_reply_keeps_the_conversation_language(text, previous):
     assert keep_language(text, previous) == previous
 
@@ -316,12 +307,12 @@ def test_a_short_english_looking_reply_keeps_the_conversation_language(text, pre
     "please switch to English, I do not understand",
 ])
 def test_a_clear_switch_to_english_is_followed(text):
-    assert keep_language(text, "hinglish") == "en"
+    assert keep_language(text, "hi") == "en"
 
 
 def test_keep_language_follows_the_text_when_it_is_not_english():
-    assert keep_language("kal shaam 7 baje", "en") == "hinglish"
-    assert keep_language("हाँ", "hinglish") == "hi"
+    assert keep_language("kal shaam 7 baje", "en") == "en"  # Roman-script Hindi is not a supported language
+    assert keep_language("हाँ", "en") == "hi"
     assert keep_language("hello", None) == "en"
 
 

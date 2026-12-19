@@ -1,4 +1,4 @@
-"""Dates, times and party sizes in English, Hindi and Hinglish. Deterministic, no network.
+"""Dates, times and party sizes in English and Hindi. Deterministic, no network.
 
 Principle: when a phrase is ambiguous ("next Friday", "the weekend", "7 or 8 baje", "Saturday or Sunday") or only half
 understood ("8 pm or later", "last Friday", "7th December" a few days ago) return nothing (or `date_options` for two days) so the

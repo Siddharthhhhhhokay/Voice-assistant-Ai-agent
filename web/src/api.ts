@@ -1,4 +1,4 @@
-export type Lang = "en" | "hi" | "hinglish";
+export type Lang = "en" | "hi";
 export type SlotKey = "city" | "cuisine" | "date" | "time" | "party_size" | "customer_name" | "email";
 export type Slots = {
   city: string | null;

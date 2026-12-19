@@ -1,4 +1,4 @@
-"""Builds the simulated eval conversations (evals/conversations/{en,hi,hinglish}.json).
+"""Builds the simulated eval conversations (evals/conversations/{en,hi}.json).
 
 HOW THESE WERE MADE (say this wherever the numbers are quoted):
   * Template-generated from hand-written phrase banks and scenario definitions, by the same
@@ -15,7 +15,7 @@ from datetime import date, timedelta
 
 TODAY = date(2026, 12, 14)  # Monday. Fixed so results are reproducible.
 OUT = os.path.join(os.path.dirname(__file__), "conversations")
-LANGS = ("en", "hi", "hinglish")
+LANGS = ("en", "hi")
 
 
 def d(offset):
@@ -36,8 +36,6 @@ CITY = {
            ("Bangalore", "bangalore"), ("Hyderabad", "hyderabad")],
     "hi": [("इंदौर", "indore"), ("मुंबई", "mumbai"), ("दिल्ली", "delhi"), ("पुणे", "pune"), ("जयपुर", "jaipur"),
            ("बैंगलोर", "bangalore"), ("हैदराबाद", "hyderabad")],
-    "hinglish": [("Indore", "indore"), ("Mumbai", "mumbai"), ("Delhi", "delhi"), ("Pune", "pune"), ("Jaipur", "jaipur"),
-                 ("Bangalore", "bangalore"), ("Hyderabad", "hyderabad")],
 }
 DATE = {
     "en": [("tomorrow", d(1), "tomorrow"), ("the day after tomorrow", d(2), "day after tomorrow"),
@@ -45,8 +43,6 @@ DATE = {
            ("on the 20th", d(6), "Sunday"), ("Sunday", d(next_wd(6)), "Sunday"), ("today", d(0), "today")],
     "hi": [("कल", d(1), "कल"), ("परसों", d(2), "परसों"), ("शनिवार को", d(next_wd(5)), "Saturday"),
            ("रविवार को", d(next_wd(6)), "Sunday"), ("20 तारीख को", d(6), "Sunday"), ("आज", d(0), "आज")],
-    "hinglish": [("kal", d(1), "kal"), ("parso", d(2), "parso"), ("agle Friday ko", d(next_wd(4)), "Friday"),
-                 ("is Saturday ko", d(next_wd(5)), "Saturday"), ("20 tarikh ko", d(6), "Sunday"), ("aaj", d(0), "aaj")],
 }
 TIME = {
     "en": [("7 pm", "19:00", "7 pm"), ("8:30 in the evening", "20:30", "8:30 pm"), ("seven thirty pm", "19:30", "7:30 pm"),
@@ -55,52 +51,44 @@ TIME = {
     "hi": [("शाम 7 बजे", "19:00", "शाम 7 बजे"), ("रात 8 बजे", "20:00", "रात 8 बजे"),
            ("साढ़े सात बजे शाम को", "19:30", "19:30"), ("दोपहर 1 बजे", "13:00", "1 pm"),
            ("रात साढ़े आठ बजे", "20:30", "20:30")],
-    "hinglish": [("shaam ko 7 baje", "19:00", "shaam 7 baje"), ("raat 8 baje", "20:00", "raat 8 baje"),
-                 ("saade saat baje shaam", "19:30", "19:30"), ("dopahar 1 baje", "13:00", "1 pm"),
-                 ("raat ko 9 baje", "21:00", "raat 9 baje"), ("8 baje ke aaspaas, raat", "20:00", "raat 8 baje")],
 }
 PARTY = {
     "en": [("for 2 people", 2, "2"), ("for four of us", 4, "4"), ("for a party of 6", 6, "6"), ("for 3 guests", 3, "3"),
            ("for five", 5, "5"), ("for two", 2, "2")],
     "hi": [("2 लोगों के लिए", 2, "2 लोग"), ("चार लोगों के लिए", 4, "4 लोग"), ("छह लोगों के लिए", 6, "6 लोग"),
            ("3 लोग", 3, "3 लोग"), ("पाँच लोगों के लिए", 5, "5 लोग")],
-    "hinglish": [("2 log ke liye", 2, "2 log"), ("hum chaar log hain", 4, "4 log"), ("6 logon ke liye", 6, "6 log"),
-                 ("teen log ke liye", 3, "3 log"), ("5 log ke liye", 5, "5 log")],
 }
 NAMES = {
     "en": ["Rahul Verma", "Priya Shah", "Amit Joshi", "Neha Gupta", "Karan Mehta", "Anita Rao", "Vikram Singh"],
     "hi": ["राहुल वर्मा", "प्रिया शाह", "अमित जोशी", "नेहा गुप्ता", "करण मेहता", "अनीता राव", "विक्रम सिंह"],
-    "hinglish": ["Rahul Verma", "Priya Shah", "Amit Joshi", "Neha Gupta", "Karan Mehta", "Anita Rao", "Vikram Singh"],
 }
 NAME_SAY = {
     "en": ["my name is {n}", "{n}", "It's {n}"],
     "hi": ["मेरा नाम {n} है", "{n}", "{n} नाम से कर दीजिए"],
-    "hinglish": ["mera naam {n} hai", "{n}", "{n} ke naam se"],
 }
 YES = {
     "en": ["yes", "Yes please", "yep, go ahead", "sure, confirm it", "that's right, book it"],
     "hi": ["हाँ", "हां, कन्फर्म कर दो", "जी हाँ, बुक कर दीजिए", "बिल्कुल"],
-    "hinglish": ["haan", "haan, confirm kar do", "ji haan kar dijiye", "bilkul theek hai", "haan bhai book kar do"],
 }
 VAGUE_DATE = {"en": ["sometime next week", "this weekend"], "hi": ["अगले हफ्ते कभी", "इस वीकेंड"],
-              "hinglish": ["agle hafte kabhi", "weekend pe"]}
+              }
 GENERIC_OPEN = {"en": ["I want to book a table.", "Can you help me reserve a table at a restaurant?", "Hi, table booking please."],
                 "hi": ["टेबल बुक करनी है।", "मुझे रेस्टोरेंट में टेबल चाहिए।", "नमस्ते, बुकिंग करनी है।"],
-                "hinglish": ["table book karna hai.", "Ek table reserve karwani hai.", "hello, booking karni thi."]}
-CHANGE_PARTY = {"en": "actually make it 8 people", "hi": "अरे नहीं, 8 लोग", "hinglish": "arre nahi, 8 log"}
-CHANGE_TIME = {"en": "can we do 8 pm instead", "hi": "समय रात 8 बजे कर दीजिए", "hinglish": "time raat 8 baje kar do"}
+                }
+CHANGE_PARTY = {"en": "actually make it 8 people", "hi": "अरे नहीं, 8 लोग"}
+CHANGE_TIME = {"en": "can we do 8 pm instead", "hi": "समय रात 8 बजे कर दीजिए"}
 AMBIGUOUS = {"en": "yes but wait, I need to change the time", "hi": "हाँ पर एक मिनट, समय बदलना है",
-             "hinglish": "Haan haan, theek hai... par ek minute, time badal do."}
-NO = {"en": "no", "hi": "नहीं", "hinglish": "nahi"}
+             }
+NO = {"en": "no", "hi": "नहीं"}
 HESITATE = {"en": ["hmm let me think about it", "I'll check with my friends and tell you"],
             "hi": ["हम्म, सोचने दीजिए", "दोस्तों से पूछकर बताता हूं"],
-            "hinglish": ["hmm sochne do", "dosto se pooch ke batata hoon"]}
+            }
 CANCEL_OPEN = {"en": "please cancel my booking {B1}", "hi": "मेरी बुकिंग {B1} रद्द कर दीजिए",
-               "hinglish": "meri booking {B1} cancel kar do"}
-CANCEL_MID = {"en": "never mind, cancel this", "hi": "छोड़िए, रद्द कर दीजिए", "hinglish": "chhodo, cancel kar do"}
-BAD_TIME = {"en": ("3 am", "03:00"), "hi": ("सुबह 3 बजे", "03:00"), "hinglish": ("subah 3 baje", "03:00")}
-ALT_TIME = {"en": ("8 pm", "20:00"), "hi": ("रात 8 बजे", "20:00"), "hinglish": ("raat 8 baje", "20:00")}
-CUISINE_SAY = {"en": "Chinese food", "hi": "Chinese खाना", "hinglish": "Chinese khana"}
+               }
+CANCEL_MID = {"en": "never mind, cancel this", "hi": "छोड़िए, रद्द कर दीजिए"}
+BAD_TIME = {"en": ("3 am", "03:00"), "hi": ("सुबह 3 बजे", "03:00")}
+ALT_TIME = {"en": ("8 pm", "20:00"), "hi": ("रात 8 बजे", "20:00")}
+CUISINE_SAY = {"en": "Chinese food", "hi": "Chinese खाना"}
 
 
 def email_for(i, n, style):
@@ -112,11 +100,11 @@ def email_for(i, n, style):
 
 
 def city_clause(lang, c):
-    return {"en": f"in {c}", "hi": f"{c} में", "hinglish": f"{c} mein"}[lang]
+    return {"en": f"in {c}", "hi": f"{c} में"}[lang]
 
 
 def open_full(lang, c, dt, tm, pt, cuisine=""):
-    cu = {"en": f" {CUISINE_SAY['en']}", "hi": f" {CUISINE_SAY['hi']}", "hinglish": f" {CUISINE_SAY['hinglish']}"}[lang] if cuisine else ""
+    cu = {"en": f" {CUISINE_SAY['en']}", "hi": f" {CUISINE_SAY['hi']}"}[lang] if cuisine else ""
     if lang == "en":
         return f"I'd like to book a{cu} table {city_clause(lang, c)} {pt}, {dt} at {tm}."
     if lang == "hi":
@@ -192,7 +180,7 @@ def build(lang, scenario, i, seq):
         v = pick(VAGUE_DATE[lang], i)
         conv["opening"] = {"en": f"Book a table in {c_txt} {pt_txt} at {tm_txt}, {v}.",
                            "hi": f"{c_txt} में {pt_txt} {tm_txt} टेबल बुक करनी है, {v}।",
-                           "hinglish": f"{c_txt} mein {pt_txt} {tm_txt} table book karni hai, {v}."}[lang]
+                           }[lang]
         facts.update(all_facts)
         exp.update(final_booking=booking, required_calls=book_ok)
     elif scenario in ("party_size_change", "time_change", "ambiguous_confirm"):

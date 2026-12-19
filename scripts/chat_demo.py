@@ -9,9 +9,9 @@ from backend.api.app import create_app
 PAGE = """<!doctype html><meta charset=utf-8><title>VAIU agent test</title>
 <style>body{font:16px system-ui;max-width:640px;margin:2rem auto;padding:0 1rem}#log{border:1px solid #ccc;border-radius:8px;padding:1rem;height:55vh;overflow:auto}
 .u{text-align:right;color:#0a58ca;margin:.4rem 0}.a{margin:.4rem 0}.m{color:#888;font-size:13px}form{display:flex;gap:.5rem;margin-top:1rem}input{flex:1;padding:.6rem;font-size:16px}</style>
-<h2>VAIU booking agent (test)</h2><p class=m>Synthetic restaurants, in-memory, nothing real is booked. Try English, Hindi or Hinglish. EXTRACTOR</p>
+<h2>VAIU booking agent (test)</h2><p class=m>Synthetic restaurants, in-memory, nothing real is booked. Try English or Hindi. EXTRACTOR</p>
 <div id=log></div><form id=f><input id=t placeholder="e.g. table for 4 in Pune kal 8 baje" autofocus><button>Send</button><button type=button id=mic>🎤 Speak</button>
-<select id=lang><option value=en-IN>English</option><option value=hi-IN>हिंदी / Hinglish</option></select></form>
+<select id=lang><option value=en-IN>English</option><option value=hi-IN>हिंदी</option></select></form>
 <label class=m><input type=checkbox id=say style="flex:none"> read replies aloud</label>
 <script>const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){mic.disabled=true;mic.title='Use Chrome or Safari for speech'}

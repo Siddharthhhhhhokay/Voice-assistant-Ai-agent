@@ -4,7 +4,7 @@
   3. "no, make it five" at the summary was a decline  4. Devanagari "स्ट्रीट फ़ूड" was not a cuisine
   5. in the hybrid extractor the model's city beat the rules ("Bombay" became Bangalore)
 
-Each fix is tested in English, Hindi and Hinglish, with negatives, and through whole conversations with BookingAgent. These
+Each fix is tested in English and Hindi, with negatives, and through whole conversations with BookingAgent. These
 are post-fix tests written after reading the four failing transcripts, not a blind score.
 """
 import json
@@ -48,8 +48,7 @@ def party_booked(store):
 # the opening turns that bring each language to a summary for 4 at Saffron Courtyard (Indore), 7 pm tomorrow
 EN = ["book a table for 4 tomorrow at 7 pm in Indore", "Rahul Mehta", "rahul@example.com"]
 HI = ["कल शाम 7 बजे इंदौर में 4 लोगों के लिए टेबल बुक करनी है", "राहुल मेहता", "rahul@example.com"]
-HING = ["kal shaam 7 baje Indore mein 4 log ke liye table book karni hai", "Rahul Mehta", "rahul@example.com"]
-LANGS = [("en", EN), ("hi", HI), ("hinglish", HING)]
+LANGS = [("en", EN), ("hi", HI)]
 
 
 def at_summary(agent, opening, sid="p1"):
@@ -134,11 +133,8 @@ CORRECTIONS_TO_FIVE = [
     ("en", EN, "5 of us now", "Okay, 5 guests."),
     ("hi", HI, "अब हम पांच लोग होंगे", "ठीक है, 5 लोग।"),
     ("hi", HI, "हम पांच लोग होंगे", "ठीक है, 5 लोग।"),
-    ("hinglish", HING, "hum 5 log honge", "Theek hai, 5 log."),
-    ("hinglish", HING, "ab hum paanch log honge", "Theek hai, 5 log."),
     ("en", EN, "no, make it five people", "Okay, 5 guests."),
     ("hi", HI, "नहीं, पांच लोग कर दो", "ठीक है, 5 लोग।"),
-    ("hinglish", HING, "nahi, paanch log kar do", "Theek hai, 5 log."),
 ]
 
 
@@ -174,7 +170,6 @@ def test_the_blind_test_conversation_en_010(agent, store):
 # ---------------------------------------------------------------- the change is said in the user's language
 @pytest.mark.parametrize("lang,opening,text,note", [
     ("en", EN, "actually make it 8:30 pm", "Okay, 8:30 pm."), ("hi", HI, "नहीं, रात 8:30 बजे कर दो", "ठीक है, रात 8:30 बजे।"),
-    ("hinglish", HING, "nahi, raat 8:30 baje kar do", "Theek hai, raat 8:30 baje."),
     ("en", EN, "no, make it Friday", "Okay, Friday 18 December."), ("hi", HI, "नहीं, शुक्रवार को कर दो", "ठीक है, शुक्रवार 18 दिसंबर।"),
     ("en", EN, "change it to 6 people at 8 pm", "Okay, 8:00 pm, 6 guests."),
 ])
@@ -199,7 +194,7 @@ def test_a_plain_summary_has_no_note(agent):
 
 
 def test_every_language_has_the_note_and_question_words():
-    for lang in ("en", "hi", "hinglish"):
+    for lang in ("en", "hi"):
         assert {"ack", "n_guests", "n_guest", "chg_name", "chg_email", "ask_number_kind"} <= set(T[lang])
         assert ack_change(lang, {"party_size": 5}) and ack_change(lang, {}) == ""
 
@@ -245,10 +240,10 @@ def test_the_answer_to_guests_or_time(text, kind):
     assert number_kind(text) == kind
 
 
-ASK = {"en": "Do you mean 5 guests or 5:00 pm?", "hi": "आपका मतलब 5 लोग या शाम 5:00 बजे?", "hinglish": "Aapka matlab 5 log ya shaam 5:00 baje?"}
-SAID = {"en": "no, make it five", "hi": "नहीं, पांच कर दो", "hinglish": "nahi, paanch kar do"}
-GUESTS = {"en": "guests", "hi": "लोग", "hinglish": "log"}
-TIME = {"en": "the time", "hi": "समय", "hinglish": "time"}
+ASK = {"en": "Do you mean 5 guests or 5:00 pm?", "hi": "आपका मतलब 5 लोग या शाम 5:00 बजे?"}
+SAID = {"en": "no, make it five", "hi": "नहीं, पांच कर दो"}
+GUESTS = {"en": "guests", "hi": "लोग"}
+TIME = {"en": "the time", "hi": "समय"}
 
 
 @pytest.mark.parametrize("lang,opening", LANGS)
@@ -294,8 +289,8 @@ def test_a_full_answer_to_the_question_is_read_as_usual(agent, store, answer, pa
 
 
 @pytest.mark.parametrize("lang,opening,yes", [("en", EN, "yes"), ("en", EN, "Yes, that's perfect"), ("en", EN, "yes please book it"),
-                                              ("hi", HI, "हाँ"), ("hi", HI, "हाँ, कर दो"), ("hinglish", HING, "haan"),
-                                              ("hinglish", HING, "haan kar do"), ("hinglish", HING, "ek dum sahi"), ("en", EN, "ok"),
+                                              ("hi", HI, "हाँ"), ("hi", HI, "हाँ, कर दो"),
+                                              ("en", EN, "ok"),
                                               ("en", EN, "👍")])
 def test_a_yes_while_the_question_is_open_books_nothing(agent, store, lang, opening, yes):
     at_summary(agent, opening)
@@ -307,7 +302,7 @@ def test_a_yes_while_the_question_is_open_books_nothing(agent, store, lang, open
     assert out["proposal"]["party_size"] == 5 and not confirmed(store)
 
 
-@pytest.mark.parametrize("lang,opening,no", [("en", EN, "no"), ("hi", HI, "नहीं"), ("hinglish", HING, "nahi")])
+@pytest.mark.parametrize("lang,opening,no", [("en", EN, "no"), ("hi", HI, "नहीं"), ])
 def test_a_no_to_the_question_drops_the_proposal_and_books_nothing(agent, store, lang, opening, no):
     at_summary(agent, opening)
     talk(agent, SAID[lang])
@@ -365,7 +360,7 @@ def test_too_many_guests_is_said_and_nothing_is_booked(agent, store, text):
 
 
 @pytest.mark.parametrize("lang,opening,no", [("en", EN, "no"), ("en", EN, "no thanks"), ("en", EN, "nope"), ("hi", HI, "नहीं"),
-                                             ("hi", HI, "नहीं चाहिए"), ("hinglish", HING, "nahi"), ("hinglish", HING, "nahi rehne do")])
+                                             ("hi", HI, "नहीं चाहिए"), ])
 def test_a_plain_no_is_still_a_decline(agent, store, lang, opening, no):
     at_summary(agent, opening)
     out = talk(agent, no)[-1]
@@ -405,8 +400,7 @@ def test_the_five_blind_summary_corrections_never_book_before_the_new_summary_is
 @pytest.mark.parametrize("lang,opening,text", [
     ("en", EN, "give me a couple minutes"), ("en", EN, "a couple more things"), ("en", EN, "just a couple of minutes please"),
     ("en", EN, "make it a couple"), ("hi", HI, "थोड़ा रुकिए, दो मिनट"), ("hi", HI, "एक मिनट रुको"), ("hi", HI, "दोनों"),
-    ("hinglish", HING, "do minute ruko"), ("hinglish", HING, "ek minute"), ("hinglish", HING, "hmm, dono"),
-])
+    ])
 def test_words_that_only_look_like_a_number_are_not_a_correction(agent, store, lang, opening, text):
     at_summary(agent, opening)
     out = talk(agent, text)[-1]

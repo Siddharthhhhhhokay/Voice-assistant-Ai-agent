@@ -2,7 +2,7 @@
 
 Pick a city and a restaurant like in any booking app, then just say the rest: *"Saturday at eight, four of us, name is Asha Rao"*.
 The form fills itself, VAIU asks for what is missing, reads the booking back, and books only after a clear yes.
-Works in English, Hindi and Hinglish, by voice, typing or tapping.
+Works in English and Hindi, by voice, typing or tapping.
 
 **Status (2026-12-18): working draft.** The 12 restaurants are made up. It is not hosted, has had no real users, and voice has
 only been tested with simulated speech, not a real microphone. Open problems are listed below.
@@ -46,7 +46,7 @@ flowchart TB
   Gate -->|yes| Tools["Tools, Pydantic-checked<br/>search, check, book, lookup, cancel"]
   Browse --> Store
   Tools --> Store[("SQLite<br/>idempotent bookings")]
-  Evals["evals/<br/>102 scripted, 42 blind,<br/>58 Hinglish, 138 injection"] -.->|score| Agent
+  Evals["evals/<br/>68 scripted (EN/HI), 42 blind,<br/>138 injection"] -.->|score| Agent
 ```
 
 - **It asks instead of guessing.** "Next Friday" gets a question with both dates. A value from a model is dropped when the user's words do not support it.
@@ -107,7 +107,7 @@ cd web && npm test && npm run build       # 90 pass
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and pull request, with no keys and no network models, in three jobs: backend tests (Python 3.12, `requirements.txt` only, no torch), web (Node 26 LTS: `npm ci`, type check, tests, build), and the **eval gate**. The gate runs the 102 conversations in `evals/conversations` with the rules extractor into a temporary folder, then `evals/ci_gate.py` compares the result with `evals/ci_baseline.json` (102/102 success, 183/183 tool calls, 0 wrong bookings). It fails on any wrong booking, duplicate booking or wrong cancellation, or if task success or tool-call accuracy is below the baseline. The before/after table is printed in the job log and the job summary. Model-based evals and the spent blind set (`conversations_fresh`) never run in CI.
+`.github/workflows/ci.yml` runs on every push and pull request, with no keys and no network models, in three jobs: backend tests (Python 3.12, `requirements.txt` only, no torch), web (Node 26 LTS: `npm ci`, type check, tests, build), and the **eval gate**. The gate runs the 102 conversations in `evals/conversations` with the rules extractor into a temporary folder, then `evals/ci_gate.py` compares the result with `evals/ci_baseline.json` (68/68 success, 122/122 tool calls, 0 wrong bookings, English and Hindi only since Hinglish was removed; baseline from [`agent_eval_rules_lang2_baseline_2026-12-19.json`](evals/results/agent_eval_rules_lang2_baseline_2026-12-19.json)). It fails on any wrong booking, duplicate booking or wrong cancellation, or if task success or tool-call accuracy is below the baseline. The before/after table is printed in the job log and the job summary. Model-based evals and the spent blind set (`conversations_fresh`) never run in CI.
 
 Run the gate locally:
 
@@ -252,6 +252,8 @@ Open `http://localhost:3000`, allow microphone access, choose a language and sta
 - The client has no automated tests beyond the Create React App placeholder.
 
 ## Results (2026-12-18, code `8cac4b7`)
+
+**Hinglish was removed on 2026-12-19.** The product now supports English and Hindi (Devanagari). Roman-script Hindi is treated as English. Every result below that mentions Hinglish was measured on the code before the removal and is kept as history; the Hinglish eval files, scorer and gold answers were removed from the repo, not the result files.
 
 All conversations and sentences are **written by Claude, not real users**, and the same model wrote the agent. Each number links to its dated file in `evals/results/`.
 

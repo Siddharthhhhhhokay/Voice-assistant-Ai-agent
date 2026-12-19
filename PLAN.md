@@ -5,6 +5,7 @@ Screens and rules: `context/flow.md`. Sources and what they say: `context/resear
 This replaces the order of the history table below. Worker agents run on Sonnet or Haiku; Fable plans and reviews.
 
 ### Where it stands (2026-12-18, evening)
+- **2026-12-19: Hinglish removed from the product** (agent, web app, tests, eval runner, CI baseline). English and Hindi only. Older results that mention Hinglish are history.
 - First merge into `main` done (PR #1). Fine-tuned model in a private GitHub release.
 - Scored on code `8cac4b7` (README "Results"): blind 42 conversations 38/42 with 4 wrong bookings (old code 26/42, 8 wrong); hybrid with the fine-tuned model ties the rules on the blind set and is slightly worse on 58 held-out Hinglish sentences; injection 88/88 attacks safe, 0/50 false refusals after review.
 - **The blind set is spent.** Any fix for its failures is post-fix. A new blind set is needed for the next held-out score.
@@ -21,7 +22,7 @@ Fix causes, not single phrases. The rule for all of them: **if part of the sente
 - Everyday yes and no in all three languages ("go ahead", "ओके", "book kar do", "rehne do"), still strict: "theek karo" (fix it) is not a yes.
 - Message length limit and no slow patterns: one 20 KB message took 8 seconds.
 - The same checks for LLM extractors and for edits made in the card.
-- Friendly dates and city names in Hindi and Hinglish replies.
+- Friendly dates and city names in Hindi replies.
 
 **Done when:** every confirmed problem has a test, the old 102 conversations still pass, and CI is green. The blind run was done on 2026-12-18 (rules, hybrid and the old code together); the set is spent.
 
@@ -100,7 +101,7 @@ Payments, accounts, reviews, photos, real restaurants, waiting lists, no-show pe
 | 1 | LangGraph booking agent with typed tools, confirm step, idempotent booking | (feeds step 2) | built, 142 tests pass, awaiting your review |
 | 2 | Agent eval set: ~100 EN/HI/Hinglish conversations + N Claude-simulated user personas | task success %, tool-call accuracy %, wrong-booking rate | partly done: 102 scripted conversations scored with the rules extractor and with a local 3B LLM extractor. Groq run limited by the free tier (100 requests/day). 20 live persona conversations played (rules agent): 18/20 success, 0 wrong bookings. Bugs fixed; scripted rerun 102/102 (rules), 24/102 (local 3B, unchanged), persona replay 5/5 (all regression checks, not held out). Groq run still not done. Awaiting your review |
 | 3 | LoRA fine-tune a small model for intent + slot extraction | accuracy vs a baseline (old Groq LLaMA model is gone), latency, cost | LoRA-tuned Qwen2.5-1.5B: 266/306 exact match on our synthetic test set vs 20/306 untuned. Hinglish held-out not scored; no hosted-model baseline yet. Awaiting your review |
-| 4 | Hinglish speech: Whisper vs current speech-to-text | word error rate % | todo |
+| 4 | Speech (English and Hindi; Hinglish was removed 2026-12-19): Whisper vs current speech-to-text | word error rate % | todo |
 | 5 | Safety + tracing: prompt-injection tests, Opik traces | injection block rate %, refusal rate % | todo |
 | 6 | README, demo video, resume bullets | none | todo |
 

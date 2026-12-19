@@ -96,7 +96,7 @@ def test_percentages_come_from_counts_and_are_never_rounded_up():
 def _conversations():
     base = os.path.join(os.path.dirname(__file__), "..", "evals", "conversations")
     out = []
-    for lang in ("en", "hi", "hinglish"):
+    for lang in ("en", "hi"):
         with open(os.path.join(base, f"{lang}.json"), encoding="utf-8") as f:
             out += json.load(f)
     return out
@@ -104,8 +104,8 @@ def _conversations():
 
 def test_conversation_set_has_the_required_cases_and_balance():
     convs = _conversations()
-    assert 100 <= len(convs) <= 110
-    by_lang = {l: sum(c["language"] == l for c in convs) for l in ("en", "hi", "hinglish")}
+    assert 60 <= len(convs) <= 75
+    by_lang = {l: sum(c["language"] == l for c in convs) for l in ("en", "hi")}
     assert len(set(by_lang.values())) == 1
     scenarios = {c["scenario"] for c in convs}
     for needed in ("slot_taken_mid_chat", "restaurant_full", "day_full", "vague_date", "party_size_change",

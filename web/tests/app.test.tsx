@@ -37,8 +37,8 @@ test("formats dates and times; agent replies are shown as they are, apart from a
   expect(friendly("in pune, email a@pune.com, ID bk_201530123456", "en")).toBe("in Pune, email a@pune.com, ID bk_201530123456");
 });
 
-test("a time said the way formatTime says it is found again, in all three languages", () => {
-  for (const lang of ["en", "hi", "hinglish"] as const)
+test("a time said the way formatTime says it is found again, in both languages", () => {
+  for (const lang of ["en", "hi"] as const)
     for (const t of ["00:30", "02:00", "08:00", "11:30", "12:00", "12:30", "13:00", "15:30", "16:00", "19:30", "20:00", "22:30"])
       expect(findTime(`Saturday 19 December: ${formatTime(t, lang)} is full`), `${lang} ${t}`).toBe(t);
   expect(findTime("no time here")).toBeNull();

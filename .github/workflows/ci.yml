@@ -41,7 +41,7 @@ jobs:
       - run: npm run build
 
   eval-gate:
-    name: Eval gate (102 conversations, rules)
+    name: Eval gate (68 conversations, English and Hindi, rules)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

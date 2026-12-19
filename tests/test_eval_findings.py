@@ -82,9 +82,9 @@ def test_missing_cuisine_is_announced(agent):
     assert out["stage"] == "awaiting_confirm" and "sushi" in out["reply"].lower()
 
 
-def test_hinglish_stays_hinglish_when_the_reply_is_an_email(agent):
+def test_roman_script_hindi_gets_english_replies(agent):
     out = _say(agent, "s3", "kal shaam 7 baje Pune mein 3 log, naam Meera Nair", "meera dot x at the rate example dot com")
-    assert "Confirm kijiye" in out["reply"]
+    assert "Please confirm" in out["reply"]
 
 
 def test_hindi_date_flow_ends_in_a_booking(agent):

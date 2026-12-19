@@ -1,3 +1,5 @@
+> Retired 2026-12-19: Hinglish is no longer supported. Kept as history.
+
 # Hinglish examples
 
 Code-mixed phrases for dates, times and party sizes. Use them to write the eval conversations (step 2), the fine-tune data (step 3) and the speech test set (step 4). Written by hand as illustrations; they are not real user data.

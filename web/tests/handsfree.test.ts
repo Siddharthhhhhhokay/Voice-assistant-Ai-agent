@@ -236,9 +236,9 @@ test("speech that never reports its end does not hang the loop", async () => {
 
 test("it listens in the language of the page and speaks in the language of the answer", async () => {
   const r = rig({ answer: () => ({ say: "आपका नाम?", lang: "hi" }) });
-  r.state.lang = "hinglish";
+  r.state.lang = "hi";
   r.hf.start();
-  expect((r.input.start as ReturnType<typeof vi.fn>).mock.calls[0]![0]).toBe("hinglish");
+  expect((r.input.start as ReturnType<typeof vi.fn>).mock.calls[0]![0]).toBe("hi");
   await r.say("kal");
   expect(r.log.spoken[0]).toEqual({ text: "आपका नाम?", lang: "hi" });
 });

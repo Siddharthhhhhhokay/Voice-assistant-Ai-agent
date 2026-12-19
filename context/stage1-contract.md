@@ -45,4 +45,4 @@ With `date` and `time`: `available` (bool); available ones first, then seed orde
 
 ## Look
 The style already in `web/`: warm off-white, near-black text, one deep green accent, hairline borders, one font, light and dark, no emojis, gradients or stock images.
-Minimal and professional. Phone first. All text in English, Hindi and Hinglish.
+Minimal and professional. Phone first. All text in English and Hindi.
