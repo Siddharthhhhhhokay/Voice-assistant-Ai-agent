@@ -23,6 +23,9 @@ export const valid = (k: FieldKey, f: Fields) => (k === "name" ? validName(f.nam
 
 export const fromSlots = (s: Slots): Fields => ({ guests: s.party_size, date: s.date, time: s.time, name: s.customer_name ?? "", email: s.email ?? "" });
 
+/** The form field for a slot name the server lists as unverified; slots the form does not show (city, cuisine) give null. */
+export const fieldOf = (slot: unknown): FieldKey | null => (typeof slot === "string" && Object.hasOwn(FIELD_OF, slot) ? FIELD_OF[slot]! : null);
+
 /** The field a question is about ("party_size" is the guests). */
 export const askedField = (asking: ChatReply["asking"]): FieldKey | null => (asking ? FIELD_OF[asking] ?? null : null);
 

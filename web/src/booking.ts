@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, type ChatReply, type Proposal, type Restaurant, type Slots } from "./api";
 import { parseChoice, restaurantPath } from "./choice";
 import {
-  FIELDS, SLOT, askedField, difference, forgotten, fromSlots, isComplete, isEmpty, matches, proposalKey, valid, type FieldKey, type Fields,
+  FIELDS, SLOT, askedField, difference, fieldOf, forgotten, fromSlots, isComplete, isEmpty, matches, proposalKey, valid, type FieldKey, type Fields,
 } from "./draft";
 import { useFlow } from "./flow";
 import { findTime, formatDate, formatTime, friendly, todayISO } from "./format";
@@ -52,6 +52,7 @@ export function useBooking(route: { city: string; slug: string }, restaurant: Re
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [busy, setBusy] = useState(0);
   const [failure, setFailure] = useState<ApiError | null>(null);
+  const [unverified, setUnverified] = useState<ReadonlySet<FieldKey>>(new Set()); // details the latest reply says could not be checked
 
   const held = useRef<Fields | null>(null); // what the server holds, after its latest answer
   const heldId = useRef<string | null>(null);
@@ -108,6 +109,8 @@ export function useBooking(route: { city: string; slug: string }, restaurant: Re
       setRefused(refusedRef.current);
       next.time = null;
     }
+    // the latest reply says which details to check: one the person edited since the request left is theirs, and not in question
+    setUnverified(new Set((Array.isArray(r.unverified) ? r.unverified : []).map(fieldOf).filter((k): k is FieldKey => k != null && !isEmpty(next, k) && (touched.current[k] ?? 0) <= started)));
     const changes = FIELDS.filter((k) => !isEmpty(next, k) && next[k] !== before[k]);
     put(next);
     if (next.name !== before.name || next.email !== before.email) setPerson({ name: next.name, email: next.email });
@@ -220,6 +223,8 @@ export function useBooking(route: { city: string; slug: string }, restaurant: Re
       touched.current[k] = ++seq.current;
       rejected.current.delete(k);
     }
+    const edited = (Object.keys(patch) as FieldKey[]).filter((k) => patch[k] !== before[k]);
+    if (edited.length) setUnverified((u) => (edited.some((k) => u.has(k)) ? new Set([...u].filter((k) => !edited.includes(k))) : u)); // an edited detail is the person's own
     put(next);
     setErrors((e) => new Set([...e].filter((k) => !(k in patch))));
     setAsking((a) => (a && a in patch ? null : a));
@@ -248,7 +253,7 @@ export function useBooking(route: { city: string; slug: string }, restaurant: Re
   const summary = useMemo(() => (proposal && busy === 0 && matches(draft, proposal) ? proposal : null), [proposal, busy, draft]);
   shown.current = summary ? proposalKey(summary, "") : null;
   return {
-    draft, errors, flashing, asking, say, dateOptions, times, elsewhere, refused, summary, busy: busy > 0, failure,
+    draft, errors, flashing, unverified, asking, say, dateOptions, times, elsewhere, refused, summary, busy: busy > 0, failure,
     changedAfterSummary: !!proposal && !matches(draft, proposal),
     complete: isComplete(draft),
     edit, utter, commit: () => commitRef.current(), retry: () => retryWith.current(),

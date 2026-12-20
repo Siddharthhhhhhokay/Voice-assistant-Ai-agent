@@ -24,6 +24,8 @@ with the screens through `src/flow.tsx`: what is tapped is sent to the session b
 There is no router library: `src/router.tsx` is the History API with a scroll position per history entry.
 
 `mock/api.mjs` is the whole mock (`createApi()`); `mock/server.mjs` only puts it on HTTP, and the tests call it through a stubbed `fetch`.
-In the mock's chat, "fail" gives a 500 and "next friday" offers two dates. Dates are computed in Asia/Kolkata.
+In the mock's chat, "fail" gives a 500, "next friday" offers two dates, and a sentence with "maybe" marks what it fills in as `unverified` (the booking form shows "Check this" on those fields).
+`GET /api/health` answers cloud mode; `createApi({ mode: { requested: "local", active: "rules", fallback_reason: "..." } })` or `api.setMode(false)` (404, like an older server) shows the footer's other cases.
+Dates are computed in Asia/Kolkata.
 
 Speech input is behind the `SpeechInput` interface in `src/speech.ts`; the browser version uses Web Speech, which in Chrome sends audio to Google.

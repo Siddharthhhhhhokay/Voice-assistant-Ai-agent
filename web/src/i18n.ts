@@ -5,6 +5,12 @@ const en = {
   greeting: "Where would you like to eat?",
   intro: "Say it or type it. I'll find a table and check every detail with you before booking.",
   demo: "Demo: the restaurants are made up.",
+  // how the assistant is running (the footer)
+  modeName: { cloud: "Cloud mode", local: "Local mode (offline)", rules: "Rules only" },
+  modeUnavailable: { cloud: "Cloud mode unavailable", local: "Local mode unavailable", rules: "Rules only unavailable" },
+  modeUsing: { cloud: "using cloud mode", local: "using local mode", rules: "using rules" },
+  // a detail the assistant heard but could not check
+  checkThis: "Check this", checkThisWhy: "I wasn't sure I heard this right. Please check it.",
   examplesLabel: "Try saying",
   examples: ["Table for 4 in Pune tomorrow at 8 pm", "Dinner for two in Mumbai on Saturday", "South Indian in Chennai, Friday, half past seven"],
   placeholder: "Speak or type",
@@ -90,6 +96,10 @@ const hi: Strings = {
   greeting: "आज कहाँ खाना है?",
   intro: "बोलिए या टाइप कीजिए। बुक करने से पहले हर जानकारी आपसे पक्की की जाएगी।",
   demo: "डेमो: ये रेस्टोरेंट काल्पनिक हैं।",
+  modeName: { cloud: "क्लाउड मोड", local: "लोकल मोड (ऑफ़लाइन)", rules: "केवल नियम" },
+  modeUnavailable: { cloud: "क्लाउड मोड उपलब्ध नहीं", local: "लोकल मोड उपलब्ध नहीं", rules: "नियम मोड उपलब्ध नहीं" },
+  modeUsing: { cloud: "क्लाउड मोड चल रहा है", local: "लोकल मोड चल रहा है", rules: "नियमों से काम चल रहा है" },
+  checkThis: "जांच लें", checkThisWhy: "मुझे पक्का नहीं कि यह सही सुना। कृपया जांच लें।",
   examplesLabel: "ऐसे बोलकर देखें",
   examples: ["कल रात 8 बजे पुणे में 4 लोगों के लिए टेबल", "शनिवार को मुंबई में दो लोगों का डिनर", "शुक्रवार साढ़े सात बजे चेन्नई में टेबल"],
   placeholder: "बोलें या टाइप करें",

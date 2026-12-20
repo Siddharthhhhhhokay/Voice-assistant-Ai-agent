@@ -24,12 +24,16 @@ const grid = (r: Restaurant | undefined) => {
   return out;
 };
 
-function Field({ k, label, id, asking, flash, bad, error, example, ask, wide, children, below }: {
-  k: FieldKey; label: string; id: string; asking: boolean; flash: boolean; bad: boolean; error: string; example: string; ask: string; wide?: boolean; children: ReactNode; below?: ReactNode;
+function Field({ k, label, id, asking, flash, bad, check, error, example, ask, wide, children, below }: {
+  k: FieldKey; label: string; id: string; asking: boolean; flash: boolean; bad: boolean; check: boolean; error: string; example: string; ask: string; wide?: boolean; children: ReactNode; below?: ReactNode;
 }) {
+  const t = useT();
   return (
-    <div className="vfield" data-field={k} data-wide={wide || undefined} data-asking={asking || undefined} data-flash={flash || undefined} data-bad={bad || undefined}>
-      <label htmlFor={id} id={`${id}-l`}>{label}</label>
+    <div className="vfield" data-field={k} data-wide={wide || undefined} data-asking={asking || undefined} data-flash={flash || undefined} data-bad={bad || undefined} data-check={check || undefined}>
+      <div className="vlabel">
+        <label htmlFor={id} id={`${id}-l`}>{label}</label>
+        {check && <span className="vcheck" id={`${id}-check`} title={t.checkThisWhy}><span className="vdot" aria-hidden="true" />{t.checkThis}<span className="sr">. {t.checkThisWhy}</span></span>}
+      </div>
       {children}
       {asking && <p className="vask" id={`${id}-ask`}><span className="sr">{ask} </span>{example}</p>}
       {bad && <p className="error" id={`${id}-err`} role="alert">{error}</p>}
@@ -92,15 +96,16 @@ export function Book({ route, input, output }: { route: Extract<Route, { name: "
   const typing = typeOpen || !input.supported || !!voice.error;
   const asking = (k: FieldKey) => book.asking === k;
   const mark = (k: FieldKey) => ({
-    asking: asking(k), flash: book.flashing.has(k), bad: book.errors.has(k), ask: t.ask[k], example: t.askExample[k],
+    asking: asking(k), flash: book.flashing.has(k), bad: book.errors.has(k), check: book.unverified.has(k), ask: t.ask[k], example: t.askExample[k],
     error: k === "name" ? t.badName : k === "email" ? t.emailInvalid : t.fieldRejected, k,
   });
+  const checking = (k: FieldKey) => book.unverified.has(k) && `f-${k}-check`; // the id of the "check this" mark that describes the field
   const text = (k: "name" | "email") => ({
     value: draft[k],
     onChange: (e: { target: { value: string } }) => { voice.typing(); book.edit({ [k]: e.target.value }, { send: false }); },
     onBlur: () => book.commit(),
     "aria-invalid": book.errors.has(k) || undefined,
-    "aria-describedby": [asking(k) && `f-${k}-ask`, book.errors.has(k) && `f-${k}-err`].filter(Boolean).join(" ") || undefined,
+    "aria-describedby": [asking(k) && `f-${k}-ask`, book.errors.has(k) && `f-${k}-err`, checking(k)].filter(Boolean).join(" ") || undefined,
   });
   const sendTyped = (e: FormEvent) => {
     e.preventDefault();
@@ -192,7 +197,7 @@ export function Book({ route, input, output }: { route: Extract<Route, { name: "
           {book.changedAfterSummary && <p className="note" role="status">{t.detailsChanged}</p>}
           <div className="vgrid">
             <Field {...mark("guests")} id="f-guests" label={t.guests}>
-              <div className="stepper" role="group" aria-labelledby="f-guests-l">
+              <div className="stepper" role="group" aria-labelledby="f-guests-l" aria-describedby={checking("guests") || undefined}>
                 <button type="button" aria-label={t.minusGuest} disabled={!draft.guests || draft.guests <= 1} onClick={() => book.edit({ guests: (draft.guests ?? 2) - 1 })}>−</button>
                 <output id="f-guests" aria-live="polite">{draft.guests ? <><b>{draft.guests}</b>{" "}<span>{t.guestsN(draft.guests).replace(String(draft.guests), "").trim()}</span></> : "—"}</output>
                 <button type="button" aria-label={t.plusGuest} disabled={(draft.guests ?? 0) >= 20} onClick={() => book.edit({ guests: draft.guests ? draft.guests + 1 : 2 })}>+</button>
@@ -204,7 +209,7 @@ export function Book({ route, input, output }: { route: Extract<Route, { name: "
                   {book.dateOptions.map((d) => <button key={d} type="button" onClick={() => book.edit({ date: d })}>{formatDate(d, lang)}</button>)}
                 </div>
               )}>
-              <select id="f-date" value={draft.date ?? ""} aria-describedby={asking("date") ? "f-date-ask" : undefined} onChange={(e) => book.edit({ date: e.target.value })}>
+              <select id="f-date" value={draft.date ?? ""} aria-describedby={[asking("date") && "f-date-ask", checking("date")].filter(Boolean).join(" ") || undefined} onChange={(e) => book.edit({ date: e.target.value })}>
                 <option value="" disabled>{t.chooseDayOption}</option>
                 {dateList.map((d) => <option key={d} value={d}>{dayName(d, lang, t)} {formatDate(d, lang, false)}</option>)}
               </select>
@@ -225,7 +230,7 @@ export function Book({ route, input, output }: { route: Extract<Route, { name: "
                   </div>
                 )}
               </>}>
-              <select id="f-time" value={draft.time ?? ""} aria-describedby={asking("time") ? "f-time-ask" : undefined} onChange={(e) => book.edit({ time: e.target.value })}>
+              <select id="f-time" value={draft.time ?? ""} aria-describedby={[asking("time") && "f-time-ask", checking("time")].filter(Boolean).join(" ") || undefined} onChange={(e) => book.edit({ time: e.target.value })}>
                 <option value="" disabled>{t.chooseTimeOption}</option>
                 {withCurrent(timeOptions).map((s) => <option key={s.time} value={s.time} disabled={!s.available}>{formatTime(s.time, lang)}{s.available ? "" : ` (${t.taken})`}</option>)}
               </select>
