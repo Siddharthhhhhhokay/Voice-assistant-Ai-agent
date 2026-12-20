@@ -134,8 +134,7 @@ def test_versions_from_stored_answers():
     ga = v["groq_alone"]
     assert ga["wrong_by_kind"] == {"spurious": 2, "picked_one_of_options": 1}
     assert ga["by_field"]["date"]["correct"] == 1 and ga["sentences"]["with_at_least_one_wrong"] == 2
-    # with the project's merge an invented date is dropped (the text must support it) and next Friday stays a question;
-    # the merge has no guard on city, so the invented city on t2 stays and is the one wrong value
+    # fixture consequence of the 2026-12-21 merge: an invented city is used (marked unverified) so it still counts wrong, but an invented date is dropped now, so t2 has one wrong cell, not two
     gr = v["groq_rules"]
     assert gr["wrong_cells"] == [{"id": "t2", "field": "city", "kind": "spurious", "gold": None, "output": "pune"}]
     assert gr["by_field"]["date"]["wrong"] == 0 and gr["sentences"]["all_scored_fields_correct"] == 2

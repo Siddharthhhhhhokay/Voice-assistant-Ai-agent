@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from backend.agent.confirm import ConfirmationGate
 from backend.agent.schemas import (
-    BookInput, BookOutput, CancelInput, CancelOutput, CheckAvailabilityInput, CheckAvailabilityOutput,
+    BookByPhoneInput, BookInput, BookOutput, CancelByPhoneInput, CancelInput, LookupByPhoneInput, CancelOutput, CheckAvailabilityInput, CheckAvailabilityOutput,
     LookupInput, LookupOutput, RestaurantOut, SearchRestaurantsInput, SearchRestaurantsOutput, ToolError, ToolResult,
 )
 from backend.booking.idempotency import proposal_hash
@@ -39,6 +39,9 @@ class BookingTools:
             "book": self.book,
             "cancel": self.cancel,
             "lookup": self.lookup,
+            "book_by_phone": self.book_by_phone,  # phone calls: the caller's number is the contact
+            "lookup_by_phone": self.lookup_by_phone,
+            "cancel_by_phone": self.cancel_by_phone,
         }
 
     # -- entry point used by the agent --
@@ -105,20 +108,27 @@ class BookingTools:
                                            slot_capacity=r["slot_capacity"], alternative_times=alts))
 
     def book(self, args) -> ToolResult:
-        inp, bad = self._validate(BookInput, args)
+        return self._book(BookInput, args)
+
+    def book_by_phone(self, args) -> ToolResult:
+        return self._book(BookByPhoneInput, args)
+
+    def _book(self, model, args) -> ToolResult:
+        inp, bad = self._validate(model, args)
         if bad:
             return bad
         problem = self._date_time_problem(inp.date, inp.time, self.store.get_restaurant(inp.restaurant_id))
         if problem:
             return problem
-        h = proposal_hash(inp.restaurant_id, inp.date, inp.time, inp.party_size, inp.customer_name, inp.email)
+        phone = getattr(inp, "phone", None)
+        h = proposal_hash(inp.restaurant_id, inp.date, inp.time, inp.party_size, inp.customer_name, inp.email, phone)
         if not self.gate.verify(inp.confirmation_id, h):
             return _err("not_confirmed", "the user has not confirmed exactly this booking")
         try:
             booking, replayed = self.store.book(
                 idempotency_key=inp.idempotency_key, restaurant_id=inp.restaurant_id,
                 customer_name=inp.customer_name, email=inp.email, party_size=inp.party_size,
-                date=inp.date, time=inp.time,
+                date=inp.date, time=inp.time, phone=phone,
             )
         except RestaurantNotFound:
             return _err("unknown_restaurant", "no such restaurant")
@@ -143,6 +153,31 @@ class BookingTools:
         return _ok(CancelOutput(booking_id=booking["booking_id"],
                                 status="already_cancelled" if already else "cancelled"))
 
+    def cancel_by_phone(self, args) -> ToolResult:
+        inp, bad = self._validate(CancelByPhoneInput, args)
+        if bad:
+            return bad
+        if not self._attempt_allowed():
+            return _err("rate_limited", "too many attempts, try again later")
+        try:
+            booking, already = self.store.cancel_by_phone(inp.booking_id, inp.phone)
+        except BookingNotFound:
+            return _err("booking_not_found", "no booking matches that id and phone number")
+        return _ok(CancelOutput(booking_id=booking["booking_id"],
+                                status="already_cancelled" if already else "cancelled"))
+
+    def lookup_by_phone(self, args) -> ToolResult:
+        inp, bad = self._validate(LookupByPhoneInput, args)
+        if bad:
+            return bad
+        if not self._attempt_allowed():
+            return _err("rate_limited", "too many attempts, try again later")
+        try:
+            b = self.store.lookup_by_phone(inp.booking_id, inp.phone)
+        except BookingNotFound:
+            return _err("booking_not_found", "no booking matches that id and phone number")
+        return self._lookup_out(b)
+
     def lookup(self, args) -> ToolResult:
         inp, bad = self._validate(LookupInput, args)
         if bad:
@@ -153,6 +188,9 @@ class BookingTools:
             b = self.store.lookup(inp.booking_id, inp.email)
         except BookingNotFound:
             return _err("booking_not_found", "no booking matches that id and email")
+        return self._lookup_out(b)
+
+    def _lookup_out(self, b) -> ToolResult:
         return _ok(LookupOutput(booking_id=b["booking_id"], status=b["status"], restaurant_id=b["restaurant_id"],
                                 restaurant=(self.store.get_restaurant(b["restaurant_id"]) or {}).get("name", ""),
                                 date=b["date"], time=b["time"], party_size=b["party_size"], customer_name=b["customer_name"]))

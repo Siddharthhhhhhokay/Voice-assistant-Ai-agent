@@ -10,7 +10,7 @@
   * ConfirmationGate: remembers which proposals were shown and which were confirmed. The book tool refuses unless a
     confirmation exists for exactly that proposal, so a mistake in the graph or the LLM cannot book.
 
-Works for English, Hindi (Devanagari) and Hinglish (Hindi in Roman letters).
+Works for English, Hindi (Devanagari), also Hindi in Roman letters ("haan", "nahi").
 """
 import re
 import secrets

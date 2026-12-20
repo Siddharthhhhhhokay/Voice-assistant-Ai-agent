@@ -448,13 +448,13 @@ test("assistant: the cuisine chosen on the list and the one 'All' brings back ar
   expect(be.chatCalls()[2]!.body).toMatchObject({ text: "", set: { cuisine: null } });
 });
 
-// ---------- the three languages ----------
-test("every string exists in English, Hindi and Hinglish, and none is empty", () => {
+// ---------- the two languages ----------
+test("every string exists in English and Hindi, and none is empty", () => {
   const walk = (o: unknown, path = ""): string[] => (o && typeof o === "object" ? Object.entries(o).flatMap(([k, v]) => walk(v, `${path}.${k}`)) : [`${path}:${typeof o}`]);
   const en = walk(STRINGS.en);
   expect(walk(STRINGS.hi)).toEqual(en);
-  expect(walk(STRINGS.hinglish)).toEqual(en);
-  for (const l of ["hi", "hinglish"] as const) {
+  expect(Object.keys(STRINGS).sort()).toEqual(["en", "hi"]);
+  for (const l of ["hi"] as const) {
     const s = STRINGS[l];
     expect(s.guestsN(3)).toContain("3");
     expect(s.fullAt("8:00")).toContain("8:00");
@@ -462,7 +462,6 @@ test("every string exists in English, Hindi and Hinglish, and none is empty", ()
     for (const [k, v] of Object.entries(s)) if (typeof v === "string") expect(v.trim(), `${l}.${k}`).not.toBe("");
   }
   expect(/[ऀ-ॿ]/.test(STRINGS.hi.cityHeading)).toBe(true);
-  expect(/[ऀ-ॿ]/.test(STRINGS.hinglish.cityHeading)).toBe(false);
 });
 
 test("Hindi: the restaurant list and strip are in Hindi, with Hindi city and cuisine names", async () => {

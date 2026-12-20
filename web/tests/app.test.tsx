@@ -37,8 +37,8 @@ test("formats dates and times; agent replies are shown as they are, apart from a
   expect(friendly("in pune, email a@pune.com, ID bk_201530123456", "en")).toBe("in Pune, email a@pune.com, ID bk_201530123456");
 });
 
-test("a time said the way formatTime says it is found again, in all three languages", () => {
-  for (const lang of ["en", "hi", "hinglish"] as const)
+test("a time said the way formatTime says it is found again, in both languages", () => {
+  for (const lang of ["en", "hi"] as const)
     for (const t of ["00:30", "02:00", "08:00", "11:30", "12:00", "12:30", "13:00", "15:30", "16:00", "19:30", "20:00", "22:30"])
       expect(findTime(`Saturday 19 December: ${formatTime(t, lang)} is full`), `${lang} ${t}`).toBe(t);
   expect(findTime("no time here")).toBeNull();
@@ -163,6 +163,37 @@ test("language switch translates the screens, the panel and the confirmation wor
   await within(panel).findByText("Shall I book it?");
   await u.click(within(panel).getByRole("button", { name: "बुकिंग पक्की करें" }));
   await waitFor(() => expect(be.chatCalls()[1]?.body.text).toBe("हाँ"));
+});
+
+test("the language switch has only EN and हिं buttons", async () => {
+  open("/");
+  const group = await screen.findByRole("group", { name: "Language" });
+  const buttons = within(group).getAllByRole("button");
+  expect(buttons.map((b) => b.textContent)).toEqual(["EN", "हिं"]);
+  expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["English", "हिंदी"]);
+  expect(screen.queryByRole("button", { name: /hinglish/i })).toBeNull();
+  expect(buttons[0]).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a stored Hinglish preference falls back to English, and the switch still works", async () => {
+  localStorage.setItem("vaiu-lang", "hinglish");
+  const { u } = open("/");
+  expect(await heading("Where are you eating?")).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe("en");
+  expect(screen.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
+  await u.click(screen.getByRole("button", { name: "हिंदी" }));
+  expect(await heading("आप कहाँ खाना खाएँगे?")).toBeInTheDocument();
+  expect(localStorage.getItem("vaiu-lang")).toBe("hi");
+});
+
+test("a server reply with lang hinglish is shown in English, without errors", async () => {
+  be.chat.push({ ...toConfirm, lang: "hinglish" as never });
+  const { u } = open("/");
+  const panel = await openAssistant(u);
+  await say(u, "table in pune");
+  expect(await within(panel).findByText("Shall I book it?")).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe("en");
+  expect(within(panel).getByText("Shall I book it?")).toHaveAttribute("lang", "en");
 });
 
 test("without speech recognition, typing still works and a note explains", async () => {

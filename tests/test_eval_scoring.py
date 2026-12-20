@@ -150,3 +150,40 @@ def test_wrong_email_cancel_is_met_by_a_failed_lookup_but_nothing_else():
     assert met["constraints_satisfied"] == 1 and met["success"]
     other = score_conversation(exp, [], {"B1": "confirmed"}, [("lookup", True, None)])
     assert other["constraints_satisfied"] == 0
+
+
+# ---- --languages: the CI set is English and Hindi; the Hinglish file is history and runs only when named ----------
+def _run_main(monkeypatch, capsys, tmp_path, *extra):
+    from evals import run_agent_eval as R
+
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.setattr("sys.argv", ["run_agent_eval.py", "--extractor", "rules", "--out", str(tmp_path), "--app-hours", *extra])  # --app-hours: the runner must not rewrite the restaurants' hours for the other tests
+    R.main()
+    capsys.readouterr()
+    [result] = [f for f in os.listdir(tmp_path) if f.startswith("agent_eval_") and f.endswith(".json")]
+    with open(os.path.join(tmp_path, result), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def test_the_default_run_is_english_and_hindi_only(monkeypatch, capsys, tmp_path):
+    doc = _run_main(monkeypatch, capsys, tmp_path, "--limit", "2")
+    assert doc["data"]["per_language"] == {"en": 2, "hi": 2} and doc["overall"]["conversations"] == 4
+    assert set(doc["per_language"]) == {"en", "hi"}
+
+
+def test_languages_can_name_the_historical_hinglish_file(monkeypatch, capsys, tmp_path):
+    doc = _run_main(monkeypatch, capsys, tmp_path, "--limit", "1", "--languages", "en,hinglish")
+    assert doc["data"]["per_language"] == {"en": 1, "hinglish": 1}
+
+
+@pytest.mark.parametrize("bad", ["", "en,fr", "en,en", "hinglish,xx"])
+def test_a_bad_languages_list_stops_before_running(monkeypatch, capsys, tmp_path, bad):
+    with pytest.raises(SystemExit) as e:
+        _run_main(monkeypatch, capsys, tmp_path, "--languages", bad)
+    assert "--languages" in str(e.value.code)
+    assert not os.listdir(tmp_path)
+
+
+def test_the_ci_conversation_set_is_68_english_and_hindi_conversations():
+    convs = [c for c in _conversations() if c["language"] in ("en", "hi")]
+    assert len(convs) == 68 and sum(c["language"] == "en" for c in convs) == 34 and sum(c["language"] == "hi" for c in convs) == 34

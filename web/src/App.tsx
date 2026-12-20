@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Lang } from "./api";
+import { getHealth, type Health, type Lang } from "./api";
 import { Assistant } from "./Assistant";
 import { FlowProvider, useFlow } from "./flow";
 import { Assist } from "./icons";
@@ -13,7 +13,7 @@ import { browserSpeechInput, browserSpeechOutput, type SpeechInput, type SpeechO
 import { Heading, Missing, Screen, useOnline, useT } from "./ui";
 
 const LANGS: { id: Lang; label: string; name: string }[] = [
-  { id: "en", label: "EN", name: "English" }, { id: "hi", label: "हिं", name: "हिंदी" }, { id: "hinglish", label: "Hinglish", name: "Hinglish" },
+  { id: "en", label: "EN", name: "English" }, { id: "hi", label: "हिं", name: "हिंदी" },
 ];
 
 const NARROW = "(max-width: 899px)";
@@ -26,6 +26,29 @@ function useNarrow() {
     return () => q?.removeEventListener("change", on);
   }, []);
   return narrow;
+}
+
+/** How the assistant is running, asked once when the page opens. No answer (an older server, no connection) means nothing is shown. */
+function useHealth() {
+  const [health, setHealth] = useState<Health | null>(null);
+  useEffect(() => {
+    const ctl = new AbortController();
+    getHealth(ctl.signal).then((h) => { if (!ctl.signal.aborted) setHealth(h); }, () => undefined);
+    return () => ctl.abort();
+  }, []);
+  return health;
+}
+
+/** The footer's quiet note on the mode: which one is running, and, only when it is not the one asked for, that and why in a fixed phrase. */
+function ModeBadge({ health }: { health: Health }) {
+  const t = useT();
+  const fell = health.requested !== health.active;
+  return (
+    <span className="mode" data-mode={health.active} data-fallback={fell || undefined}>
+      <span className="mode-name">{t.modeName[health.active]}</span>
+      {fell && <span className="mode-note">{t.modeUnavailable[health.requested]}, {t.modeUsing[health.active]}</span>}
+    </span>
+  );
 }
 
 /** The summary is part of the booking page now: an old link to it opens the page with the same choices. */
@@ -62,6 +85,7 @@ function Shell({ input, output }: { input: SpeechInput; output: SpeechOutput }) 
   const { path } = useLocation();
   const onBook = matchRoute(path).name === "book"; // the booking page is the assistant: no panel beside it
   const online = useOnline();
+  const health = useHealth();
   const narrow = useNarrow();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -88,7 +112,7 @@ function Shell({ input, output }: { input: SpeechInput; output: SpeechOutput }) 
         </header>
         {!online && <p className="offline" role="status">{t.offline}</p>}
         <main id="main"><Routes input={input} output={output} /></main>
-        <footer className="foot"><Link to="/booking">{t.myBooking}</Link><span>{t.demo}</span></footer>
+        <footer className="foot"><Link to="/booking">{t.myBooking}</Link><span className="foot-note"><span>{t.demo}</span>{health && <ModeBadge health={health} />}</span></footer>
       </div>
       <Assistant input={input} output={output} open={open && !onBook} onClose={close} />
     </div>

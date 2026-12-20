@@ -1,4 +1,6 @@
-export type Lang = "en" | "hi" | "hinglish";
+export type Lang = "en" | "hi";
+/** The two languages the app speaks. Anything else (a stored or server-sent "hinglish", from before it was removed) is English. */
+export const toLang = (v: unknown): Lang => (v === "hi" ? "hi" : "en");
 export type SlotKey = "city" | "cuisine" | "date" | "time" | "party_size" | "customer_name" | "email";
 export type Slots = {
   city: string | null;
@@ -33,6 +35,8 @@ export type ChatReply = {
   date_options: string[];
   booking: Booking | null;
   cancelled_booking_id: string | null;
+  /** Names of slots the assistant filled in but could not check against what was said ("date", "time"). An older server omits it. */
+  unverified?: string[];
 };
 export type ChatRequest = { session_id: string; request_id: string; text: string; set?: Partial<Slots> };
 export type Lookup = {
@@ -93,7 +97,10 @@ const query = (p: Record<string, string | number | null | undefined>) => {
   return s ? `?${s}` : "";
 };
 
-export const sendChat = (body: ChatRequest) => request<ChatReply>("/api/agent/chat", "POST", body);
+export const sendChat = async (body: ChatRequest): Promise<ChatReply> => {
+  const r = await request<ChatReply>("/api/agent/chat", "POST", body);
+  return { ...r, lang: toLang(r.lang) };
+};
 
 export const cancelBooking = (id: string, email: string) =>
   request<{ message: string; status: string }>(`/api/bookings/${encodeURIComponent(id)}/cancel`, "PATCH", { email });
@@ -107,3 +114,19 @@ export const getRestaurant = (slug: string, p: { date?: string | null; guests?: 
   request<Restaurant>(`/api/restaurants/${encodeURIComponent(slug)}${query(p)}`, "GET", undefined, signal);
 
 export const lookupBooking = (booking_id: string, email: string) => request<Lookup>("/api/bookings/lookup", "POST", { booking_id, email });
+
+export type Mode = "cloud" | "local" | "rules";
+/** How the assistant is running: what was asked for, and what is running (they differ when the asked-for mode could not start). */
+export type Health = { requested: Mode; active: Mode };
+
+const MODES: readonly string[] = ["cloud", "local", "rules"];
+const isMode = (v: unknown): v is Mode => typeof v === "string" && MODES.includes(v);
+
+/** Reads GET /api/health defensively: anything unexpected is "no answer". The server's own `fallback_reason` text is never kept. */
+export function parseHealth(raw: unknown): Health | null {
+  const mode = (raw as { mode?: { requested?: unknown; active?: unknown } } | null)?.mode;
+  if (!mode || !isMode(mode.active)) return null;
+  return { active: mode.active, requested: isMode(mode.requested) ? mode.requested : mode.active };
+}
+
+export const getHealth = async (signal?: AbortSignal): Promise<Health | null> => parseHealth(await request<unknown>("/api/health", "GET", undefined, signal));

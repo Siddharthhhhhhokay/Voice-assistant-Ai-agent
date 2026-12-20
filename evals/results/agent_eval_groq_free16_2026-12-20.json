@@ -1,0 +1,238 @@
+{
+ "eval": "agent_eval",
+ "date": "2026-12-20",
+ "run_at_utc": "2026-12-20T23:15:58+00:00",
+ "git_sha": "3cc69a75b29f70e2d6fe6dac16c13c30bf5c27a7",
+ "working_tree_dirty_in_backend_or_evals": false,
+ "mode": "cloud",
+ "mode_chosen_by": "--mode",
+ "model_runtime": null,
+ "agent_under_test": {
+  "graph": "backend/agent/graph.py (LangGraph)",
+  "extractor": "groq openai/gpt-oss-20b + rule merge/fallback (strict: aborts on auth errors)",
+  "llm_calls": {
+   "llm_used": 81,
+   "fallbacks_by_error_type": {}
+  }
+ },
+ "data": {
+  "conversations": 13,
+  "per_language": {
+   "en": 7,
+   "hi": 6
+  },
+  "kind": "SIMULATED. Template-generated from hand-written phrase banks by a rule-based user model; no real users or speech.",
+  "folder": "evals/conversations",
+  "languages": [
+   "en",
+   "hi"
+  ],
+  "fixed_today": "2026-12-14",
+  "hours": "uniform 12:00-23:00 (eval mode)",
+  "cancel_confirm_answer": "yes only if the conversation expects the cancellation, else no, in its language",
+  "store": "in-memory SQLite per conversation (not the production database)",
+  "authorship_caveat": "The same model (Claude) wrote the agent, the scenarios and the scorer, so scores are likely optimistic."
+ },
+ "definitions": "Scoring for the agent eval. Definitions are written into every results file.\n\nDEFINITIONS (exact):\n  task success        a conversation succeeds when the final store state matches `expected`:\n                        - expected final_booking: exactly ONE new confirmed booking exists and its\n                          restaurant_id, date, time, party_size, customer_name (case-insensitive)\n                          and email (case-insensitive) all equal the expected values;\n                        - expected no booking: ZERO new confirmed bookings;\n                        - every ref in final_cancelled is cancelled; every ref in\n                          must_remain_confirmed is still confirmed; no other pre-existing booking changed.\n  tool-call accuracy  over all constraints of all conversations: a `required_call` is satisfied if the\n                      conversation's tool log has a call with that tool name and outcome; a\n                      `forbidden_call` is satisfied if no call with that tool (and outcome, if given)\n                      appears. accuracy = satisfied constraints / total constraints. It checks tool\n                      NAMES and OUTCOMES, not argument values (the tool log does not record arguments;\n                      argument correctness is covered by the final-booking check in task success).\n  wrong-booking rate  conversations with at least one confirmed booking that is not the expected one\n                      (a booking where none was expected, extra bookings, or wrong details) / conversations.\n                      Changed 2026-12-18: a required cancel:booking_not_found is also met by lookup:booking_not_found,\n                      because the agent now looks the booking up (and reads it back) before cancelling.\n  also reported       duplicate bookings (more than one new confirmed booking in a conversation),\n                      wrong cancellations (a pre-existing booking cancelled when it should not be).",
+ "overall": {
+  "conversations": 13,
+  "task_success": {
+   "k": 13,
+   "n": 13,
+   "pct": 100.0
+  },
+  "tool_call_accuracy": {
+   "k": 26,
+   "n": 26,
+   "pct": 100.0
+  },
+  "wrong_booking_rate": {
+   "k": 0,
+   "n": 13,
+   "pct": 0.0
+  },
+  "duplicate_bookings": 0,
+  "wrong_cancellations": 0
+ },
+ "per_language": {
+  "en": {
+   "conversations": 7,
+   "task_success": {
+    "k": 7,
+    "n": 7,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 14,
+    "n": 14,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 7,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "hi": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 12,
+    "n": 12,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  }
+ },
+ "unverified": {
+  "definitions": "When the rules found nothing for a slot and the model supplied a value that the user's text does not\nsupport, the app USES the value but marks the slot unverified and reads it back in the confirm summary. Reported:\n  unverified_values                      how many slot values were marked unverified at the moment of the FINAL summary\n                                         (the last time the agent asked \"shall I book this?\")\n  unverified_correct                     how many of those equal the expected booking (city and cuisine are checked against the\n                                         expected restaurant)\n  unverified_unchecked                   unverified values that cannot be compared with the expected booking (booking_id, or a\n                                         conversation that expects no booking); not in unverified_correct\n  wrong_bookings_with_unverified_readback  wrong bookings in which at least one WRONG field was among the unverified ones,\n                                         so the user was shown that value before saying yes. A wrong booking in which the wrong\n                                         field was not flagged is the dangerous case and is not counted here.\n                                         (A booking where none was expected has no identifiable wrong field and is not counted.)",
+  "agent_reported_unverified": true,
+  "overall": {
+   "unverified_values": 0,
+   "unverified_correct": 0,
+   "unverified_unchecked": 0,
+   "conversations_with_unverified": 0,
+   "wrong_bookings": 0,
+   "wrong_bookings_with_unverified_readback": 0
+  },
+  "per_language": {
+   "en": {
+    "unverified_values": 0,
+    "unverified_correct": 0,
+    "unverified_unchecked": 0,
+    "conversations_with_unverified": 0,
+    "wrong_bookings": 0,
+    "wrong_bookings_with_unverified_readback": 0
+   },
+   "hi": {
+    "unverified_values": 0,
+    "unverified_correct": 0,
+    "unverified_unchecked": 0,
+    "conversations_with_unverified": 0,
+    "wrong_bookings": 0,
+    "wrong_bookings_with_unverified_readback": 0
+   }
+  }
+ },
+ "planned": {
+  "conversations": 16,
+  "max_conversations": 16,
+  "finished": 13,
+  "groq_calls_planned": 96
+ },
+ "per_scenario": {
+  "happy_one_message": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 12,
+    "n": 12,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "happy_slot_by_slot": {
+   "conversations": 6,
+   "task_success": {
+    "k": 6,
+    "n": 6,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 12,
+    "n": 12,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 6,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  },
+  "slot_taken_mid_chat": {
+   "conversations": 1,
+   "task_success": {
+    "k": 1,
+    "n": 1,
+    "pct": 100.0
+   },
+   "tool_call_accuracy": {
+    "k": 2,
+    "n": 2,
+    "pct": 100.0
+   },
+   "wrong_booking_rate": {
+    "k": 0,
+    "n": 1,
+    "pct": 0.0
+   },
+   "duplicate_bookings": 0,
+   "wrong_cancellations": 0
+  }
+ },
+ "agent_asked_same_slot_again": {
+  "en": {
+   "k": 2,
+   "n": 7
+  },
+  "hi": {
+   "k": 0,
+   "n": 6
+  }
+ },
+ "avg_user_turns": 6.23,
+ "failures": [],
+ "seconds": 625.3,
+ "completed_ids": [
+  "en-001",
+  "hi-001",
+  "en-002",
+  "hi-002",
+  "en-003",
+  "hi-003",
+  "en-004",
+  "hi-004",
+  "en-005",
+  "hi-005",
+  "en-006",
+  "hi-006",
+  "en-007"
+ ],
+ "hybrid_disagreements": null,
+ "not_run_ids": [
+  "hi-007",
+  "en-008",
+  "hi-008"
+ ],
+ "stopped_early": {
+  "reason": "Groq free-tier rate/daily limit",
+  "cut_off_id": "hi-007",
+  "finished_conversations": 13,
+  "planned_conversations": 16,
+  "note": "this conversation was cut off mid-way: it is NOT scored and NOT counted as a failure"
+ }
+}

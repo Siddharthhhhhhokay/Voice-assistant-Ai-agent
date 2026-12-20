@@ -127,13 +127,15 @@ def reach_summary(client, sid, opening, pick, name):
     ("en", "table for 2 in Indore tomorrow at 12:30 pm", "the second one", "Sam Roy",
      ["Sarafa Nights in Indore", "Tuesday 15 December at 12:30 pm"]),
     ("hi", "कल शाम 7 बजे इंदौर में 4 लोग", "दूसरा", "राहुल शर्मा", ["इंदौर में Sarafa Nights", "मंगलवार 15 दिसंबर को शाम 7:00 बजे"]),
-    ("hl", "kal raat 9 baje mumbai mein 2 log", "pehla wala", "Sam Roy", ["Mumbai mein Marine Drive Grill", "Tuesday 15 December ko raat 9:00 baje"]),
+    # Hindi in Roman letters is understood but answered in English (Hinglish replies were removed 2026-12-21)
+    ("hl", "kal raat 9 baje mumbai mein 2 log", "pehla wala", "Sam Roy", ["Marine Drive Grill in Mumbai", "Tuesday 15 December at 9:00 pm"]),
 ])
 def test_replies_use_spoken_dates_times_and_city_names_in_every_language(client, sid, opening, pick, name, expected):
     j = reach_summary(client, sid, opening, pick, name)
     assert j["stage"] == "awaiting_confirm"
     for text in expected:
         assert text in j["reply"]
+    assert j["lang"] == ("hi" if sid == "hi" else "en")
     assert "2026-" not in j["reply"] and "19:00" not in j["reply"] and "21:00" not in j["reply"] and "indore" not in j["reply"]
-    done = post(client, "yes" if sid == "en" else ("हाँ" if sid == "hi" else "haan"), sid=sid).json()
+    done = post(client, "हाँ" if sid == "hi" else "yes", sid=sid).json()
     assert done["booking"] and "2026-" not in done["reply"]

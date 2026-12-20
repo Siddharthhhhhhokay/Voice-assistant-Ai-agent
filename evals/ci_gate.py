@@ -122,6 +122,13 @@ def render(rows, problems, ids, baseline_name, text=True):
     return "\n".join(lines)
 
 
+def source_name(result_path):
+    """Where the baseline's numbers came from: a path inside the repo, or just the file name for a run kept outside it
+    (a temporary folder is not worth recording, and its path would only leak the machine it ran on)."""
+    rel = os.path.relpath(os.path.abspath(result_path), os.path.dirname(HERE))
+    return os.path.basename(result_path) if rel.startswith("..") else rel
+
+
 def write_baseline(result_path, baseline_path=BASELINE):
     result = load_json(result_path)
     now = read_numbers(result, "result file")
@@ -132,7 +139,7 @@ def write_baseline(result_path, baseline_path=BASELINE):
         raise GateError("refusing to write a baseline from a run that has wrong bookings, duplicates, wrong cancellations, "
                         "is unfinished, or did not use the rules extractor")
     doc = {"note": "Baseline for evals/ci_gate.py. Written by `ci_gate.py --write-baseline`, not by hand. Zero wrong bookings is always required.",
-           "source_result": os.path.relpath(os.path.abspath(result_path), os.path.dirname(HERE)),
+           "source_result": source_name(result_path),
            "source_git_sha": result.get("git_sha"), "source_date": result.get("date"),
            "overall": {k: result["overall"][k] for k in
                        ("conversations", "task_success", "tool_call_accuracy", "wrong_booking_rate", "duplicate_bookings", "wrong_cancellations")}}

@@ -149,6 +149,6 @@ def test_a_booking_in_progress_is_not_cancelled_by_the_word_cancel_at_the_summar
 
 
 @pytest.mark.parametrize("text,word", [("कैंसल करना है", "कौन"), ("booking cancel karni hai", "Booking ID"), ("मेरी बुकिंग रद्द करो", "बुकिंग ID")])
-def test_cancel_in_hindi_and_hinglish_starts_the_flow(client, text, word):
+def test_cancel_in_hindi_and_roman_hindi_starts_the_flow(client, text, word):
     j = say(client, text)
     assert j["stage"] == "cancelling" and j["asking"] == "booking_id"

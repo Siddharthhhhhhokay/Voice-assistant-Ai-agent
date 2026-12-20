@@ -4,7 +4,7 @@
   3. "no, make it five" at the summary was a decline  4. Devanagari "स्ट्रीट फ़ूड" was not a cuisine
   5. in the hybrid extractor the model's city beat the rules ("Bombay" became Bangalore)
 
-Each fix is tested in English, Hindi and Hinglish, with negatives, and through whole conversations with BookingAgent. These
+Each fix is tested in English, Hindi and Hindi in Roman letters (answered in English), with negatives, and through whole conversations with BookingAgent. These
 are post-fix tests written after reading the four failing transcripts, not a blind score.
 """
 import json
@@ -48,8 +48,10 @@ def party_booked(store):
 # the opening turns that bring each language to a summary for 4 at Saffron Courtyard (Indore), 7 pm tomorrow
 EN = ["book a table for 4 tomorrow at 7 pm in Indore", "Rahul Mehta", "rahul@example.com"]
 HI = ["कल शाम 7 बजे इंदौर में 4 लोगों के लिए टेबल बुक करनी है", "राहुल मेहता", "rahul@example.com"]
-HING = ["kal shaam 7 baje Indore mein 4 log ke liye table book karni hai", "Rahul Mehta", "rahul@example.com"]
-LANGS = [("en", EN), ("hi", HI), ("hinglish", HING)]
+ROMAN = ["kal shaam 7 baje Indore mein 4 log ke liye table book karni hai", "Rahul Mehta", "rahul@example.com"]
+# "roman" is Hindi written in Roman letters: the rules still understand it, and the agent answers in English (Hinglish replies were removed 2026-12-21)
+LANGS = [("en", EN), ("hi", HI), ("roman", ROMAN)]
+SPOKEN = {"en": "en", "hi": "hi", "roman": "en"}  # the language of the reply
 
 
 def at_summary(agent, opening, sid="p1"):
@@ -134,11 +136,11 @@ CORRECTIONS_TO_FIVE = [
     ("en", EN, "5 of us now", "Okay, 5 guests."),
     ("hi", HI, "अब हम पांच लोग होंगे", "ठीक है, 5 लोग।"),
     ("hi", HI, "हम पांच लोग होंगे", "ठीक है, 5 लोग।"),
-    ("hinglish", HING, "hum 5 log honge", "Theek hai, 5 log."),
-    ("hinglish", HING, "ab hum paanch log honge", "Theek hai, 5 log."),
+    ("roman", ROMAN, "hum 5 log honge", "Okay, 5 guests."),
+    ("roman", ROMAN, "ab hum paanch log honge", "Okay, 5 guests."),
     ("en", EN, "no, make it five people", "Okay, 5 guests."),
     ("hi", HI, "नहीं, पांच लोग कर दो", "ठीक है, 5 लोग।"),
-    ("hinglish", HING, "nahi, paanch log kar do", "Theek hai, 5 log."),
+    ("roman", ROMAN, "nahi, paanch log kar do", "Okay, 5 guests."),
 ]
 
 
@@ -148,7 +150,7 @@ def test_a_party_correction_at_the_summary_says_what_changed_then_shows_a_new_su
     out = talk(agent, text)[-1]
     assert out["stage"] == "awaiting_confirm" and out["proposal"]["party_size"] == 5, out
     assert out["reply"].startswith(note + " "), out["reply"]  # said in the user's language, before the summary
-    assert out["lang"] == lang and out["asking"] is None
+    assert out["lang"] == SPOKEN[lang] and out["asking"] is None
     assert not confirmed(store)  # nothing is booked until the new summary gets a yes
     done = talk(agent, "yes")[-1]
     assert done["stage"] == "done" and party_booked(store) == 5
@@ -174,7 +176,7 @@ def test_the_blind_test_conversation_en_010(agent, store):
 # ---------------------------------------------------------------- the change is said in the user's language
 @pytest.mark.parametrize("lang,opening,text,note", [
     ("en", EN, "actually make it 8:30 pm", "Okay, 8:30 pm."), ("hi", HI, "नहीं, रात 8:30 बजे कर दो", "ठीक है, रात 8:30 बजे।"),
-    ("hinglish", HING, "nahi, raat 8:30 baje kar do", "Theek hai, raat 8:30 baje."),
+    ("roman", ROMAN, "nahi, raat 8:30 baje kar do", "Okay, 8:30 pm."),
     ("en", EN, "no, make it Friday", "Okay, Friday 18 December."), ("hi", HI, "नहीं, शुक्रवार को कर दो", "ठीक है, शुक्रवार 18 दिसंबर।"),
     ("en", EN, "change it to 6 people at 8 pm", "Okay, 8:00 pm, 6 guests."),
 ])
@@ -199,7 +201,7 @@ def test_a_plain_summary_has_no_note(agent):
 
 
 def test_every_language_has_the_note_and_question_words():
-    for lang in ("en", "hi", "hinglish"):
+    for lang in ("en", "hi"):
         assert {"ack", "n_guests", "n_guest", "chg_name", "chg_email", "ask_number_kind"} <= set(T[lang])
         assert ack_change(lang, {"party_size": 5}) and ack_change(lang, {}) == ""
 
@@ -245,17 +247,17 @@ def test_the_answer_to_guests_or_time(text, kind):
     assert number_kind(text) == kind
 
 
-ASK = {"en": "Do you mean 5 guests or 5:00 pm?", "hi": "आपका मतलब 5 लोग या शाम 5:00 बजे?", "hinglish": "Aapka matlab 5 log ya shaam 5:00 baje?"}
-SAID = {"en": "no, make it five", "hi": "नहीं, पांच कर दो", "hinglish": "nahi, paanch kar do"}
-GUESTS = {"en": "guests", "hi": "लोग", "hinglish": "log"}
-TIME = {"en": "the time", "hi": "समय", "hinglish": "time"}
+ASK = {"en": "Do you mean 5 guests or 5:00 pm?", "hi": "आपका मतलब 5 लोग या शाम 5:00 बजे?", "roman": "Do you mean 5 guests or 5:00 pm?"}
+SAID = {"en": "no, make it five", "hi": "नहीं, पांच कर दो", "roman": "nahi, paanch kar do"}
+GUESTS = {"en": "guests", "hi": "लोग", "roman": "log"}
+TIME = {"en": "the time", "hi": "समय", "roman": "time"}
 
 
 @pytest.mark.parametrize("lang,opening", LANGS)
 def test_no_make_it_five_asks_one_short_question_naming_both_readings(agent, store, lang, opening):
     at_summary(agent, opening)
     out = talk(agent, SAID[lang])[-1]
-    assert out["reply"] == ASK[lang] and out["lang"] == lang
+    assert out["reply"] == ASK[lang] and out["lang"] == SPOKEN[lang]
     assert out["stage"] == "collecting" and out["proposal"] is None  # the old summary is withdrawn
     assert not confirmed(store)
 
@@ -294,8 +296,8 @@ def test_a_full_answer_to_the_question_is_read_as_usual(agent, store, answer, pa
 
 
 @pytest.mark.parametrize("lang,opening,yes", [("en", EN, "yes"), ("en", EN, "Yes, that's perfect"), ("en", EN, "yes please book it"),
-                                              ("hi", HI, "हाँ"), ("hi", HI, "हाँ, कर दो"), ("hinglish", HING, "haan"),
-                                              ("hinglish", HING, "haan kar do"), ("hinglish", HING, "ek dum sahi"), ("en", EN, "ok"),
+                                              ("hi", HI, "हाँ"), ("hi", HI, "हाँ, कर दो"), ("roman", ROMAN, "haan"),
+                                              ("roman", ROMAN, "haan kar do"), ("roman", ROMAN, "ek dum sahi"), ("en", EN, "ok"),
                                               ("en", EN, "👍")])
 def test_a_yes_while_the_question_is_open_books_nothing(agent, store, lang, opening, yes):
     at_summary(agent, opening)
@@ -307,12 +309,12 @@ def test_a_yes_while_the_question_is_open_books_nothing(agent, store, lang, open
     assert out["proposal"]["party_size"] == 5 and not confirmed(store)
 
 
-@pytest.mark.parametrize("lang,opening,no", [("en", EN, "no"), ("hi", HI, "नहीं"), ("hinglish", HING, "nahi")])
+@pytest.mark.parametrize("lang,opening,no", [("en", EN, "no"), ("hi", HI, "नहीं"), ("roman", ROMAN, "nahi")])
 def test_a_no_to_the_question_drops_the_proposal_and_books_nothing(agent, store, lang, opening, no):
     at_summary(agent, opening)
     talk(agent, SAID[lang])
     out = talk(agent, no)[-1]
-    assert out["reply"] == T[lang]["declined"] and out["stage"] == "collecting" and out["proposal"] is None
+    assert out["reply"] == T[SPOKEN[lang]]["declined"] and out["stage"] == "collecting" and out["proposal"] is None
     assert not confirmed(store)
 
 
@@ -338,7 +340,7 @@ def test_leaving_while_the_question_is_open_ends_it(agent, store):
 def test_a_number_that_is_only_guests_changes_the_guests_at_once(agent, store, text):
     at_summary(agent, EN)
     out = talk(agent, text)[-1]
-    assert out["stage"] == "awaiting_confirm" and out["proposal"]["party_size"] in (5, 11) and out["reply"].startswith(("Okay, 5", "Okay, 11", "Theek", "ठीक"))
+    assert out["stage"] == "awaiting_confirm" and out["proposal"]["party_size"] in (5, 11) and out["reply"].startswith(("Okay, 5", "Okay, 11", "ठीक"))
     assert not confirmed(store)
 
 
@@ -365,11 +367,11 @@ def test_too_many_guests_is_said_and_nothing_is_booked(agent, store, text):
 
 
 @pytest.mark.parametrize("lang,opening,no", [("en", EN, "no"), ("en", EN, "no thanks"), ("en", EN, "nope"), ("hi", HI, "नहीं"),
-                                             ("hi", HI, "नहीं चाहिए"), ("hinglish", HING, "nahi"), ("hinglish", HING, "nahi rehne do")])
+                                             ("hi", HI, "नहीं चाहिए"), ("roman", ROMAN, "nahi"), ("roman", ROMAN, "nahi rehne do")])
 def test_a_plain_no_is_still_a_decline(agent, store, lang, opening, no):
     at_summary(agent, opening)
     out = talk(agent, no)[-1]
-    assert out["reply"] == T[lang]["declined"] and out["proposal"] is None and not confirmed(store)
+    assert out["reply"] == T[SPOKEN[lang]]["declined"] and out["proposal"] is None and not confirmed(store)
 
 
 @pytest.mark.parametrize("text", ["no, 8 pm instead", "no, make it tomorrow at 8 pm", "nahi, 8 baje kar do", "नहीं, रात 8 बजे"])
@@ -405,13 +407,13 @@ def test_the_five_blind_summary_corrections_never_book_before_the_new_summary_is
 @pytest.mark.parametrize("lang,opening,text", [
     ("en", EN, "give me a couple minutes"), ("en", EN, "a couple more things"), ("en", EN, "just a couple of minutes please"),
     ("en", EN, "make it a couple"), ("hi", HI, "थोड़ा रुकिए, दो मिनट"), ("hi", HI, "एक मिनट रुको"), ("hi", HI, "दोनों"),
-    ("hinglish", HING, "do minute ruko"), ("hinglish", HING, "ek minute"), ("hinglish", HING, "hmm, dono"),
+    ("roman", ROMAN, "do minute ruko"), ("roman", ROMAN, "ek minute"), ("roman", ROMAN, "hmm, dono"),
 ])
 def test_words_that_only_look_like_a_number_are_not_a_correction(agent, store, lang, opening, text):
     at_summary(agent, opening)
     out = talk(agent, text)[-1]
     assert out["stage"] == "awaiting_confirm" and out["proposal"]["party_size"] == 4 and out["proposal"]["time"] == "19:00", out
-    assert not out["reply"].startswith(("Okay", "ठीक है", "Theek hai")) and "Do you mean" not in out["reply"]  # not a guess
+    assert not out["reply"].startswith(("Okay", "ठीक है")) and "Do you mean" not in out["reply"]  # not a guess
     assert not confirmed(store)
 
 
@@ -542,23 +544,29 @@ def test_an_agreeing_model_is_not_a_disagreement():
 
 @pytest.mark.usefixtures("no_shortcut")
 @pytest.mark.parametrize("text", ["yes", "haan", "नहीं", "tomorrow at 8 pm for 4", "Rahul Sharma", "table in sahil.bombay@example.com", "bombay@example.com"])
-def test_a_model_city_that_is_not_in_the_text_is_dropped_and_counted(text):
+def test_a_model_city_that_is_not_in_the_text_is_used_but_marked_unverified_and_counted(text):
+    # changed 2026-12-21 (modes): it used to be dropped; now the agent reads it back before booking (backend/llm/merge.py)
     ex = hybrid({"intent": "answer_slot", "slots": {"city": "bangalore"}})
-    assert ex.extract(text, None).city is None
-    assert ex.stats["ungrounded"]["city"] == 1
+    s = ex.extract(text, None)
+    assert s.city == "bangalore" and s.unverified == ["city"]
+    assert ex.stats["unverified"]["city"] == 1
 
 
+@pytest.mark.usefixtures("no_shortcut")  # "not in Mumbai" is a short no: the shortcut would skip the model, and this is about the merge
 @pytest.mark.parametrize("text,model", [
     ("Delhi or Mumbai", "delhi"), ("Delhi ya Mumbai", "mumbai"), ("दिल्ली या मुंबई", "delhi"), ("not in Mumbai", "mumbai"),
     ("Mumbai nahi, Delhi", "mumbai"), ("मुंबई नहीं", "mumbai"), ("Bombay or Pune", "pune"),
 ])
-def test_when_the_rules_found_no_city_on_purpose_the_model_cannot_pick_one(text, model):
+def test_when_the_rules_found_no_city_on_purpose_the_model_city_is_only_a_marked_guess(text, model):
+    # changed 2026-12-21: the model used to be barred from picking one; now a pick is used but marked unverified, so the agent
+    # reads it back ("in Delhi") and the user can say no. Where the rules did find a city ("Mumbai nahi, Delhi") they still win.
     base = RuleExtractor(today).extract(text)
     ex = hybrid({"intent": "answer_slot", "slots": {"city": model}})
-    got = ex.extract(text, None).city
-    assert got == base.city  # whatever the rules decided: nothing for "or" and "not", the other city for "X nahi, Y"
-    if base.city is None:
-        assert got is None
+    s = ex.extract(text, None)
+    if base.city is not None:
+        assert s.city == base.city and s.unverified == []
+    else:
+        assert s.city == model and s.unverified == ["city"]
 
 
 @pytest.mark.parametrize("text,city,ok", [
@@ -578,16 +586,18 @@ def test_cuisine_in_text(text, cuisine, model, ok):
     assert cuisine_in_text(text, model) is ok and grounded("cuisine", model, text) is ok
 
 
-def test_the_rules_cuisine_beats_the_models_cuisine_and_an_unsupported_one_is_dropped():
+def test_the_rules_cuisine_beats_the_models_cuisine_and_an_unsupported_one_is_unverified():
     ex = hybrid({"intent": "book", "slots": {"cuisine": "north indian"}})
     assert ex.extract("स्ट्रीट फ़ूड वाली जगह", None).cuisine == "street food"
-    assert ex.stats["disagreements"][0] == {"field": "cuisine", "rules": "street food", "lora": "north indian", "text": "स्ट्रीट फ़ूड वाली जगह"}
-    assert ex.extract("kal 8 baje", None).cuisine is None and ex.stats["ungrounded"] == {"cuisine": 1}
+    assert ex.stats["disagreements"][0] == {"field": "cuisine", "rules": "street food", "model": "north indian", "text": "स्ट्रीट फ़ूड वाली जगह"}
+    later = ex.extract("kal 8 baje", None)  # changed 2026-12-21: an unsupported cuisine is used, marked unverified (was: dropped)
+    assert later.cuisine == "north indian" and later.unverified == ["cuisine"] and ex.stats["unverified"] == {"cuisine": 1}
 
 
-def test_a_model_name_that_is_not_in_the_text_is_still_dropped():
+def test_a_model_name_that_is_not_in_the_text_is_used_but_marked_unverified():
     ex = hybrid({"intent": "answer_slot", "slots": {"customer_name": "John Smith"}})
-    assert ex.extract("Bombay", None).customer_name is None and ex.stats["ungrounded"] == {"customer_name": 1}
+    s = ex.extract("Bombay", None)  # changed 2026-12-21 (was: dropped); the agent reads the name back before booking
+    assert s.customer_name == "John Smith" and s.unverified == ["customer_name"] and ex.stats["unverified"] == {"customer_name": 1}
 
 
 def test_a_bombay_booking_through_the_agent_with_a_model_that_says_bangalore(tools, gate, store):

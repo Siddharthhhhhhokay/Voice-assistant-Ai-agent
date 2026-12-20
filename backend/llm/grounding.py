@@ -5,7 +5,7 @@ no date said -> a date). The rules never do that, so a model value is used only 
 When a value is not supported it is dropped, the agent asks, and nothing is guessed.
 
 grounded(field, value, text, today, asking) is the one check. It is a little loose on how the user said it (English,
-Hindi and Hinglish number words, weekdays, months, "tomorrow") and strict on whether they said it at all:
+Hindi (also in Roman letters) number words, weekdays, months, "tomorrow") and strict on whether they said it at all:
   * a number only counts for the slot it belongs to: the 4 of "4 log" is not an hour, the 7 of "7 baje" is not a head
     count, and a bare number is never a day of the month;
   * a time needs a time word (baje, pm, half past, ...), a head count needs a people word (log, people, of us, ...),
@@ -141,7 +141,7 @@ def _clean(text: str):
 
 
 def numbers_in(text: str) -> set:
-    """Every number the text says, as digits or as English, Hindi or Hinglish words. "730" also gives 7 and 30."""
+    """Every number the text says, as digits or as English or Hindi words, in Devanagari or Roman letters. "730" also gives 7 and 30."""
     return {n[0] for n in _numbers(_clean(text))}
 
 

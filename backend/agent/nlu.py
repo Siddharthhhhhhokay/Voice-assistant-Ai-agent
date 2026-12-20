@@ -1,4 +1,4 @@
-"""Slot extraction for English, Hindi and Hinglish.
+"""Slot extraction for English and Hindi, including Hindi words written in Roman letters ("kal", "baje", "haan").
 
 RuleExtractor is deterministic and needs no network. It is the fallback for the LLM-backed extractors and the extractor
 used in tests. Dates, times and party sizes live in nlu_when.py; names, emails, cities and cuisines in nlu_who.py.
@@ -46,16 +46,6 @@ class RuleExtractor:
         )
 
 
-# Hinglish words that are not English words and not names: one is enough. Words that are also English (main, do, to, me,
-# he, the, ya, mere) or common names (Abhi, Rahi, Shakti) are left out of this list.
-_HINGLISH = re.compile(
-    r"\b(kal|parso|parson|aaj|baje|bajke|log|logon|haan|haanji|nahi|nahin|shaam|raat|subah|dopahar|karo|kardo|karna|karni|"
-    r"karte|karenge|chahiye|chahta|chahti|mera|meri|mujhe|hamara|humein|aapka|aap|naam|hai|hain|hoon|saade|sawa|paune|poune|"
-    r"mein|kya|kyun|kaise|kitne|kitna|raha|rahe|sakte|sakta|jagah|wala|wale|wali|aane|bacche|bachcha|honge|hoga|theek|thik|"
-    r"bilkul|accha|achha|phir|toh|sirf|saath|shanivar|ravivar|somvar|mangalvar|budhvar|guruvar|shukravar|bhai|yaar|pakka|"
-    r"chalega|rehne|rahne|batao|dikhao|dijiye|kijiye|liye|aur|bhi)\b")
-# Hinglish words that are also names or short English words: two of them together count
-_HINGLISH_WEAK = re.compile(r"\b(abhi|rahi|sakti|mere|bade|bol|bolo|ki|ka|ke|pe|tha|thi|ko|kar|se|par|ji|dena)\b")
 _ENGLISH = re.compile(
     r"\b(the|is|are|was|i|i'm|im|we|you|my|our|your|please|would|could|can|want|need|like|for|with|and|or|of|at|on|in|"
     r"table|book|booking|reservation|people|persons|tomorrow|tonight|today|what|which|how|name|email|thanks|thank|hello|"
@@ -63,20 +53,16 @@ _ENGLISH = re.compile(
 
 
 def detect_language(text: str) -> str:
-    if re.search(r"[ऀ-ॿ]", text):
-        return "hi"
-    t = text.lower()
-    if _HINGLISH.search(t) or len(set(_HINGLISH_WEAK.findall(t))) >= 2:
-        return "hinglish"
-    return "en"
+    """"hi" if the text has any Devanagari, else "en". Hindi written in Roman letters counts as English: the reply is English."""
+    return "hi" if re.search(r"[ऀ-ॿ]", text or "") else "en"
 
 
 def keep_language(text: str, previous: Optional[str]) -> str:
-    """The language to answer in. Once the chat is Hindi or Hinglish it stays so, unless the user clearly writes English
-    (three words or more, with at least two plain English function words). A name, an email, "yes" or a number does
-    not switch it."""
+    """The language to answer in: "en" or "hi". Devanagari makes it Hindi. Once the chat is Hindi it stays so, unless the
+    user clearly writes English (three words or more, with at least two plain English function words). A name, an email,
+    "yes" or a number does not switch it. Anything else, including an old stored "hinglish", is English."""
     now = detect_language(text or "")
-    if now != "en" or previous not in ("hi", "hinglish"):
+    if now != "en" or previous != "hi":
         return now
     if len((text or "").split()) >= 3 and len(set(_ENGLISH.findall(text.lower()))) >= 2:
         return "en"

@@ -1,7 +1,7 @@
-"""Reply templates in English (en), Hindi in Devanagari (hi) and Roman Hinglish (hinglish).
+"""Reply templates in English (en) and Hindi in Devanagari (hi). Hinglish was removed as a reply mode on 2026-12-21.
 
 Dates, times, cities and cuisines are given to say() as raw values (ISO date, "HH:MM", city id) and written the way
-people say them: "Saturday 19 December", "8:00 pm" / "रात 8:00 बजे" / "raat 8:00 baje", "Indore" / "इंदौर".
+people say them: "Saturday 19 December", "8:00 pm" / "रात 8:00 बजे", "Indore" / "इंदौर".
 """
 import re
 from datetime import date
@@ -61,6 +61,15 @@ T = {
         "cancel_not_found": "I couldn't find a booking with that ID and email.",
         "cancel_limit": "That's too many tries for now. Please wait a while and try again.",
         "error": "Sorry, something went wrong. Nothing was booked. Please try again.",
+        # read-back of values only a language model heard (see readback() below); said first in the summary
+        "rb_intro": "Please check what I heard: {heard}.",
+        "rb_city": "in {city}",
+        "rb_cuisine": "{cuisine} food",
+        "rb_date": "{date}",
+        "rb_time": "at {time}",
+        "rb_party_size": "for {n} people",
+        "rb_party_size_one": "for 1 person",
+        "rb_customer_name": "under the name {name}",
     },
     "hi": {
         "again_city": "माफ़ करें, शहर समझ नहीं आया। मैं इन शहरों में बुक कर सकता हूँ: {cities}।",
@@ -116,61 +125,14 @@ T = {
         "cancel_not_found": "इस ID और ईमेल से कोई बुकिंग नहीं मिली।",
         "cancel_limit": "अभी बहुत कोशिशें हो चुकी हैं। कृपया कुछ देर बाद दोबारा कोशिश करें।",
         "error": "माफ़ करें, कुछ गड़बड़ हो गई। कोई बुकिंग नहीं हुई। कृपया दोबारा कोशिश करें।",
-    },
-    "hinglish": {
-        "again_city": "Sorry, city samajh nahi aayi. Main in cities mein book kar sakta hoon: {cities}.",
-        "again_date": "Sorry, date samajh nahi aayi. Aap kal, Saturday ya 24 December bol sakte hain.",
-        "again_time": "Sorry, time samajh nahi aaya. Aap shaam 7 baje ya saade saat baje bol sakte hain.",
-        "again_time_options": "Kaun sa time chahiye? Khali time: {alternatives}. Aap time bol sakte hain ya \"pehla wala\".",
-        "again_party_size": "Sorry, kitne log hain samajh nahi aaya. 1 se 20 log tak book ho sakta hai, jaise: 4 log.",
-        "again_customer_name": "Sorry, naam samajh nahi aaya. Sirf naam bataiye, jaise: Asha Rao.",
-        "again_email": "Sorry, email samajh nahi aaya. Aap type kar sakte hain.",
-        "again_restaurant": "Kaun sa restaurant chahiye? {list} Uska naam ya number bataiye.",
-        "type_it": "Main abhi bhi samajh nahi pa raha, type karna aasan rahega.",
-        "which_date": "{a} ya {b}, kaun si date?",
-        "ask_city": "Kis city mein? Mere paas {cities} mein restaurants hain.",
-        "ask_restaurant": "{city} mein ye restaurants hain: {list} Kaun sa chahiye? Uska naam ya number bataiye.",
-        "ask_date": "Kis date ke liye booking karni hai?",
-        "ask_time": "Kis time ke liye booking karni hai?",
-        "ask_party_size": "Kitne log honge?",
-        "ask_customer_name": "Booking kis naam se karni hai?",
-        "ask_email": "Aapka email kya hai?",
-        "item": "{n}. {name} ({area}, {cuisine})",
-        "item_full": "{n}. {name} ({area}, {cuisine}, {time} par full)",
-        "item_plain": "{name} ({area})",
-        "summary": "Confirm kijiye: {city} mein {restaurant}, {date} ko {time}, {party_size} log, naam {name}, email {email}. Book kar doon? (haan / nahi)",
-        "reconfirm": "Mujhe clear haan nahi mila. Kya {restaurant} mein {date} ko {time}, {party_size} log ke liye book karun? Confirm ke liye haan bolein, ya batayein kya badalna hai.",
-        "declined": "Theek hai, book nahi karunga. Kya badalna hai?",
-        "ack": "Theek hai, {what}.",
-        "n_guests": "{n} log",
-        "n_guest": "{n} log",
-        "chg_name": "naam {name}",
-        "chg_email": "email {email}",
-        "ask_number_kind": "Aapka matlab {guests} ya {time}?",
-        "booked": "Ho gaya. Booking confirm hai. Booking ID: {booking_id}. {restaurant}, {date} ko {time}, {party_size} log.",
-        "full": "{date} ko {time} jagah nahi hai. Us din khali time: {alternatives}. Kaun sa theek rahega?",
-        "full_at": "{restaurant} mein {date} ko {time} jagah nahi hai. Us din khali time: {alternatives}. Kaun sa theek rahega?",
-        "full_at_more": "{restaurant} mein {date} ko {time} jagah nahi hai. Wahan khali time: {alternatives}. Ya us time khali dusra restaurant: {list} Kya chahiye?",
-        "full_day": "Us din saari booking full hain. Dusri date bataiye.",
-        "no_restaurants": "Iske liye koi restaurant nahi mila. Dusri city ya cuisine bataiye.",
-        "no_cuisine": "{city} mein {cuisine} nahi mila, isliye dusra restaurant chuna hai.",
-        "no_cuisine_list": "{city} mein {cuisine} nahi mila, isliye wahan ke saare restaurants dikha raha hoon.",
-        "no_city": "Sorry, {city} mein abhi mere paas restaurants nahi hain. Main {cities} mein book kar sakta hoon. Kaun si city?",
-        "past_date": "Ye date nikal chuki hai. Kis date ke liye book karun?",
-        "past_time": "Aaj ka ye time nikal chuka hai. Kaun sa time theek rahega?",
-        "bad_time": "{restaurant} mein booking {open} se {close} ke beech hoti hai. Kaun sa time theek rahega?",
-        "bad_input": "Main ise samajh nahi paya. Dobara bataiye.",
-        "cancel_need_id": "Kaunsi booking cancel karni hai? Booking ID bataiye.",
-        "cancel_need_email": "Booking kis email se hui thi?",
-        "cancel_confirm": "Booking {booking_id} mil gayi: {restaurant}, {date} ko {time}, {party_size} log. Kya ise cancel kar doon? (haan / nahi)",
-        "cancel_reconfirm": "Mujhe clear haan nahi mila. Booking {booking_id} cancel karne ke liye haan bolein, rakhne ke liye nahi.",
-        "cancel_left": "Theek hai, kuch cancel nahi hua. Aap kya karna chahenge?",
-        "cancel_kept": "Theek hai, booking {booking_id} jaisi hai waisi hi rahegi.",
-        "cancelled": "Booking {booking_id} cancel ho gayi.",
-        "already_cancelled": "Booking {booking_id} pehle hi cancel ho chuki thi.",
-        "cancel_not_found": "Is ID aur email se koi booking nahi mili.",
-        "cancel_limit": "Abhi bahut koshishen ho chuki hain. Thodi der baad dobara try kijiye.",
-        "error": "Sorry, kuch gadbad ho gayi. Koi booking nahi hui. Dobara try kijiye.",
+        "rb_intro": "कृपया जांच लें कि मैंने सही सुना: {heard}।",
+        "rb_city": "{city} में",
+        "rb_cuisine": "{cuisine} खाना",
+        "rb_date": "{date}",
+        "rb_time": "{time}",
+        "rb_party_size": "{n} लोगों के लिए",
+        "rb_party_size_one": "1 व्यक्ति के लिए",
+        "rb_customer_name": "नाम {name}",
     },
 }
 
@@ -206,15 +168,13 @@ def spoken_date(lang: str, iso: str) -> str:
 
 
 def spoken_time(lang: str, hhmm: str) -> str:
-    """"20:00" -> "8:00 pm", "रात 8:00 बजे", "raat 8:00 baje"."""
+    """"20:00" -> "8:00 pm", "रात 8:00 बजे"."""
     h, m = int(hhmm[:2]), int(hhmm[3:5])
     clock = f"{h % 12 or 12}:{m:02d}"
-    if lang not in ("hi", "hinglish"):
+    if lang != "hi":
         return f"{clock} {'am' if h < 12 else 'pm'}"
     part = 3 if h < 4 else 0 if h < 12 else 1 if h < 16 else 2 if h < 20 else 3
-    if lang == "hi":
-        return f"{['सुबह', 'दोपहर', 'शाम', 'रात'][part]} {clock} बजे"
-    return f"{['subah', 'dopahar', 'shaam', 'raat'][part]} {clock} baje"
+    return f"{['सुबह', 'दोपहर', 'शाम', 'रात'][part]} {clock} बजे"
 
 
 def city_name(lang: str, city: str) -> str:
@@ -229,13 +189,13 @@ CHANGE_ORDER = ("city", "restaurant", "cuisine", "date", "time", "party_size", "
 
 
 def guests(lang: str, n: int) -> str:
-    """"5 guests", "1 guest", "5 लोग", "5 log"."""
+    """"5 guests", "1 guest", "5 लोग"."""
     return say(lang, "n_guest" if n == 1 else "n_guests", n=n)
 
 
 def ack_change(lang: str, changes: dict) -> str:
-    """What the user just changed, in their language, to put before the new summary: "Okay, 5 guests." / "ठीक है, 5 लोग।" /
-    "Theek hai, 5 log." `changes` maps city, restaurant, cuisine, date, time, party_size, customer_name or email to the new value."""
+    """What the user just changed, in their language, to put before the new summary: "Okay, 5 guests." / "ठीक है, 5 लोग।"
+    `changes` maps city, restaurant, cuisine, date, time, party_size, customer_name or email to the new value."""
     parts = []
     for k in CHANGE_ORDER:
         v = changes.get(k)
@@ -263,6 +223,35 @@ def _spoken(lang: str, key: str, value) -> str:
 
 
 def say(lang: str, key: str, **kw) -> str:
+    return render(T, lang, key, kw)
+
+
+def readback(lang: str, slots: dict, fields, say_fn=None) -> str:
+    """"Please check what I heard: Tuesday 15 December at 8:00 pm, for 4 people." / "कृपया जांच लें कि मैंने सही सुना: ...।"
+    for the slots in `fields` (city, cuisine, date, time, party_size, customer_name; only the ones with a value are said).
+    `say_fn` is say or the phone say. Only English and Hindi have these lines; any other language is read back in English."""
+    say_fn = say_fn or say
+    lang = lang if lang in ("en", "hi") else "en"
+    parts = []
+    for k in ("city", "cuisine", "date", "time", "party_size", "customer_name"):
+        v = slots.get(k)
+        if k not in fields or v in (None, ""):
+            continue
+        if k == "party_size":
+            parts.append((k, say_fn(lang, "rb_party_size_one" if v == 1 else "rb_party_size", n=v)))
+        elif k == "customer_name":
+            parts.append((k, say_fn(lang, "rb_customer_name", name=v)))
+        else:
+            parts.append((k, say_fn(lang, "rb_" + k, **{k: v})))
+    heard = ""
+    for i, (k, text) in enumerate(parts):
+        if i:
+            heard += " " if (k == "time" and parts[i - 1][0] == "date") else ", "  # "15 December at 8:00 pm, for 4 people"
+        heard += text
+    return say_fn(lang, "rb_intro", heard=heard)
+
+
+def render(table: dict, lang: str, key: str, kw: dict) -> str:
     out = {}
     for k, v in kw.items():
         if k in ("date", "time", "open", "close") and isinstance(v, str) and (_ISO if k == "date" else _HHMM).match(v):
@@ -276,4 +265,4 @@ def say(lang: str, key: str, **kw) -> str:
         elif k == "alternatives":
             v = ", ".join(spoken_time(lang, t) for t in v)
         out[k] = v
-    return T.get(lang, T["en"])[key].format(**out)
+    return table.get(lang, table["en"])[key].format(**out)
