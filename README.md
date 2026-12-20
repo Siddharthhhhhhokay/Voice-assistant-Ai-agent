@@ -83,11 +83,11 @@ To read messages with the fine-tuned model + rules (the hybrid scored above), on
 
 ```bash
 uv pip install --python .venv/bin/python -r requirements-model.txt    # PyTorch, transformers, peft
-# unzip the release model-lora-qwen2.5-1.5b-v1 into finetune/adapter/, set VAIU_EXTRACTOR=hybrid_nodatefill in .env, then:
+# unzip the release model-lora-qwen2.5-1.5b-v1 into finetune/adapter/, set VAIU_MODE=local in .env, then:
 .venv/bin/python scripts/run_with_env.py .venv/bin/uvicorn backend.api.app:create_app --factory --port 4000
 ```
 
-The model (about 3 GB with the base) is loaded at start-up, and the app stops if the adapter or the libraries are missing; it never quietly falls back to the rules.
+The model (about 3 GB with the base) is loaded at start-up. If the adapter or the libraries are missing, the app logs why and runs on the rules; `GET /api/health` and the badge in the web footer show the mode actually in use.
 
 Making it faster, all checked against the earlier answers ([`evals/results/model_runtime_2026-12-18.json`](evals/results/model_runtime_2026-12-18.json)):
 - The LoRA is merged into the base when it loads: same answers on the 58 Hinglish sentences.
@@ -95,12 +95,38 @@ Making it faster, all checked against the earlier answers ([`evals/results/model
 - On Apple Silicon, `VAIU_MODEL_RUNTIME=mlx` runs the same merged model in MLX at 8 bits: about 1.8-2.1 times faster in same-run comparisons (about 26 against 46-55 ms per output token), a median 0.46 s per Hinglish sentence, and the same hybrid scores. Build it once with `python -m finetune.fast_runtime build` (1.5 GB in `finetune/adapter/`). 4-bit versions were faster but changed 9-31 of 100 answers, so they are not used.
 On the held-out tests the hybrid tied the rules on the blind set and made one more wrong value on the Hinglish sentences, so it is not the default.
 
+## Modes
+
+| | cloud (default) | local | rules |
+|---|---|---|---|
+| Reads messages with | the rules, then Groq fills gaps | the rules, then the fine-tuned Qwen 1.5B fills gaps | the rules only |
+| Needs | `GROQ_API_KEY` (free tier) and internet | the model files (MLX on Apple Silicon is fastest), no internet | nothing |
+| Use it for | the most flexible understanding | demos and privacy: nothing leaves the machine except browser speech | CI, hosting, the fastest replies |
+
+Both model modes work the same way, so they can be compared:
+- **The rules win.** A model value is used only where the rules found nothing, and it never replaces something the user already said.
+- **Unsure values are read back, not dropped.** When the user's words do not clearly support a model value, it is kept, marked unverified, and read out first in the summary ("Please check what I heard: ..."). The web form marks those fields "Check this".
+- **Nothing books without a yes** to that summary, exactly as before. Email and cancelling come only from the rules.
+- **A mode that cannot start** (no key, no model files) falls back to the rules and says so in `GET /api/health` and the footer badge. It never crashes a request or a phone call.
+
+Measured on 2026-12-21 (simulated users, English and Hindi conversations; the simulated user always says yes without checking the read-back, so a wrong read-back value becomes a wrong booking here, which a real caller could catch):
+
+| Mode | Conversations | Booked correctly | Wrong bookings | of them read back first | Unverified values (correct) |
+|---|---|---|---|---|---|
+| rules | 68 | 68 | 0 | - | 0 |
+| local (fine-tuned Qwen, MLX) | 68 | 63 | 5 | 5 | 7 (2) |
+| cloud (Groq gpt-oss-20b) | 13, stopped at the free daily limit | 13 | 0 | - | 0 (0) |
+| local, the same 13 | 13 | 12 | 1 | 1 | |
+
+All 5 local wrong bookings are dates the model filled in when the user gave none ("sometime next week"): each was read back as unverified before the yes. Groq is only run within the free tier; the run stops cleanly at the limit.
+Sources: [`local`](evals/results/agent_eval_hybrid_mlx_2026-12-20.json), [`cloud`](evals/results/agent_eval_groq_free16_2026-12-20.json). The messy-input set is not run yet: the runner (`evals/run_messy_input.py`) waits for `vaiu-plan/messy-input-test/sample_cases.jsonl`.
+
 Voice needs a browser with Web Speech, such as Chrome, which sends the audio to Google. Without it the same page works by typing.
 
 | Variable | Use |
 |---|---|
 | `VAIU_DB` | SQLite file. Without it, bookings are lost on restart |
-| `VAIU_EXTRACTOR` | How messages are read: `rules`, `groq`, or `hybrid_nodatefill` (the fine-tuned model + rules). Unset: `groq` if `GROQ_API_KEY` is set, else `rules` |
+| `VAIU_MODE` | `cloud` (default), `local` or `rules`; see "Modes" below. `VAIU_EXTRACTOR` is the older name and still works |
 | `GROQ_API_KEY` | Optional: adds a hosted model to the understanding step |
 | `VAIU_STAFF_TOKEN` | Optional: opens `GET /api/bookings` to requests that send it as `X-Staff-Token` |
 
