@@ -1,4 +1,4 @@
-"""Dates, times and party sizes in English, Hindi and Hinglish. Today is Monday 2026-12-14 unless a test says otherwise."""
+"""Dates, times and party sizes in English, Hindi and Hindi in Roman letters. Today is Monday 2026-12-14 unless a test says otherwise."""
 from datetime import date
 
 import pytest
@@ -111,7 +111,7 @@ def test_resolve_option(text, want):
     ("12 noon", "12:00"), ("at noon", "12:00"), ("lunch at 1", "13:00"), ("lunch at 11", "11:00"), ("1 in the afternoon", "13:00"), ("11 in the morning", "11:00"),
     # no period
     ("7:30", "19:30"), ("08:30", "08:30"), ("19:45", "19:45"), ("11:30", "11:30"), ("saade aath", "20:30"), ("8 baje", "20:00"), ("12 baje", "12:00"),
-    # Hindi and Hinglish
+    # Hindi and Hindi in Roman letters
     ("saadhe aath baje", "20:30"), ("sade saat baje", "19:30"), ("साढ़े सात बजे", "19:30"), ("साढ़े सात बजे", "19:30"), ("सवा आठ बजे", "20:15"),
     ("पौने नौ बजे रात", "20:45"), ("dedh baje", "13:30"), ("डेढ़ बजे", "13:30"), ("dhai baje", "14:30"), ("ढाई बजे", "14:30"), ("raat 12 baje", "00:00"),
     ("रात आठ बजे", "20:00"), ("raat ko 9", "21:00"), ("shaam 7 ko", "19:00"), ("दोपहर एक बजे", "13:00"), ("subah gyarah baje", "11:00"),
@@ -298,7 +298,7 @@ def test_a_bare_number_correction_applies_to_what_was_said_just_before_it(text, 
     assert (extract_time(text), extract_party(text)) == (None if time_want == "None" else time_want, party_want)
 
 
-# ---- Hindi and Hinglish: clock minutes are never dropped ----
+# ---- Hindi and Roman Hindi: clock minutes are never dropped ----
 @pytest.mark.parametrize("text,want", [
     ("कल शाम 7 बजकर 30 मिनट पर", "19:30"), ("आठ बजकर पैंतालीस", "20:45"), ("सात तीस", "19:30"), ("सात पंद्रह", "19:15"), ("12 बजकर 30 मिनट", "12:30"),
     ("7 बजे 30 मिनट", "19:30"), ("7 baje 30 min", "19:30"), ("7 bajke 30 minute", "19:30"), ("7 bajke 15 minute par", "19:15"), ("aath bajkar tees minute", "20:30"),

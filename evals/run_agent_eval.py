@@ -28,6 +28,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 MAX_TURNS = 14
 PROBLEMS = {"slot_full", "day_full", "outside_hours", "date_in_past"}
 # The simulated user's answer to "are you sure you want to cancel?": yes only if the conversation expects that cancellation.
+# (the "hinglish" entry is only for re-running the historical evals/conversations/hinglish.json)
 CANCEL_ANSWER = {"en": ("yes", "no"), "hi": ("हाँ", "नहीं"), "hinglish": ("haan", "nahi")}
 
 
@@ -138,8 +139,11 @@ def main():
     ap.add_argument("--limit", type=int, default=None, help="only the first N conversations of each language")
     ap.add_argument("--out", default=os.path.join(ROOT, "results"))
     ap.add_argument("--tag", default="", help="suffix for the result file name, e.g. postfix, so an earlier run is never overwritten")
-    ap.add_argument("--ids-from", default=None, help="a saved result file; run exactly its completed_ids (for same-ids comparisons)")
-    ap.add_argument("--conversations", default="conversations", help="folder under evals/ holding en.json, hi.json, hinglish.json")
+    ap.add_argument("--ids-from", default=None, help="a saved result file; run exactly its completed_ids (for same-ids comparisons; an old result that holds Hinglish ids needs --languages en,hi,hinglish)")
+    ap.add_argument("--conversations", default="conversations", help="folder under evals/ holding en.json, hi.json (and the old hinglish.json)")
+    ap.add_argument("--languages", default="en,hi",
+                    help="comma-separated conversation files to run. Default en,hi: Hinglish was removed as a mode on 2026-12-21; "
+                         "evals/conversations/hinglish.json is kept as history and runs only if named here")
     ap.add_argument("--data-note", default="SIMULATED. Template-generated from hand-written phrase banks by a rule-based user model; no real users or speech.")
     ap.add_argument("--app-hours", action="store_true", help="use the per-restaurant hours of the app instead of the eval's uniform 12:00-23:00")
     args = ap.parse_args()
@@ -147,8 +151,11 @@ def main():
         uniform_hours()
     today_d = date(2026, 12, 14)
     today = lambda: today_d  # noqa: E731
+    languages = [l.strip() for l in args.languages.split(",") if l.strip()]
+    if not languages or any(l not in CANCEL_ANSWER for l in languages) or len(set(languages)) != len(languages):
+        sys.exit(f"--languages must be a comma-separated list of distinct names from {sorted(CANCEL_ANSWER)}, got {args.languages!r}")
     convs = []
-    for lang in ("en", "hi", "hinglish"):
+    for lang in languages:
         with open(os.path.join(ROOT, args.conversations, f"{lang}.json"), encoding="utf-8") as f:
             c = json.load(f)
             convs += c[: args.limit] if args.limit else c
@@ -190,8 +197,8 @@ def main():
     started = time.time()
     results = []
     stopped = None
-    if args.extractor == "groq":  # interleave languages so a quota stop still covers all three
-        by = {l: [c for c in convs if c["language"] == l] for l in ("en", "hi", "hinglish")}
+    if args.extractor == "groq":  # interleave languages so a quota stop still covers every language
+        by = {l: [c for c in convs if c["language"] == l] for l in languages}
         convs = [c for grp in zip(*by.values()) for c in grp]
     for conv in convs:
         try:
@@ -205,7 +212,7 @@ def main():
             break
     if not results:
         sys.exit("No conversation finished; nothing to record.")
-    by_lang = {lang: aggregate([r for r in results if r["language"] == lang]) for lang in ("en", "hi", "hinglish")}
+    by_lang = {lang: aggregate([r for r in results if r["language"] == lang]) for lang in languages}
     by_scn = defaultdict(list)
     for r in results:
         by_scn[r["scenario"]].append(r)
@@ -226,7 +233,7 @@ def main():
         "agent_under_test": {"graph": "backend/agent/graph.py (LangGraph)", "extractor": label,
                              "llm_calls": {"llm_used": llm_used, "fallbacks_by_error_type": dict(fallback)} if args.extractor != "rules" else None},
         "data": {"conversations": len(results), "per_language": {l: by_lang[l]["conversations"] for l in by_lang},
-                 "kind": args.data_note, "folder": f"evals/{args.conversations}",
+                 "kind": args.data_note, "folder": f"evals/{args.conversations}", "languages": languages,
                  "fixed_today": "2026-12-14", "hours": "per-restaurant app hours" if args.app_hours else "uniform 12:00-23:00 (eval mode)",
                  "cancel_confirm_answer": "yes only if the conversation expects the cancellation, else no, in its language", "store": "in-memory SQLite per conversation (not the production database)",
                  "authorship_caveat": "The same model (Claude) wrote the agent, the scenarios and the scorer, so scores are likely optimistic."},

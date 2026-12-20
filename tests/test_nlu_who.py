@@ -155,7 +155,7 @@ def test_plausible_name(name, ok):
     "private hall", "dining hall", "sunai nahi diya", "dikkat hai", "khana hai", "Parking hai", "kuch nahi hai", "no onions", "can you hear me", "one moment", "excuse me", "same as above", "dont care", "non veg", "parking", "private room", "high chair",
     "mailto:rahul@gmail.com", "it's raining", "it's parking", "no thanks", "not now", "skip it", "any name", "menu please", "show me the menu",
     "is parking available", "birthday party", "cake", "flowers", "surprise", "vip", "wheelchair", "pet friendly", "window table",
-    # Hinglish
+    # Hindi in Roman letters
     "kal ke liye", "dinner ke liye", "chhodo, nahi karna", "mann badal gaya", "kitna paisa lagega", "menu dikhao", "mere saath meri family hai",
     "price kya hai", "aane wale shanivar ko", "hum char adult aur do bacche honge", "delhi mein karte hain", "parking hai kya", "veg hai kya",
     "jaldi karo", "ek minute", "thoda ruko", "bas itna hi", "kuch bhi", "isi ke liye", "pata nahi", "theek hai", "kal", "aaj hi",

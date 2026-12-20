@@ -1,6 +1,6 @@
 # VAIU: instructions for Claude
 
-VAIU is a voice restaurant-booking assistant (English, Hindi, Hinglish). We are upgrading it into an
+VAIU is a voice restaurant-booking assistant (English and Hindi; Hinglish was removed as a mode on 2026-12-21). We are upgrading it into an
 AI-engineering project: a reliable booking agent, measured with evals, plus a fine-tuned small model.
 
 ## How to work

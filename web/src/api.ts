@@ -1,4 +1,6 @@
-export type Lang = "en" | "hi" | "hinglish";
+export type Lang = "en" | "hi";
+/** The two languages the app speaks. Anything else (a stored or server-sent "hinglish", from before it was removed) is English. */
+export const toLang = (v: unknown): Lang => (v === "hi" ? "hi" : "en");
 export type SlotKey = "city" | "cuisine" | "date" | "time" | "party_size" | "customer_name" | "email";
 export type Slots = {
   city: string | null;
@@ -93,7 +95,10 @@ const query = (p: Record<string, string | number | null | undefined>) => {
   return s ? `?${s}` : "";
 };
 
-export const sendChat = (body: ChatRequest) => request<ChatReply>("/api/agent/chat", "POST", body);
+export const sendChat = async (body: ChatRequest): Promise<ChatReply> => {
+  const r = await request<ChatReply>("/api/agent/chat", "POST", body);
+  return { ...r, lang: toLang(r.lang) };
+};
 
 export const cancelBooking = (id: string, email: string) =>
   request<{ message: string; status: string }>(`/api/bookings/${encodeURIComponent(id)}/cancel`, "PATCH", { email });

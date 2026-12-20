@@ -1,4 +1,4 @@
-"""Everyday yes and no in English, Hindi and Hinglish, and the cancel / leave readers.
+"""Everyday yes and no in English, Hindi and Hindi in Roman letters, and the cancel / leave readers.
 
 A yes must be a plain, complete yes. Anything with a change, a condition, a question, a correction ("theek karo" = fix
 it) or a word we do not know is never a yes: asking again is cheap, a booking on a wrong yes is not.
@@ -19,7 +19,7 @@ YES = [
     "that's right", "that's correct", "i confirm", "yes, I confirm", "yes sir", "yes ma'am", "confirm", "confirmed",
     "yes confirm it", "agreed", "no worries go ahead", "no problem, go ahead", "done", "yessss", "OKKK", "👍", "yes 👍", "✅",
     "👌 thanks",
-    # Hinglish
+    # Hindi in Roman letters
     "haan", "Haan.", "ha", "haa", "han", "haanji", "hanji", "hnji", "ji haan", "haan ji", "ji", "theek hai", "thik hai",
     "thik h", "theek h", "haan theek hai", "bilkul", "bilkul sahi", "haan bilkul", "pakka", "haan pakka", "zaroor",
     "haan zaroor", "chalega", "haan chalega", "kar do", "kardo", "book kar do", "book karo", "kar dijiye", "kar dena",
@@ -281,14 +281,14 @@ def test_leave_intent_no(text):
     assert leave_intent(text) is False
 
 
-# ---- language: a Hinglish chat stays Hinglish --------------------------------------------------------------------------
+# ---- language: English or Hindi only. Roman letters are English, Devanagari is Hindi ----------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("text", [
     "Rahul bol raha hoon", "Anita bol rahi hoon", "main Rahul Sharma bol raha hoon", "aane wale shanivar ko",
     "hum char adult aur do bacche honge", "delhi mein karte hain", "kya aap mere liye ek table rakh sakte ho", "kal ke liye",
     "cancel kardo", "mera naam Rahul hai", "sirf Rahul", "chalega",
 ])
-def test_hinglish_is_detected(text):
-    assert detect_language(text) == "hinglish"
+def test_roman_hindi_is_english_for_the_reply_language(text):
+    assert detect_language(text) == "en"  # Hinglish is not a mode any more; the rules still read these words as slots
 
 
 @pytest.mark.parametrize("text", [
@@ -306,7 +306,7 @@ def test_hindi_script_is_hindi():
 
 
 @pytest.mark.parametrize("text", ["Rahul", "yes", "ok", "rahul@gmail.com", "4", "Pune", "tomorrow", "Rahul Sharma", "8 pm", "no thanks"])
-@pytest.mark.parametrize("previous", ["hinglish", "hi"])
+@pytest.mark.parametrize("previous", ["hi"])
 def test_a_short_english_looking_reply_keeps_the_conversation_language(text, previous):
     assert keep_language(text, previous) == previous
 
@@ -316,13 +316,19 @@ def test_a_short_english_looking_reply_keeps_the_conversation_language(text, pre
     "please switch to English, I do not understand",
 ])
 def test_a_clear_switch_to_english_is_followed(text):
-    assert keep_language(text, "hinglish") == "en"
+    assert keep_language(text, "hi") == "en"
 
 
 def test_keep_language_follows_the_text_when_it_is_not_english():
-    assert keep_language("kal shaam 7 baje", "en") == "hinglish"
-    assert keep_language("हाँ", "hinglish") == "hi"
+    assert keep_language("kal shaam 7 baje", "en") == "en"  # Roman letters: English
+    assert keep_language("हाँ", "en") == "hi" and keep_language("हाँ", None) == "hi"
     assert keep_language("hello", None) == "en"
+
+
+@pytest.mark.parametrize("previous", ["hinglish", "", None, "fr"])
+def test_an_old_or_unknown_stored_language_becomes_english(previous):
+    assert keep_language("yes", previous) == "en" and keep_language("kal shaam 7 baje", previous) == "en"
+    assert keep_language("हाँ", previous) == "hi"
 
 
 # ---- the danda and long input through the rule extractor -----------------------------------------------------------

@@ -41,7 +41,7 @@ jobs:
       - run: npm run build
 
   eval-gate:
-    name: Eval gate (102 conversations, rules)
+    name: Eval gate (68 English and Hindi conversations, rules)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -52,6 +52,6 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
       - run: pip install -r requirements.txt
-      # Output goes to a temporary folder, never to evals/results. Only evals/conversations, never conversations_fresh.
-      - run: python evals/run_agent_eval.py --extractor rules --out "$RUNNER_TEMP/eval"
+      # Output goes to a temporary folder, never to evals/results. Only evals/conversations (English and Hindi, 68), never conversations_fresh.
+      - run: python evals/run_agent_eval.py --extractor rules --languages en,hi --out "$RUNNER_TEMP/eval"
       - run: python evals/ci_gate.py "$RUNNER_TEMP/eval"

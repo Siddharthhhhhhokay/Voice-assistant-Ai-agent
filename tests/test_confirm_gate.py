@@ -87,11 +87,11 @@ def test_changing_a_detail_voids_the_old_confirmation(agent, store):
     assert out["booking"]["time"] == "20:00" and store.count_confirmed() == 1
 
 
-def test_party_size_change_in_hinglish(agent, store):
+def test_party_size_change_in_roman_hindi_is_understood_and_answered_in_english(agent, store):
     agent.chat("h1", "kal shaam 7 baje 6 log ke liye table Indore mein")
     agent.chat("h1", "mera naam Rahul")
     out = agent.chat("h1", "rahul@example.com")
-    assert "6" in out["reply"]
+    assert "6" in out["reply"] and out["lang"] == "en"
     out = agent.chat("h1", "arre nahi, 6 nahi 8 log")
     assert out["stage"] == "awaiting_confirm" and "8" in out["reply"] and store.count_confirmed() == 0
     out = agent.chat("h1", "haan, confirm kar do")

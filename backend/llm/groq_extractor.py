@@ -18,7 +18,7 @@ from backend.llm.grounding import grounded
 MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
 
 PROMPT = """You extract restaurant-booking details from one user message. The user may write English, Hindi
-(Devanagari) or Hinglish (Hindi in Roman letters). Today's date is {today}.
+(Devanagari) or Hindi written in Roman letters. Today's date is {today}.
 Return ONLY a JSON object with these keys, using null when the message does not say:
 city (lowercase), cuisine (lowercase), date (YYYY-MM-DD, resolve words like tomorrow, kal, parso, next Friday),
 time (HH:MM, 24-hour), party_size (integer), customer_name, email, booking_id (like bk_ followed by 12 hex chars),

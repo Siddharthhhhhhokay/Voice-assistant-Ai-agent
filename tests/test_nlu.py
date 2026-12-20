@@ -1,4 +1,4 @@
-"""Rule extractor on the code-mixed examples in context/hinglish.md. Today is Monday 2026-12-14."""
+"""Rule extractor on the code-mixed examples in context/hinglish.md (kept as history). Today is Monday 2026-12-14."""
 import pytest
 
 from backend.agent.nlu import RuleExtractor, detect_language
@@ -60,4 +60,4 @@ def test_nothing_found_returns_empty_slots():
 def test_language_detection():
     assert detect_language("book a table") == "en"
     assert detect_language("कल शाम 7 बजे") == "hi"
-    assert detect_language("kal raat 8 baje 4 logon ke liye") == "hinglish"
+    assert detect_language("kal raat 8 baje 4 logon ke liye") == "en"  # Roman letters are English; no Hinglish mode

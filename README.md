@@ -2,7 +2,13 @@
 
 Pick a city and a restaurant like in any booking app, then just say the rest: *"Saturday at eight, four of us, name is Asha Rao"*.
 The form fills itself, VAIU asks for what is missing, reads the booking back, and books only after a clear yes.
-Works in English, Hindi and Hinglish, by voice, typing or tapping.
+Works in English and Hindi, by voice, typing or tapping.
+
+> **2026-12-21: Hinglish was removed as a language mode.** The app has an English and a Hindi button and replies only in English or Hindi:
+> Roman letters get an English reply, Devanagari gets a Hindi reply. The rules still understand Hindi words in Roman letters ("kal", "baje", "haan"),
+> so a message like "kal shaam 7 baje 4 log" is read correctly and answered in English. The results below that mention Hinglish
+> (the 34 Hinglish conversations, the 58 held-out Hinglish sentences) are kept as they were recorded; they were produced when Hinglish was a mode, and the
+> files stay in `evals/`. See `context/decisions.md`.
 
 **Status (2026-12-18): working draft.** The 12 restaurants are made up. It is not hosted, has had no real users, and voice has
 only been tested with simulated speech, not a real microphone. Open problems are listed below.
@@ -101,7 +107,7 @@ Voice needs a browser with Web Speech, such as Chrome, which sends the audio to 
 ## Phone calls (Twilio)
 
 A caller dials a Twilio number and makes the same booking by voice, through the same agent, confirm gate and store as the web app.
-Twilio turns speech into text (`<Gather input="speech">`) and reads our reply aloud (`<Say>`); we only see text. Calls in only: no SMS, no outbound calls, no audio streaming. English and Hindi (no Hinglish handling on calls).
+Twilio turns speech into text (`<Gather input="speech">`) and reads our reply aloud (`<Say>`); we only see text. Calls in only: no SMS, no outbound calls, no audio streaming. English and Hindi.
 
 - The call starts with "English or Hindi? Say it, or press 1 or 2". The answer sets the recognition language (`en-IN` / `hi-IN`) and the voice.
 - The caller says the city, then chooses the restaurant by name or number ("the second one"). The agent never picks one.
@@ -147,13 +153,13 @@ Things to know:
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest                # 6,416 pass on 2026-12-19; most are short phrases checked one by one
-cd web && npm test && npm run build       # 90 pass
+.venv/bin/python -m pytest                # 6,443 pass on 2026-12-21; most are short phrases checked one by one
+cd web && npm test && npm run build       # 95 pass
 ```
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and pull request, with no keys and no network models, in three jobs: backend tests (Python 3.12, `requirements.txt` only, no torch), web (Node 26 LTS: `npm ci`, type check, tests, build), and the **eval gate**. The gate runs the 102 conversations in `evals/conversations` with the rules extractor into a temporary folder, then `evals/ci_gate.py` compares the result with `evals/ci_baseline.json` (102/102 success, 183/183 tool calls, 0 wrong bookings). It fails on any wrong booking, duplicate booking or wrong cancellation, or if task success or tool-call accuracy is below the baseline. The before/after table is printed in the job log and the job summary. Model-based evals and the spent blind set (`conversations_fresh`) never run in CI.
+`.github/workflows/ci.yml` runs on every push and pull request, with no keys and no network models, in three jobs: backend tests (Python 3.12, `requirements.txt` only, no torch), web (Node 26 LTS: `npm ci`, type check, tests, build), and the **eval gate**. The gate runs the 68 English and Hindi conversations in `evals/conversations` (`--languages en,hi`, the default; `hinglish.json` stays as history and runs only if named) with the rules extractor into a temporary folder, then `evals/ci_gate.py` compares the result with `evals/ci_baseline.json` (68/68 success, 122/122 tool calls, 0 wrong bookings; it was 102/102 and 183/183 while the 34 Hinglish conversations were included). It fails on any wrong booking, duplicate booking or wrong cancellation, or if task success or tool-call accuracy is below the baseline. The before/after table is printed in the job log and the job summary. Model-based evals and the spent blind set (`conversations_fresh`) never run in CI.
 
 Run the gate locally:
 
@@ -175,7 +181,7 @@ To change the baseline **on purpose** (a better score, or conversations added or
   - "Two people, me and my sister" counted 4: a stated total that the list adds up to is now the party; a total and a list that disagree ("3 people, me and my wife") are asked about.
   - "We're going to be five now" at the summary was ignored: it is now a change.
   - "No, make it five" at the summary was a decline: a bare number is read as guests when it cannot be a time on the restaurant's grid (or names people), and as a time when it cannot be guests. When it can be both ("5 guests or 5:00 pm?") the agent asks, withdraws the summary and books nothing until a new summary gets a yes.
-  - After a correction at the summary the reply says what changed in the user's language ("Okay, 5 guests." / "ठीक है, 5 लोग।" / "Theek hai, 5 log.") before the new summary.
+  - After a correction at the summary the reply says what changed in the user's language ("Okay, 5 guests." / "ठीक है, 5 लोग।") before the new summary.
   - Hindi "स्ट्रीट फ़ूड" (and every other seed cuisine in Devanagari, with or without the nukta) is recognised.
   - With the fine-tuned model, "Bombay" was read as Bangalore: in the hybrid the rules' city (and cuisine) now win, and the model's value is used only when the text supports it. The Groq extractor still lets a model value override the rules for city, cuisine and name; not changed.
 
