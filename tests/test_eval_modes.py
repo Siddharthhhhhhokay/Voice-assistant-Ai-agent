@@ -101,7 +101,7 @@ def test_mode_is_recorded_and_default_languages_are_en_hi(tmp_path):
     _, doc = doc_in(tmp_path)
     assert doc["mode"] == "rules" and doc["mode_chosen_by"] == "--mode"
     assert set(doc["per_language"]) == {"en", "hi"} and doc["data"]["conversations"] == 4
-    assert doc["unverified"]["agent_reported_unverified"] is False  # this branch's agent does not report it
+    assert doc["unverified"]["agent_reported_unverified"] is True  # the agent reports its unverified list (empty with the rules)
     assert doc["unverified"]["overall"]["unverified_values"] == 0
 
 
@@ -163,7 +163,7 @@ def test_wrong_booking_whose_wrong_field_was_not_flagged_is_not_a_readback(flagg
 
 def test_no_unverified_when_agent_reports_nothing():
     r = run_conversation(en_conv(), lambda t: RuleExtractor(t), TODAY)
-    assert r["unverified_values"] == 0 and r["reports_unverified"] is False and r["success"]
+    assert r["unverified_values"] == 0 and r["reports_unverified"] is True and r["success"]  # reported, and empty with the rules
 
 
 def test_unverified_is_read_at_the_final_summary_only(flagged_agent):
