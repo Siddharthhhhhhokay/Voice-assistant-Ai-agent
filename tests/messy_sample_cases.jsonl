@@ -1,0 +1,5 @@
+{"id": "m1", "text": "table for 4 in mumbai tomorrow 8pm", "expected": {"city": "Mumbai", "party_size": 4, "date": "2026-12-15", "time": "20:00"}}
+{"id": "m2", "input": "book italian for five people friday half past eight", "slots": {"cuisine": "Italian", "people": 5, "time": "20:30"}}
+{"utterance": "hmm maybe something nice, not sure when", "gold": {"city": null, "date": null}}
+{"id": "m4", "text": "my name is Priya Shah, priya@example.com", "expected": {"name": "Priya Shah", "email": "priya@example.com"}, "asking": "customer_name"}
+{"id": "m5", "text": "no slots here, text only"}
