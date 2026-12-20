@@ -352,3 +352,67 @@ def test_parse_leaves_a_model_only_value_out_of_the_form():
     client = TestClient(create_app(store=BookingStore(":memory:"), extractor=ex, today=today))
     parsed = client.post("/api/parse", json={"text": "Delhi please, name Rahul Sharma"}).json()["parsed"]
     assert parsed == {"customerName": "Rahul Sharma", "city": "delhi"}  # the name and city are in the words: kept; the rest was a guess
+
+
+# ---- user decision 2026-12-21: a value only the model heard fills gaps, it never replaces what the user already said ----
+def _fake_agent(model_answers):
+    """An agent whose model 'hears' the given slots on every turn; the rules still run as usual."""
+    from datetime import date as _d
+    from backend.agent.confirm import ConfirmationGate
+    from backend.agent.graph import BookingAgent
+    from backend.agent.tools import BookingTools
+    from backend.booking.store import BookingStore
+    from backend.llm.groq_extractor import GroqExtractor
+    import json as _json
+
+    class Fake(GroqExtractor):
+        def __init__(self, today):
+            super().__init__(today, client=object())
+
+        def _complete(self, system, user):
+            return _json.dumps(model_answers)
+
+    today = lambda: _d(2026, 12, 14)  # noqa: E731
+    store, gate = BookingStore(":memory:"), ConfirmationGate()
+    return BookingAgent(BookingTools(store, gate, today), Fake(today), gate, today), store
+
+
+def test_a_model_only_value_never_replaces_what_the_user_said():
+    agent, store = _fake_agent({"party_size": 6})  # the model keeps 'hearing' 6
+    agent.chat("u1", "table for 4 in Pune tomorrow at 8 pm")
+    agent.chat("u1", "Asha Rao")  # the model says 6 here; the user said 4 before
+    out = agent.chat("u1", "asha@example.com")
+    assert out["stage"] == "awaiting_confirm" and out["slots"]["party_size"] == 4
+    assert "party_size" not in (out.get("unverified") or [])  # the user's own 4 is not flagged as uncertain
+    assert agent.chat("u1", "yes")["stage"] == "done"
+    assert [b["party_size"] for b in store.list_bookings()] == [4]
+
+
+def test_a_model_only_value_still_fills_an_empty_slot_and_is_read_back():
+    agent, store = _fake_agent({"party_size": 6})
+    agent.chat("u2", "table in Pune tomorrow at 8 pm")  # no party size from the user
+    agent.chat("u2", "Asha Rao")
+    out = agent.chat("u2", "asha@example.com")
+    assert out["slots"]["party_size"] == 6 and "party_size" in out["unverified"]
+    assert out["reply"].startswith("Please check what I heard") and "6 people" in out["reply"]
+    assert store.count_confirmed() == 0  # nothing booked before the yes
+
+
+def test_the_model_repeating_its_own_guess_never_makes_it_verified():
+    agent, store = _fake_agent({"party_size": 6})  # the model says 6 on every turn; the user never gives a number
+    for t in ["table in Pune tomorrow at 8 pm", "Asha Rao", "asha@example.com"]:
+        out = agent.chat("u4", t)
+    assert out["slots"]["party_size"] == 6 and "party_size" in out["unverified"]
+    assert out["reply"].startswith("Please check what I heard")
+
+
+def test_at_the_summary_a_model_only_value_does_not_void_or_change_the_booking():
+    answers = {}
+    agent, store = _fake_agent(answers)
+    agent.chat("u3", "table for 4 in Pune tomorrow at 8 pm")
+    agent.chat("u3", "Asha Rao")
+    assert agent.chat("u3", "asha@example.com")["stage"] == "awaiting_confirm"
+    answers["party_size"] = 6  # from now on the model 'hears' 6
+    out = agent.chat("u3", "hmm let me think")  # not a yes, and the rules read no change
+    assert out["stage"] == "awaiting_confirm" and out["slots"]["party_size"] == 4
+    assert agent.chat("u3", "yes")["stage"] == "done" and [b["party_size"] for b in store.list_bookings()] == [4]

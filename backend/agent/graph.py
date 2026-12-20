@@ -243,9 +243,17 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
     def merge(slots, extracted):
         """Puts what the user said into slots. Naming a restaurant sets its city; naming another city clears the
         restaurant; a city without restaurants is not kept, and is returned so the agent can say so."""
+        flagged = set(extracted.get("unverified") or [])
         for k in SLOT_KEYS:
             if extracted.get(k) is not None:
+                if k in flagged and slots.get(k) is not None:
+                    # a value only the model heard fills gaps; it never replaces what the user already gave (user decision 2026-12-21).
+                    # It is removed from this turn entirely, so the model repeating a guess can never count as the user stating it.
+                    extracted[k] = None
+                    continue
                 slots[k] = extracted[k]
+        if "unverified" in extracted:
+            extracted["unverified"] = [k for k in extracted.get("unverified") or [] if extracted.get(k) is not None]
         rid = extracted.get("restaurant_id")
         r = tools.store.get_restaurant(rid) if rid else None
         if r:
@@ -544,9 +552,9 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
         lang, p = state["lang"], state["proposal"]
         # 1) did the user change a detail? Then the old proposal is void.
         extracted = read(state, None)
-        unverified = track(state.get("unverified"), extracted)
         slots = dict(state["slots"])
-        refused = merge(slots, extracted)
+        refused = merge(slots, extracted)  # first: it drops model-only values that would replace what the user already said
+        unverified = track(state.get("unverified"), extracted)
         changed = slots != state["slots"] or bool(refused)
         if clears_cuisine(state) and slots.pop("cuisine", None):
             changed = True
