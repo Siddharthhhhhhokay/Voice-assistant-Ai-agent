@@ -20,9 +20,12 @@ class FakeClient:
 
 def test_uses_model_json_and_strips_fences():
     c = FakeClient('```json\n{"date": "2026-12-25", "time": "20:00", "party_size": 3, "city": null}\n```')
-    # the rules cannot read "the friday after next" or "eight-ish": the model's values are used because the text supports them
-    s = GroqExtractor(today, client=c).extract("the friday after next, eight-ish, 3 log")
-    assert (s.date, s.time, s.party_size) == ("2026-12-25", "20:00", 3)
+    # the rules cannot read "the friday after next" or "eight-ish": the model's time and head count are used because the text
+    # supports them; its date is never used (changed 2026-12-21: a date only the model found is dropped and the agent asks)
+    ex = GroqExtractor(today, client=c)
+    s = ex.extract("the friday after next, eight-ish, 3 log")
+    assert (s.date, s.time, s.party_size) == (None, "20:00", 3)
+    assert ex.stats["model_only_dates_dropped"] == [{"model": "2026-12-25", "text": "the friday after next, eight-ish, 3 log"}]
     assert c.calls[0]["temperature"] == 0 and "2026-12-14" in c.calls[0]["messages"][0]["content"]
 
 
@@ -124,11 +127,12 @@ def groq(**model):
     return GroqExtractor(today, client=FakeClient(json.dumps(model)))
 
 
-def test_a_date_the_user_never_said_is_used_but_marked_unverified():
-    # changed 2026-12-21 (modes): it used to be dropped; now it is used and the agent reads it back before booking
+def test_a_date_the_user_never_said_is_never_used_and_is_recorded_as_dropped():
+    # changed 2026-12-21 (user decision): a date only the model found is not used, not even as "unverified"; the agent asks
     ex = groq(date="2026-12-20")
     s = ex.extract("Book Delhi 8pm 4 people name Rahul Sharma rahul@example.com")
-    assert s.date == "2026-12-20" and s.unverified == ["date"] and ex.stats["unverified"] == {"date": 1}
+    assert s.date is None and s.unverified == [] and "unverified" not in ex.stats
+    assert [d["model"] for d in ex.stats["model_only_dates_dropped"]] == ["2026-12-20"]
     assert s.time == "20:00" and s.party_size == 4  # what the rules read is verified
 
 
@@ -171,11 +175,13 @@ def test_a_booking_id_party_or_time_that_is_not_in_the_text_is_unverified():
     assert (s.booking_id, s.party_size, s.time, s.unverified) == (None, None, None, [])
 
 
-def test_a_model_date_that_contradicts_the_weekday_in_the_text_is_unverified():
-    s = groq(date="2026-12-19").extract("the friday after next, 4 log")  # a Saturday: not supported, so marked (was: dropped)
-    assert (s.date, s.unverified) == ("2026-12-19", ["date"])
-    s = groq(date="2026-12-25").extract("the friday after next, 4 log")
-    assert (s.date, s.unverified) == ("2026-12-25", [])
+def test_a_model_date_is_dropped_whether_or_not_it_matches_the_weekday_in_the_text():
+    ex = groq(date="2026-12-19")  # a Saturday, for "the friday after next"
+    s = ex.extract("the friday after next, 4 log")
+    assert (s.date, s.unverified) == (None, []) and ex.stats["model_only_dates_dropped"][0]["model"] == "2026-12-19"
+    ex = groq(date="2026-12-25")  # the right Friday: the rules cannot read it, so it is still the model's alone and is not used
+    s = ex.extract("the friday after next, 4 log")
+    assert (s.date, s.unverified) == (None, []) and ex.stats["model_only_dates_dropped"][0]["model"] == "2026-12-25"
 
 
 @pytest.mark.parametrize("field,value,text,ok", [

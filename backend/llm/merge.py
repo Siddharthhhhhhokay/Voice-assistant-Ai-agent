@@ -60,10 +60,12 @@ def _clean(field: str, value):
 
 
 def merge(rules: Slots, model: dict, text: str, today: Union[_date, Callable[[], _date]], asking: Optional[str],
-          stats: Optional[dict] = None, fill_date: bool = True) -> Slots:
+          stats: Optional[dict] = None, fill_date: bool = False) -> Slots:
     """`stats` (the extractor's counters) gets "disagreements" (rules and model both have a value and differ),
     "unverified" ({field: how many times a model value was used without the text supporting it}) and, when the model's date
-    is not used, "model_only_dates_dropped". `fill_date=False` keeps the old option of never taking a date from the model."""
+    is not used, "model_only_dates_dropped". A date only the model found is never used either (user decision 2026-12-21: invented
+    dates for "sometime next week" caused every local-mode wrong booking); the agent asks for the date. `fill_date=True` is kept
+    only for comparison runs."""
     stats = stats if stats is not None else {}
     today = today() if callable(today) else today
     out = rules.model_dump()

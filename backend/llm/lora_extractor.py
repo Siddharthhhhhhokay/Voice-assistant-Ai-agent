@@ -64,10 +64,10 @@ class HybridExtractor(LoraExtractor):
     (backend/llm/merge.py, rule in that file's docstring; tested in tests/test_hybrid_merge.py and tests/test_merge.py).
 
     The only addition here is the shortcut: when the message cannot give the merge anything (model_cannot_add), the model is not
-    called and the rules' answer is returned at once. `fill_date=False` (the old hybrid_nodatefill eval) never takes a date from
-    the model."""
+    called and the rules' answer is returned at once. A date only the model found is never used (the default, fill_date=False);
+    fill_date=True exists only for comparison runs."""
 
-    def __init__(self, today=date.today, strict=False, fill_date=True):
+    def __init__(self, today=date.today, strict=False, fill_date=False):
         super().__init__(today, strict=strict)
         self.fill_date = fill_date
         self.stats["disagreements"] = []

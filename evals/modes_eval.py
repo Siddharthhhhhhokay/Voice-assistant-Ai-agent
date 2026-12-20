@@ -5,8 +5,8 @@ Used by evals/run_agent_eval.py (full conversations) and evals/run_messy_input.p
 MODE -> EXTRACTOR (the one the app would use, see the modes contract):
   rules  RuleExtractor                                  always available
   cloud  GroqExtractor(strict=True)                     needs GROQ_API_KEY; uses the free tier only
-  local  HybridExtractor(strict=True)                  the fine-tuned Qwen LoRA, as the app builds it (model dates allowed, marked
-                                                      unverified and read back); VAIU_MODEL_RUNTIME=mlx|torch
+  local  HybridExtractor(strict=True)                  the fine-tuned Qwen LoRA, as the app builds it (never a model-only date;
+                                                      other unsupported values unverified and read back); VAIU_MODEL_RUNTIME=mlx|torch
 
 UNVERIFIED VALUES. When the rules found nothing for a slot and the model supplied a value that the user's text does not
 support, the app USES the value but marks the slot unverified and reads it back in the confirm summary. Reported:
@@ -62,7 +62,8 @@ def extractor_factory(mode: str):
         rt = model_runtime()
         return ((lambda t: HybridExtractor(t, strict=True)),
                 f"local mode as the app builds it, runtime={rt}: rules first, the LoRA model fills gaps; a value the user's words do "
-                "not support is kept as unverified and read back before booking; a model value never replaces one the user gave")
+                "not support is kept as unverified and read back before booking; never a model-only date; a model value never replaces "
+                "one the user gave")
     raise ValueError(f"mode must be one of {', '.join(MODES)}, not {mode!r}")
 
 

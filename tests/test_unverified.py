@@ -24,8 +24,12 @@ from backend.llm.groq_extractor import GroqExtractor
 from tests.conftest import today
 from tests.phone_util import SETTINGS, Caller
 
-MODEL = {"date": "2026-12-17", "time": "20:00", "party_size": 4, "customer_name": "Meera Shah", "city": "indore"}
-# what the model says for the first message, as the spoken forms the read-back must contain
+# What the model says for the first message. It has no date: since 2026-12-21 a date only the model found is never used (it is
+# dropped and the agent asks), so a date is never read back; MODEL_DATE is for the tests about exactly that.
+MODEL = {"time": "20:00", "party_size": 4, "customer_name": "Meera Shah", "city": "indore"}
+MODEL_DATE = "2026-12-17"
+READ_BACK_FIELDS = ["time", "party_size", "customer_name"]  # the slots a model value can still get in as "unverified" in these flows
+# the spoken forms the read-back must contain
 SPOKEN = {
     "en": {"city": "Indore", "date": "Thursday 17 December", "time": "8:00 pm", "party_size": "4 people", "customer_name": "Meera Shah"},
     "hi": {"city": "इंदौर", "date": "गुरुवार 17 दिसंबर", "time": "रात 8:00 बजे", "party_size": "4 लोगों के लिए", "customer_name": "मीरा शाह"},
@@ -113,22 +117,21 @@ def test_an_unverified_value_is_in_the_summary_before_the_booking(lang):
     spoken = SPOKEN[lang]
     assert out["stage"] == "awaiting_confirm" and out["booking"] is None and store.count_confirmed() == 0
     # the model also gave a city; choosing a restaurant by name settled it, so the city is not read back
-    assert out["unverified"] == [k for k in READ_BACK_ORDER if k in out["unverified"]] and set(out["unverified"]) == {
-        "date", "time", "party_size", "customer_name"}
+    assert out["unverified"] == [k for k in READ_BACK_ORDER if k in out["unverified"]] and set(out["unverified"]) == set(READ_BACK_FIELDS)
     head = out["reply"].split("।" if lang == "hi" else ". ")[0]
     assert out["reply"].startswith(INTRO[lang])
     for k in out["unverified"]:
         assert spoken[k] in head, k
     p = out["proposal"]
-    assert (p["date"], p["time"], p["party_size"], p["customer_name"]) == ("2026-12-17", "20:00", 4, spoken["customer_name"])
+    assert (p["date"], p["time"], p["party_size"], p["customer_name"]) == ("2026-12-15", "20:00", 4, spoken["customer_name"])  # the date: the user's "tomorrow"
     done = agent.chat("u1", {"en": "yes", "hi": "हाँ"}[lang])
     assert done["stage"] == "done" and store.count_confirmed() == 1 and done["unverified"] == []
     b = store.list_bookings()[0]
-    assert (b["date"], b["time"], b["party_size"], b["customer_name"]) == ("2026-12-17", "20:00", 4, spoken["customer_name"])
+    assert (b["date"], b["time"], b["party_size"], b["customer_name"]) == ("2026-12-15", "20:00", 4, spoken["customer_name"])
 
 
 @pytest.mark.parametrize("lang", ["en", "hi"])
-@pytest.mark.parametrize("fields", [c for n in range(1, 5) for c in itertools.combinations(["date", "time", "party_size", "customer_name"], n)])
+@pytest.mark.parametrize("fields", [c for n in range(1, 4) for c in itertools.combinations(READ_BACK_FIELDS, n)])
 def test_a_summary_with_unverified_fields_always_has_the_readback_line(lang, fields):
     """A yes to a summary without the read-back cannot happen: every proposal with unverified fields is shown with it, for any mix."""
     model = {k: (HI_MODEL if lang == "hi" else MODEL)[k] for k in fields}
@@ -139,9 +142,22 @@ def test_a_summary_with_unverified_fields_always_has_the_readback_line(lang, fie
     assert head.startswith(INTRO[lang])
     for k in fields:
         assert SPOKEN[lang][k] in head
-    for k in {"date", "time", "party_size", "customer_name"} - set(fields):
+    for k in {"date", *READ_BACK_FIELDS} - set(fields):
         assert SPOKEN[lang][k] not in head  # said by the user in words the rules read: verified, not read back
     assert store.count_confirmed() == 0
+
+
+@pytest.mark.parametrize("lang", ["en", "hi"])
+def test_a_model_date_is_never_read_back_because_it_is_never_taken(lang):
+    """User decision 2026-12-21: a date only the model found is dropped, so there is no date to read back; the user is asked for it."""
+    agent, store, ex = make_agent({ANSWERS[lang]["first"]: {"date": MODEL_DATE, "time": "20:00"}})
+    first = agent.chat("u1", ANSWERS[lang]["first"])
+    assert first["slots"]["date"] is None and "date" not in first["unverified"]
+    assert ex.stats["model_only_dates_dropped"][0]["model"] == MODEL_DATE
+    out = to_summary(agent, lang)
+    assert out["unverified"] == ["time"] and out["proposal"]["date"] == "2026-12-15"  # the user's own "tomorrow", not the model's date
+    assert SPOKEN[lang]["date"] not in out["reply"] and "2026-12-17" not in json.dumps(out["proposal"])
+    assert "date" not in READ_BACK_FIELDS and store.count_confirmed() == 0
 
 
 def test_with_nothing_unverified_the_summary_is_exactly_as_before():
@@ -152,12 +168,12 @@ def test_with_nothing_unverified_the_summary_is_exactly_as_before():
 
 
 def test_the_readback_comes_before_the_notes_and_the_change_acknowledgement():
-    agent, _, _ = make_agent({"table please": {"time": "20:00", "date": "2026-12-17", "party_size": 4}})
+    agent, _, _ = make_agent({"table please": {"time": "20:00", "customer_name": "Meera Shah", "party_size": 4}})
     out = to_summary(agent, "en")
     out = agent.chat("u1", "make it 5 people")
     assert out["stage"] == "awaiting_confirm" and out["reply"].startswith(INTRO["en"])
     assert "Okay, 5 guests. Please confirm" in out["reply"]
-    assert out["unverified"] == ["date", "time"]  # the user said the head count: that one is verified now
+    assert out["unverified"] == ["time", "customer_name"]  # the user said the head count: that one is verified now
     assert "for 5 people" not in out["reply"].split("Okay, ")[0]
 
 
@@ -202,7 +218,7 @@ def test_a_changed_detail_voids_the_summary_and_the_new_one_reads_back_what_is_s
     out = agent.chat("u1", "make it 8:30 pm")
     assert out["stage"] == "awaiting_confirm" and out["proposal"]["time"] == "20:30" and out["booking"] is None
     assert "at 8:00 pm" not in out["reply"] and "at 8:30 pm" not in out["reply"].split("Please confirm")[0]  # the user said this time
-    assert "Thursday 17 December" in out["reply"].split("Please confirm")[0] and out["unverified"] == ["date", "party_size", "customer_name"]
+    assert "for 4 people" in out["reply"].split("Please confirm")[0] and out["unverified"] == ["party_size", "customer_name"]
     assert first["proposal"]["time"] == "20:00" and store.count_confirmed() == 0
     assert agent.chat("u1", "yes")["stage"] == "done"
     assert store.list_bookings()[0]["time"] == "20:30"
@@ -213,7 +229,7 @@ def test_an_unclear_answer_repeats_the_readback_with_the_reconfirm_question():
     to_summary(agent, "en")
     out = agent.chat("u1", "hmm not sure")
     assert out["reply"].startswith(INTRO["en"]) and "Say yes to confirm" in out["reply"] and out["booking"] is None
-    assert set(out["unverified"]) == {"date", "time", "party_size", "customer_name"}
+    assert set(out["unverified"]) == set(READ_BACK_FIELDS)
 
 
 def test_the_user_stating_a_slot_again_clears_it_from_the_set():
@@ -222,7 +238,7 @@ def test_the_user_stating_a_slot_again_clears_it_from_the_set():
     out = agent.chat("u1", "8 pm")  # the same time, now read by the rules
     assert "time" not in out["unverified"] and out["stage"] == "awaiting_confirm"
     out = agent.chat("u1", "4 people")
-    assert out["unverified"] == ["date", "customer_name"]
+    assert out["unverified"] == ["customer_name"]
 
 
 def test_an_edit_in_the_card_is_the_users_own_value():
@@ -239,9 +255,9 @@ def test_the_chat_reply_carries_the_unverified_names_for_the_card():
     ex = GroqExtractor(today, client=ScriptedClient({"table please": MODEL}))
     client = TestClient(create_app(store=store, extractor=ex, today=today))
     j = client.post("/api/agent/chat", json={"session_id": "w1", "text": "table please"}).json()
-    assert j["unverified"] == ["city", "date", "time", "party_size", "customer_name"] and "tool_log" not in j  # the card marks them
+    assert j["unverified"] == ["city", "time", "party_size", "customer_name"] and "tool_log" not in j  # the card marks them
     j = client.post("/api/agent/chat", json={"session_id": "w1", "text": "the second one"}).json()
-    assert j["unverified"] == ["date", "time", "party_size", "customer_name"]  # naming the restaurant settled the city
+    assert j["unverified"] == ["time", "party_size", "customer_name"]  # naming the restaurant settled the city
     rules = TestClient(create_app(store=BookingStore(":memory:"), extractor=RuleExtractor(today), today=today))
     j = rules.post("/api/agent/chat", json={"session_id": "w2", "text": "table for 2 in Pune tomorrow at 8 pm"}).json()
     assert j["unverified"] == []
@@ -253,10 +269,11 @@ def phone_app(script, store):
     return TestClient(create_app(store=store, extractor=ex, today=today, phone=SETTINGS))
 
 
-PHONE_SAYS = {"en": ["English", "Indore", "the second one", "Asha Rao"], "hi": [None, "इंदौर", "दूसरा वाला", "आशा राव"]}
+# the caller gives the date herself ("tomorrow"): the model's date is never used, so the agent asks for it
+PHONE_SAYS = {"en": ["English", "Indore", "the second one", "tomorrow", "Asha Rao"], "hi": [None, "इंदौर", "दूसरा वाला", "कल", "आशा राव"]}
 PHONE_READBACK = {
-    "en": "Please check what I heard: Thursday 17 December at 8:00 pm, for 4 people.",
-    "hi": "कृपया जांच लें कि मैंने सही सुना: गुरुवार 17 दिसंबर रात 8:00 बजे, 4 लोगों के लिए।",
+    "en": "Please check what I heard: at 8:00 pm, for 4 people.",
+    "hi": "कृपया जांच लें कि मैंने सही सुना: रात 8:00 बजे, 4 लोगों के लिए।",
 }
 
 
@@ -264,7 +281,7 @@ PHONE_READBACK = {
 def test_on_a_call_the_readback_is_said_before_the_summary_and_nothing_is_booked_before_the_yes(lang):
     store = BookingStore(":memory:")
     city = PHONE_SAYS[lang][1]
-    client = phone_app({city: {"date": "2026-12-17", "time": "20:00", "party_size": 4}}, store)
+    client = phone_app({city: {"date": MODEL_DATE, "time": "20:00", "party_size": 4}}, store)
     call = Caller(client)
     call.start()
     out = None
@@ -279,12 +296,12 @@ def test_on_a_call_the_readback_is_said_before_the_summary_and_nothing_is_booked
     call.say("yes" if lang == "en" else "हाँ")
     assert store.count_confirmed() == 1
     b = store.list_bookings()[0]
-    assert (b["date"], b["time"], b["party_size"], b["phone"]) == ("2026-12-17", "20:00", 4, "+15550100123")
+    assert (b["date"], b["time"], b["party_size"], b["phone"]) == ("2026-12-15", "20:00", 4, "+15550100123")  # the date is the caller's "tomorrow"
 
 
 def test_on_a_call_a_model_value_in_a_plain_yes_is_ignored():
     store = BookingStore(":memory:")
-    client = phone_app({"Indore": {"date": "2026-12-17", "time": "20:00", "party_size": 4}, "yes": {"customer_name": "John Smith"}}, store)
+    client = phone_app({"Indore": {"date": MODEL_DATE, "time": "20:00", "party_size": 4}, "yes": {"customer_name": "John Smith"}}, store)
     call = Caller(client)
     call.start()
     for t in PHONE_SAYS["en"]:
@@ -330,17 +347,21 @@ def test_a_model_booking_id_alone_never_cancels_without_the_read_back_and_a_yes(
 
 
 def test_the_default_agent_reads_back_a_model_only_city_and_cuisine():
-    """The agent the evals drive picks the restaurant itself (choose_restaurant=False): the city and cuisine then matter."""
-    script = {"book something nice": {"city": "indore", "cuisine": "chinese", "date": "2026-12-17", "time": "20:00", "party_size": 4}}
+    """The agent the evals drive picks the restaurant itself (choose_restaurant=False): the city and cuisine then matter.
+    The model's date is dropped (2026-12-21), so the agent asks for the date and the user's own is not read back."""
+    script = {"book something nice": {"city": "indore", "cuisine": "chinese", "date": MODEL_DATE, "time": "20:00", "party_size": 4}}
     store = BookingStore(":memory:")
     gate = ConfirmationGate()
     agent = BookingAgent(BookingTools(store, gate, today), GroqExtractor(today, client=ScriptedClient(script)), gate, today)
     out = agent.chat("d1", "book something nice")
+    assert out["asking"] == "date" and out["slots"]["date"] is None  # the model's date was not taken
+    out = agent.chat("d1", "tomorrow")
     out = agent.chat("d1", "Asha Rao")
     out = agent.chat("d1", "asha@example.com")
-    assert out["stage"] == "awaiting_confirm" and out["unverified"] == ["city", "cuisine", "date", "time", "party_size"]
+    assert out["stage"] == "awaiting_confirm" and out["unverified"] == ["city", "cuisine", "time", "party_size"]
     head = out["reply"].split(". ")[0]
-    assert head.startswith(INTRO["en"]) and "in Indore" in head and "Chinese food" in head and "Thursday 17 December at 8:00 pm" in head
+    assert head.startswith(INTRO["en"]) and "in Indore" in head and "Chinese food" in head and "at 8:00 pm" in head
+    assert "December" not in head and out["proposal"]["date"] == "2026-12-15"
     assert store.count_confirmed() == 0
     assert agent.chat("d1", "yes")["stage"] == "done"
 

@@ -37,7 +37,9 @@ def test_rules_win_date_time_party_and_disagreement_logged():
 def test_lora_fills_when_rules_find_nothing_and_the_text_supports_it():
     ex = make({"intent": "answer_slot", "slots": {"date": "2026-12-25", "time": "20:00", "party_size": 4}})
     s = ex.extract("the friday after next, eight-ish, a group of four", None)  # the rules read only the 4
-    assert (s.date, s.time, s.party_size) == ("2026-12-25", "20:00", 4)
+    # the time is used (the text supports it); the date is never used (changed 2026-12-21: a model-only date is dropped, the agent asks)
+    assert (s.date, s.time, s.party_size) == (None, "20:00", 4) and s.unverified == []
+    assert ex.stats["model_only_dates_dropped"][0]["model"] == "2026-12-25"
     assert ex.stats["disagreements"] == [] and "ungrounded" not in ex.stats
 
 
@@ -78,13 +80,14 @@ def test_no_date_fill_still_lets_rules_date_win():
 # ---- the same guard on the hybrid merge ---------------------------------------------------------------------------------
 
 
-def test_a_model_only_date_without_a_date_word_is_used_but_unverified_and_counted():
-    # changed 2026-12-21: these three values used to be dropped; now they are used and marked, and the agent reads them back
+def test_a_model_only_date_is_dropped_and_counted_while_time_and_party_size_are_unverified():
+    # changed 2026-12-21: time and head count are used and marked (read back); a model-only date is never used (the agent asks)
     ex = make({"intent": "book", "slots": {"date": "2026-12-20", "time": "20:00", "party_size": 4}})
     s = ex.extract("Book Delhi, my name is Rahul Sharma", None)
-    assert (s.date, s.time, s.party_size) == ("2026-12-20", "20:00", 4)
-    assert s.unverified == ["date", "time", "party_size"]
-    assert ex.stats["unverified"] == {"date": 1, "time": 1, "party_size": 1}
+    assert (s.date, s.time, s.party_size) == (None, "20:00", 4)
+    assert s.unverified == ["time", "party_size"]
+    assert ex.stats["unverified"] == {"time": 1, "party_size": 1}
+    assert ex.stats["model_only_dates_dropped"] == [{"model": "2026-12-20", "text": "Book Delhi, my name is Rahul Sharma"}]
 
 
 @pytest.mark.usefixtures("no_shortcut")

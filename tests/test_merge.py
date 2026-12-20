@@ -37,11 +37,13 @@ def test_an_agreeing_model_is_not_a_disagreement():
 
 
 def test_a_model_value_the_text_supports_is_verified():
+    # (changed 2026-12-21: a date only the model found is never used, even when the text supports it; time and party size still are)
     s, stats = run("the friday after next, eight-ish, a group of four", {"date": "2026-12-25", "time": "20:00", "party_size": 4})
-    assert (s.date, s.time, s.party_size) == ("2026-12-25", "20:00", 4) and s.unverified == [] and stats == {}
-    s, stats = run("hello", {"city": "indore", "date": "2026-12-20"})
-    assert (s.city, s.date) == ("indore", "2026-12-20") and s.unverified == ["city", "date"]
-    assert stats["unverified"] == {"city": 1, "date": 1}
+    assert (s.date, s.time, s.party_size) == (None, "20:00", 4) and s.unverified == []
+    assert list(stats) == ["model_only_dates_dropped"] and stats["model_only_dates_dropped"][0]["model"] == "2026-12-25"
+    s, stats = run("hello", {"city": "indore", "date": "2026-12-20", "time": "20:00"})
+    assert (s.city, s.date, s.time) == ("indore", None, "20:00") and s.unverified == ["city", "time"]
+    assert stats["unverified"] == {"city": 1, "time": 1} and stats["model_only_dates_dropped"][0]["model"] == "2026-12-20"
 
 
 def test_a_value_that_is_not_valid_for_the_slot_is_dropped_not_marked():
@@ -106,7 +108,7 @@ def test_groq_and_the_local_model_use_the_same_merge(monkeypatch):
     monkeypatch.setattr(lora_extractor, "model_cannot_add", lambda *a, **k: False)
     b = HybridExtractor(today).extract(text)
     c = LoraExtractor(today).extract(text)
-    assert a == b == c and a.unverified == ["date", "time", "party_size"]
+    assert a == b == c and a.unverified == ["time", "party_size"] and a.date is None  # (a model-only date is never used: 2026-12-21)
 
 
 def test_a_model_failure_still_falls_back_to_the_rules():

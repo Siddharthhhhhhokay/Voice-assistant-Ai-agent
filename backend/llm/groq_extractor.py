@@ -40,7 +40,7 @@ class GroqExtractor:
         self.today = today
         self.rules = RuleExtractor(today)
         self._client = client
-        self.fill_date = True  # False (the old hybrid_nodatefill eval): a date only the model found is never used
+        self.fill_date = False  # a date only the model found is never used; the agent asks (user decision 2026-12-21)
         self.strict = strict  # evals set this: abort on auth errors instead of silently using the rules
         self.stats = {"llm_used": 0, "fallback": {}}  # fallback reasons are error type names only
 

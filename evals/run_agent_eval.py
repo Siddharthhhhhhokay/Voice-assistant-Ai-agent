@@ -136,9 +136,11 @@ def run_conversation(conv, extractor_factory, today):
 
 
 def git_sha():
+    # ROOT is evals/, so the paths are given from the repo top; before 2026-12-21 they were relative to evals/ and
+    # matched nothing, so every results file written before then says working_tree_dirty_in_backend_or_evals: False regardless.
     try:
         sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-        dirty = bool(subprocess.check_output(["git", "status", "--porcelain", "--", "backend", "evals"], cwd=ROOT, text=True).strip())
+        dirty = bool(subprocess.check_output(["git", "status", "--porcelain", "--", ":(top)backend", ":(top)evals"], cwd=ROOT, text=True).strip())
         return sha, dirty
     except Exception:
         return None, None
