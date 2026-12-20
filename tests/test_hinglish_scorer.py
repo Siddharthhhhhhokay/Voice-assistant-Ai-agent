@@ -134,11 +134,13 @@ def test_versions_from_stored_answers():
     ga = v["groq_alone"]
     assert ga["wrong_by_kind"] == {"spurious": 2, "picked_one_of_options": 1}
     assert ga["by_field"]["date"]["correct"] == 1 and ga["sentences"]["with_at_least_one_wrong"] == 2
-    # with the project's merge an invented date is dropped (the text must support it) and next Friday stays a question;
-    # the merge has no guard on city, so the invented city on t2 stays and is the one wrong value
+    # with the project's merge (backend/llm/merge.py, changed 2026-12-21) an invented date or city is no longer dropped: it is used
+    # and marked unverified (the agent reads it back before booking), so both invented values on t2 count as wrong values here;
+    # next Friday (t3) stays a question
     gr = v["groq_rules"]
-    assert gr["wrong_cells"] == [{"id": "t2", "field": "city", "kind": "spurious", "gold": None, "output": "pune"}]
-    assert gr["by_field"]["date"]["wrong"] == 0 and gr["sentences"]["all_scored_fields_correct"] == 2
+    assert gr["wrong_cells"] == [{"id": "t2", "field": "date", "kind": "spurious", "gold": None, "output": "2026-12-25"},
+                                 {"id": "t2", "field": "city", "kind": "spurious", "gold": None, "output": "pune"}]
+    assert gr["by_field"]["date"]["wrong"] == 1 and gr["sentences"]["all_scored_fields_correct"] == 2
     # lora alone: t1 size 3 is wrong (gold 2), date/time missed; t3 picks 25th: wrong
     la = v["lora_alone"]
     assert la["by_field"]["party_size"]["wrong"] == 1

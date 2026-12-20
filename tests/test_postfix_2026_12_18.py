@@ -542,23 +542,29 @@ def test_an_agreeing_model_is_not_a_disagreement():
 
 @pytest.mark.usefixtures("no_shortcut")
 @pytest.mark.parametrize("text", ["yes", "haan", "नहीं", "tomorrow at 8 pm for 4", "Rahul Sharma", "table in sahil.bombay@example.com", "bombay@example.com"])
-def test_a_model_city_that_is_not_in_the_text_is_dropped_and_counted(text):
+def test_a_model_city_that_is_not_in_the_text_is_used_but_marked_unverified_and_counted(text):
+    # changed 2026-12-21 (modes): it used to be dropped; now the agent reads it back before booking (backend/llm/merge.py)
     ex = hybrid({"intent": "answer_slot", "slots": {"city": "bangalore"}})
-    assert ex.extract(text, None).city is None
-    assert ex.stats["ungrounded"]["city"] == 1
+    s = ex.extract(text, None)
+    assert s.city == "bangalore" and s.unverified == ["city"]
+    assert ex.stats["unverified"]["city"] == 1
 
 
+@pytest.mark.usefixtures("no_shortcut")  # "not in Mumbai" is a short no: the shortcut would skip the model, and this is about the merge
 @pytest.mark.parametrize("text,model", [
     ("Delhi or Mumbai", "delhi"), ("Delhi ya Mumbai", "mumbai"), ("दिल्ली या मुंबई", "delhi"), ("not in Mumbai", "mumbai"),
     ("Mumbai nahi, Delhi", "mumbai"), ("मुंबई नहीं", "mumbai"), ("Bombay or Pune", "pune"),
 ])
-def test_when_the_rules_found_no_city_on_purpose_the_model_cannot_pick_one(text, model):
+def test_when_the_rules_found_no_city_on_purpose_the_model_city_is_only_a_marked_guess(text, model):
+    # changed 2026-12-21: the model used to be barred from picking one; now a pick is used but marked unverified, so the agent
+    # reads it back ("in Delhi") and the user can say no. Where the rules did find a city ("Mumbai nahi, Delhi") they still win.
     base = RuleExtractor(today).extract(text)
     ex = hybrid({"intent": "answer_slot", "slots": {"city": model}})
-    got = ex.extract(text, None).city
-    assert got == base.city  # whatever the rules decided: nothing for "or" and "not", the other city for "X nahi, Y"
-    if base.city is None:
-        assert got is None
+    s = ex.extract(text, None)
+    if base.city is not None:
+        assert s.city == base.city and s.unverified == []
+    else:
+        assert s.city == model and s.unverified == ["city"]
 
 
 @pytest.mark.parametrize("text,city,ok", [
@@ -578,16 +584,18 @@ def test_cuisine_in_text(text, cuisine, model, ok):
     assert cuisine_in_text(text, model) is ok and grounded("cuisine", model, text) is ok
 
 
-def test_the_rules_cuisine_beats_the_models_cuisine_and_an_unsupported_one_is_dropped():
+def test_the_rules_cuisine_beats_the_models_cuisine_and_an_unsupported_one_is_unverified():
     ex = hybrid({"intent": "book", "slots": {"cuisine": "north indian"}})
     assert ex.extract("स्ट्रीट फ़ूड वाली जगह", None).cuisine == "street food"
-    assert ex.stats["disagreements"][0] == {"field": "cuisine", "rules": "street food", "lora": "north indian", "text": "स्ट्रीट फ़ूड वाली जगह"}
-    assert ex.extract("kal 8 baje", None).cuisine is None and ex.stats["ungrounded"] == {"cuisine": 1}
+    assert ex.stats["disagreements"][0] == {"field": "cuisine", "rules": "street food", "model": "north indian", "text": "स्ट्रीट फ़ूड वाली जगह"}
+    later = ex.extract("kal 8 baje", None)  # changed 2026-12-21: an unsupported cuisine is used, marked unverified (was: dropped)
+    assert later.cuisine == "north indian" and later.unverified == ["cuisine"] and ex.stats["unverified"] == {"cuisine": 1}
 
 
-def test_a_model_name_that_is_not_in_the_text_is_still_dropped():
+def test_a_model_name_that_is_not_in_the_text_is_used_but_marked_unverified():
     ex = hybrid({"intent": "answer_slot", "slots": {"customer_name": "John Smith"}})
-    assert ex.extract("Bombay", None).customer_name is None and ex.stats["ungrounded"] == {"customer_name": 1}
+    s = ex.extract("Bombay", None)  # changed 2026-12-21 (was: dropped); the agent reads the name back before booking
+    assert s.customer_name == "John Smith" and s.unverified == ["customer_name"] and ex.stats["unverified"] == {"customer_name": 1}
 
 
 def test_a_bombay_booking_through_the_agent_with_a_model_that_says_bangalore(tools, gate, store):

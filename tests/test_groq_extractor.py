@@ -124,20 +124,26 @@ def groq(**model):
     return GroqExtractor(today, client=FakeClient(json.dumps(model)))
 
 
-def test_a_date_the_user_never_said_is_dropped():
+def test_a_date_the_user_never_said_is_used_but_marked_unverified():
+    # changed 2026-12-21 (modes): it used to be dropped; now it is used and the agent reads it back before booking
     ex = groq(date="2026-12-20")
     s = ex.extract("Book Delhi 8pm 4 people name Rahul Sharma rahul@example.com")
-    assert s.date is None and s.time == "20:00" and s.party_size == 4 and ex.stats["ungrounded"] == {"date": 1}
+    assert s.date == "2026-12-20" and s.unverified == ["date"] and ex.stats["unverified"] == {"date": 1}
+    assert s.time == "20:00" and s.party_size == 4  # what the rules read is verified
 
 
-def test_a_name_the_user_never_typed_is_dropped_on_a_bare_yes():
-    for name in ["John Smith", "Unknown", "Customer", "Anonymous", "John Doe", "Guest"]:
+def test_a_placeholder_name_is_never_used_and_another_name_is_unverified_on_a_bare_yes():
+    for name in ["Unknown", "Customer", "Anonymous", "John Doe", "Guest", "N/A", "Not provided"]:  # not names at all: dropped
         assert groq(customer_name=name).extract("yes").customer_name is None
+    s = groq(customer_name="John Smith").extract("yes")  # changed 2026-12-21: a plausible name is used, marked unverified
+    assert (s.customer_name, s.unverified) == ("John Smith", ["customer_name"])
 
 
 def test_a_name_the_user_typed_is_kept_even_in_another_case():
     assert groq(customer_name="Rahul Sharma").extract("my name is rahul sharma").customer_name == "Rahul Sharma"
-    assert groq(customer_name="Neha").extract("neha@example.com").customer_name is None  # the email is not the name
+    s = groq(customer_name="Neha").extract("neha@example.com")  # the email is not the name: it does not support it
+    assert (s.customer_name, s.unverified) == ("Neha", ["customer_name"])
+    assert groq(customer_name="Rahul Sharma").extract("my name is rahul sharma").unverified == []
 
 
 def test_bad_date_and_time_strings_are_not_kept_so_the_agent_can_ask():
@@ -155,16 +161,21 @@ def test_a_model_cancel_flag_alone_never_cancels():
     assert groq(cancel=True).extract("cancel my booking").cancel is True  # the rules agree
 
 
-def test_the_model_cannot_move_a_booking_id_or_a_party_that_is_not_in_the_text():
+def test_a_booking_id_party_or_time_that_is_not_in_the_text_is_unverified():
     s = groq(booking_id="bk_aaaaaaaaaaaa", party_size=6, time="21:30").extract("hello there")
-    assert (s.booking_id, s.party_size, s.time) == (None, None, None)
+    assert (s.booking_id, s.party_size, s.time) == ("bk_aaaaaaaaaaaa", 6, "21:30")  # changed 2026-12-21 (was: all dropped)
+    assert s.unverified == ["time", "party_size", "booking_id"]
     s = groq(booking_id="bk_0123456789ab").extract("cancel bk_0123456789ab")
-    assert s.booking_id == "bk_0123456789ab"
+    assert (s.booking_id, s.unverified) == ("bk_0123456789ab", [])
+    s = groq(booking_id="bk_12", party_size=0, time="25:00").extract("hello there")  # not valid values at all: dropped
+    assert (s.booking_id, s.party_size, s.time, s.unverified) == (None, None, None, [])
 
 
-def test_a_model_date_that_contradicts_the_weekday_in_the_text_is_dropped():
-    assert groq(date="2026-12-19").extract("the friday after next, 4 log").date is None  # a Saturday
-    assert groq(date="2026-12-25").extract("the friday after next, 4 log").date == "2026-12-25"
+def test_a_model_date_that_contradicts_the_weekday_in_the_text_is_unverified():
+    s = groq(date="2026-12-19").extract("the friday after next, 4 log")  # a Saturday: not supported, so marked (was: dropped)
+    assert (s.date, s.unverified) == ("2026-12-19", ["date"])
+    s = groq(date="2026-12-25").extract("the friday after next, 4 log")
+    assert (s.date, s.unverified) == ("2026-12-25", [])
 
 
 @pytest.mark.parametrize("field,value,text,ok", [
@@ -250,7 +261,11 @@ def test_grounded_when_the_agent_just_asked_for_that_slot(field, value, text, as
 def test_a_number_from_another_slot_or_an_ordinary_word_supports_nothing(model, text):
     s = groq(**model).extract(text)
     r = RuleExtractor(today).extract(text)
-    assert (s.date, s.time, s.party_size) == (r.date, r.time, r.party_size)  # nothing from the model got in
+    for k in ("date", "time", "party_size"):
+        if getattr(s, k) != getattr(r, k):  # changed 2026-12-21: a model value may get in, but only marked unverified
+            assert k in s.unverified and getattr(r, k) is None and getattr(s, k) == model[k]
+        else:
+            assert k not in s.unverified
 
 
 def test_the_rules_value_wins_over_the_model_when_the_rules_found_one():
@@ -261,5 +276,7 @@ def test_the_rules_value_wins_over_the_model_when_the_rules_found_one():
 def test_the_slot_the_agent_asked_for_takes_a_bare_answer():
     ex = groq(time="20:00")
     assert ex.extract("8", asking="time").time == "20:00"
-    assert groq(time="20:00").extract("8", asking="party_size").time is None
+    s = groq(time="20:00").extract("8", asking="party_size")  # the answer was for another slot: used, but unverified
+    assert (s.time, s.unverified) == ("20:00", ["time"])
+    assert groq(time="20:00").extract("8", asking="time").unverified == []
     assert groq(party_size=4).extract("chaar", asking="party_size").party_size == 4

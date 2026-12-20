@@ -223,6 +223,9 @@ class Slots(BaseModel):
     email: Optional[str] = None
     booking_id: Optional[str] = None
     cancel: bool = False
+    # names of the slots above whose value came only from a language model and is not supported by the user's own words
+    # (backend/llm/merge.py). The agent reads them back before anything can be booked.
+    unverified: list[str] = []
 
 
 class SlotEdits(Strict):
