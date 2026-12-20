@@ -41,8 +41,8 @@ def en_conv(i=0):
 # ---------------------------------------------------------------- mode mapping
 
 def test_mode_to_extractor_names():
-    assert modes_eval.MODE_TO_EXTRACTOR == {"rules": "rules", "cloud": "groq", "local": "hybrid_nodatefill"}
-    assert modes_eval.mode_of("groq") == "cloud" and modes_eval.mode_of("hybrid") is None
+    assert modes_eval.MODE_TO_EXTRACTOR == {"rules": "rules", "cloud": "groq", "local": "hybrid"}  # local = as the app builds it
+    assert modes_eval.mode_of("groq") == "cloud" and modes_eval.mode_of("hybrid_nodatefill") is None
 
 
 def test_mode_builds_the_extractor_the_app_uses(monkeypatch):
@@ -65,7 +65,7 @@ def test_mode_builds_the_extractor_the_app_uses(monkeypatch):
     assert made["cloud"] == {"strict": True} and label.startswith("groq")
     f, label = run_agent_eval.make_factory(modes_eval.MODE_TO_EXTRACTOR["local"])
     f(TODAY)
-    assert made["local"] == {"strict": True, "fill_date": False} and "runtime=torch" in label
+    assert made["local"] == {"strict": True, "fill_date": True} and "runtime=torch" in label
 
 
 def test_local_mode_honours_model_runtime(monkeypatch):

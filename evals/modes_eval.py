@@ -5,7 +5,8 @@ Used by evals/run_agent_eval.py (full conversations) and evals/run_messy_input.p
 MODE -> EXTRACTOR (the one the app would use, see the modes contract):
   rules  RuleExtractor                                  always available
   cloud  GroqExtractor(strict=True)                     needs GROQ_API_KEY; uses the free tier only
-  local  HybridExtractor(strict=True, fill_date=False)  the fine-tuned Qwen LoRA; VAIU_MODEL_RUNTIME=mlx|torch
+  local  HybridExtractor(strict=True)                  the fine-tuned Qwen LoRA, as the app builds it (model dates allowed, marked
+                                                      unverified and read back); VAIU_MODEL_RUNTIME=mlx|torch
 
 UNVERIFIED VALUES. When the rules found nothing for a slot and the model supplied a value that the user's text does not
 support, the app USES the value but marks the slot unverified and reads it back in the confirm summary. Reported:
@@ -31,7 +32,7 @@ CALLS_PER_MESSAGE = 1
 
 MODES = ("cloud", "local", "rules")
 # the existing --extractor name that builds the same extractor (so result file names and the CI gate keep working)
-MODE_TO_EXTRACTOR = {"rules": "rules", "cloud": "groq", "local": "hybrid_nodatefill"}
+MODE_TO_EXTRACTOR = {"rules": "rules", "cloud": "groq", "local": "hybrid"}  # local = as backend/llm/modes.py builds it
 EXTRACTOR_TO_MODE = {v: k for k, v in MODE_TO_EXTRACTOR.items()}
 
 
@@ -59,9 +60,9 @@ def extractor_factory(mode: str):
     if mode == "local":
         from backend.llm.lora_extractor import HybridExtractor
         rt = model_runtime()
-        return ((lambda t: HybridExtractor(t, strict=True, fill_date=False)),
-                f"hybrid, no date fill, runtime={rt}: LoRA model fills gaps the rules leave; a date only the model found is dropped "
-                "(the agent asks the user); time and party size fall back to the model when the rules find none")
+        return ((lambda t: HybridExtractor(t, strict=True)),
+                f"local mode as the app builds it, runtime={rt}: rules first, the LoRA model fills gaps; a value the user's words do "
+                "not support is kept as unverified and read back before booking; a model value never replaces one the user gave")
     raise ValueError(f"mode must be one of {', '.join(MODES)}, not {mode!r}")
 
 
