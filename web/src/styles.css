@@ -47,6 +47,9 @@ h1:focus { outline: none; }
 .offline { background: var(--tint); color: var(--ink); text-align: center; padding: 8px 20px; font-size: 0.92rem; border-bottom: 1px solid var(--line); }
 main { flex: 1; min-width: 0; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+.foot-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.mode { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 0.82rem; }
+.mode-name { padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; line-height: 1.6; }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
 @media (min-width: 640px) { .top-link { display: inline-flex; } .assist span { display: inline; } .top { padding-inline: 32px; } .foot { padding-inline: 32px; } }
 
@@ -238,6 +241,10 @@ a.row:hover .row-title { color: var(--accent); }
 .vfield { display: grid; gap: 4px; align-content: start; min-width: 0; padding: 8px 10px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); transition: background 0.5s, border-color 0.5s; }
 .vfield[data-wide] { grid-column: 1 / -1; }
 .vfield label { font-size: 0.84rem; font-weight: 500; color: var(--muted); }
+.vlabel { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.vcheck { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+.vdot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.vfield[data-check] { border-style: dashed; border-color: var(--control); }
 .vfield input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--control); border-radius: 10px; background: var(--bg); }
 .vfield select { height: 44px; width: 100%; background-color: var(--bg); }
 .vfield[data-asking] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }

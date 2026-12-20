@@ -33,7 +33,8 @@ const num = (w) => (/^\d+$/.test(w) ? Number(w) : NUMBERS[w]);
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 const ORDINALS = [["first", "pehla", "पहला", "1st"], ["second", "doosra", "dusra", "दूसरा", "2nd"], ["third", "teesra", "तीसरा", "3rd"], ["fourth", "chautha", "चौथा", "4th"]];
 
-export function createApi({ now = () => Date.now() } = {}) {
+export function createApi({ now = () => Date.now(), mode = { requested: "cloud", active: "cloud", fallback_reason: null } } = {}) {
+  let health = mode; // GET /api/health; `setMode` changes it, `false` makes the endpoint answer 404 like a server that predates it
   const bookings = new Map();
   const sessions = new Map();
   const answers = new Map(); // session_id -> [request_id, reply]: a retry gets the same answer
@@ -85,12 +86,12 @@ export function createApi({ now = () => Date.now() } = {}) {
   const when = (p) => `${p.restaurant}, ${sayDate(p.date)} at ${sayTime(p.time)}, for ${p.party_size}`;
 
   function chat({ session_id, text = "", set }) {
-    const s = sessions.get(session_id) ?? { slots: BLANK(), stage: "collecting", proposal: null };
+    const s = sessions.get(session_id) ?? { slots: BLANK(), stage: "collecting", proposal: null, unverified: new Set() };
     sessions.set(session_id, s);
     const slots = s.slots;
     const restaurant = () => find(slots.restaurant_id);
     const out = (o) => ({ reply: "", stage: s.stage, asking: null, lang: "en", slots: { ...slots }, proposal: null, alternatives: [], date_options: [],
-      booking: null, cancelled_booking_id: null, restaurant: restaurant(), ...o });
+      booking: null, cancelled_booking_id: null, restaurant: restaurant(), unverified: [...s.unverified].filter((k) => slots[k] != null), ...o });
     const low = text.toLowerCase().trim();
 
     if (s.stage === "awaiting_confirm" && !set && ["yes", "haan", "हाँ", "y", "yes.", "yes please", "sure", "ok", "book it"].includes(low)) {
@@ -103,6 +104,7 @@ export function createApi({ now = () => Date.now() } = {}) {
       if (!bookings.has(id)) bookings.set(id, { booking_id: id, status: "confirmed", restaurant: r, date: p.date, time: p.time, party_size: p.party_size, customer_name: p.customer_name, email: p.email });
       const booking = { booking_id: id, date: p.date, time: p.time, party_size: p.party_size };
       Object.assign(slots, BLANK());
+      s.unverified.clear();
       s.stage = "done"; s.proposal = null;
       return out({ stage: "done", booking, restaurant: null, reply: `Done. Your booking is confirmed: ${when(p)}. Your booking ID is ${id}.` });
     }
@@ -125,7 +127,11 @@ export function createApi({ now = () => Date.now() } = {}) {
         } else if (v != null || k === "cuisine") slots[k] = v;
       }
     }
+    for (const k of Object.keys(set ?? {})) if (set[k] !== was[k]) s.unverified.delete(k); // a detail the person sets by hand is theirs
+    const read0 = { ...slots };
     if (text && !set) read(low, text, slots, was, s);
+    // like the real backend, a detail the rules could not read from the words is used but unverified; the mock marks what "maybe" fills in
+    for (const k of ["date", "time", "party_size", "customer_name"]) if (slots[k] !== read0[k]) s.unverified[/\bmaybe\b/.test(low) ? "add" : "delete"](k);
     if (slots.restaurant_id && find(slots.restaurant_id).city !== slots.city) slots.restaurant_id = null; // a different city clears the restaurant
     if (hadProposal && JSON.stringify(was) !== JSON.stringify(slots)) s.proposal = null;
 
@@ -197,6 +203,7 @@ export function createApi({ now = () => Date.now() } = {}) {
     const bad = ["date", "time"].find((k) => q(k) && !(k === "date" ? /^\d{4}-\d{2}-\d{2}$/ : /^\d{2}:\d{2}$/).test(q(k)));
     if (method === "GET" && bad) return err(400, `${bad} is not valid`);
 
+    if (method === "GET" && path === "/api/health") return health ? ok({ status: "ok", mode: health, phone: false }) : err(404, "not found");
     if (method === "GET" && path === "/api/cities") {
       const n = {};
       for (const r of RESTAURANTS) n[r.city] = (n[r.city] ?? 0) + 1;
@@ -236,6 +243,8 @@ export function createApi({ now = () => Date.now() } = {}) {
 
   return {
     handle,
+    /** How GET /api/health reports the mode (`{ requested, active, fallback_reason }`), or `false` for a server without that endpoint. */
+    setMode: (m) => { health = m; },
     /** Make a slot full or free whatever the booked count says (used by tests and demos). */
     pin: (slug, date, time, state) => pins.set(`${slug}|${date}|${time}`, state),
     bookings,
