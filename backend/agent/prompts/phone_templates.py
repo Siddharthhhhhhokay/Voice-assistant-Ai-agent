@@ -30,6 +30,8 @@ PHONE = {
         "again_email": "Sorry, I didn't catch that.",
         "chg_email": "number {email}",
         "cancel_need_email": "Which booking should I cancel?",
+        # the read-back of what only a language model heard: the same wording as the web, said before the summary
+        "rb_intro": "Please check what I heard: {heard}.",
     },
     "hi": {
         "greeting": "वाइयू रेस्टोरेंट बुकिंग में आपका स्वागत है। मैं आपके लिए टेबल बुक कर सकता हूँ। बुकिंग रद्द करने के लिए बस रद्द कहें।",
@@ -47,6 +49,7 @@ PHONE = {
         "again_email": "माफ़ करें, मुझे समझ नहीं आया।",
         "chg_email": "नंबर {email}",
         "cancel_need_email": "किस बुकिंग को रद्द करना है?",
+        "rb_intro": "कृपया जांच लें कि मैंने सही सुना: {heard}।",
     },
 }
 

@@ -4,7 +4,7 @@ Run (instead of the Node server, same port the client proxies to):
     .venv/bin/uvicorn backend.api.app:create_app --factory --port 4000
 
 Customer-facing routes (the web app): GET /api/cities, GET /api/restaurants, GET /api/restaurants/{slug},
-POST /api/bookings/lookup, PATCH /api/bookings/{id}/cancel and POST /api/agent/chat. GET /api/bookings is staff only.
+POST /api/bookings/lookup, PATCH /api/bookings/{id}/cancel and POST /api/agent/chat. GET /api/bookings is staff only. GET /api/health says it is up and which mode reads the messages.
 
 Logging: method, path and status only. Request bodies, emails and exception
 details are never logged or returned.
@@ -25,7 +25,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.agent.confirm import ConfirmationGate
 from backend.agent.graph import BookingAgent
-from backend.agent.nlu import RuleExtractor
 from backend.agent.schemas import SlotEdits, TIME_RE, looks_like_a_name
 from backend.agent.tools import BookingTools
 from backend.booking import browse
@@ -33,6 +32,7 @@ from backend.booking.idempotency import idempotency_key, proposal_hash
 from backend.booking.limits import CLIENT, RateLimiter
 from backend.booking.seed import DEFAULT_RESTAURANT_ID
 from backend.booking.store import BookingStore
+from backend.llm import modes
 from backend.phone import install as install_phone
 from backend.phone.settings import PhoneSettings
 
@@ -118,56 +118,6 @@ def _error(message, status=400, **extra):
     return JSONResponse({"error": message, **extra}, status_code=status)
 
 
-EXTRACTORS = ("rules", "groq", "hybrid_nodatefill")
-
-
-def pick_extractor(choice: str, today):
-    """How the app reads messages, from VAIU_EXTRACTOR.
-      (unset)            Groq + rules when GROQ_API_KEY is set, else rules (the default, as before)
-      rules              rules only
-      groq               Groq + rules; needs GROQ_API_KEY
-      hybrid_nodatefill  the fine-tuned Qwen2.5-1.5B + rules, as scored in evals/results; needs requirements-model.txt and the
-                         adapter in finetune/adapter/ (release model-lora-qwen2.5-1.5b-v1). The model is loaded here, at start-up.
-    A choice that cannot be honoured stops the start with a message, so the app never silently runs something else."""
-    choice = (choice or "").strip().lower()
-    if not choice:
-        choice = "groq" if os.environ.get("GROQ_API_KEY") else "rules"
-    if choice not in EXTRACTORS:
-        raise ValueError(f"VAIU_EXTRACTOR must be one of {', '.join(EXTRACTORS)} (or unset), not {choice!r}")
-    if choice == "rules":
-        ex = RuleExtractor(today)
-    elif choice == "groq":
-        if not os.environ.get("GROQ_API_KEY"):
-            raise RuntimeError("VAIU_EXTRACTOR=groq needs GROQ_API_KEY")
-        from backend.llm.groq_extractor import GroqExtractor
-        ex = GroqExtractor(today)
-    else:
-        from backend.llm.lora_extractor import runtime
-        if runtime() == "mlx":
-            from finetune.fast_runtime import DEFAULT_DIR
-            path = os.environ.get("VAIU_FAST_MODEL") or DEFAULT_DIR
-            try:
-                import mlx_lm  # noqa: F401
-            except ImportError as e:
-                raise RuntimeError("VAIU_MODEL_RUNTIME=mlx needs mlx-lm (Apple Silicon): pip install mlx-lm") from e
-            if not os.path.isdir(path):
-                raise RuntimeError(f"VAIU_MODEL_RUNTIME=mlx needs the 8-bit model in {path}: python -m finetune.fast_runtime build")
-        else:
-            from finetune.qwen_lora import ADAPTER
-            if not os.path.isfile(os.path.join(ADAPTER, "adapter_model.safetensors")):
-                raise RuntimeError(f"VAIU_EXTRACTOR={choice} needs the fine-tuned adapter in {ADAPTER}: unzip the release "
-                                   "model-lora-qwen2.5-1.5b-v1 there")
-            try:
-                import peft, torch, transformers  # noqa: F401
-            except ImportError as e:
-                raise RuntimeError(f"VAIU_EXTRACTOR={choice} needs the model libraries: pip install -r requirements-model.txt") from e
-        from backend.llm.lora_extractor import HybridExtractor, _model
-        ex = HybridExtractor(today, fill_date=False)
-        _model()  # load the 3 GB model now, not on the first customer's message
-    log.info("message reader: %s", choice)
-    return ex
-
-
 def create_app(store: Optional[BookingStore] = None, extractor=None,
                today: Optional[Callable[[], _date]] = None, now: Optional[Callable[[], datetime]] = None,
                limiter: Optional[RateLimiter] = None, phone: Optional[PhoneSettings] = None) -> FastAPI:
@@ -180,12 +130,15 @@ def create_app(store: Optional[BookingStore] = None, extractor=None,
     today = today or (lambda: now().date())
     limiter = limiter or RateLimiter()
     tools = BookingTools(store, gate, today, clock=now, limiter=limiter)
-    if extractor is None:
-        extractor = pick_extractor(os.environ.get("VAIU_EXTRACTOR", ""), today)
+    if extractor is None:  # VAIU_MODE (cloud, local, rules); a mode that cannot start falls back to the rules, see backend/llm/modes.py
+        extractor, mode = modes.pick(os.environ.get("VAIU_MODE", ""), os.environ.get("VAIU_EXTRACTOR", ""), today)
+    else:
+        mode = modes.describe(extractor)
     agent = BookingAgent(tools, extractor, gate, today, choose_restaurant=True)
     replay = ReplayCache()
     app = FastAPI(title="VAIU backend", docs_url=None, redoc_url=None)
     app.state.store, app.state.tools, app.state.agent, app.state.gate = store, tools, agent, gate
+    app.state.mode = mode
 
     @app.middleware("http")
     async def access_log(request: Request, call_next):
@@ -205,6 +158,11 @@ def create_app(store: Optional[BookingStore] = None, extractor=None,
     phone = phone or PhoneSettings.from_env()
     if phone:  # /twilio/voice and /twilio/status share this store, tools, confirm gate and extractor
         install_phone(app, phone, tools, extractor, gate, today)
+
+    @app.get("/api/health")
+    def health():
+        """Is it up, how it reads messages (requested, active, and why they differ) and whether phone calls are on. No secrets, no paths."""
+        return {"status": "ok", "mode": mode, "phone": bool(phone)}
 
     # ---- agent ----
     @app.post("/api/agent/chat")
@@ -226,7 +184,11 @@ def create_app(store: Optional[BookingStore] = None, extractor=None,
             return JSONResponse({"parsed": None, "error": "Failed to parse input"}, status_code=500)
         parsed = {"customerName": s.customer_name, "numberOfGuests": s.party_size, "bookingDate": s.date,
                   "bookingTime": s.time, "cuisinePreference": s.cuisine, "city": s.city}
-        return {"parsed": {k: v for k, v in parsed.items() if v is not None}}
+        unsure = {"customerName": "customer_name", "numberOfGuests": "party_size", "bookingDate": "date", "bookingTime": "time",
+                  "cuisinePreference": "cuisine", "city": "city"}
+        # a value only a model gave and the user's words do not support is not put into the form: the form's Send button is a
+        # confirmation, and nothing there would read it back. (The chat agent reads such values back before it books.)
+        return {"parsed": {k: v for k, v in parsed.items() if v is not None and unsure[k] not in s.unverified}}
 
     # ---- cities and restaurants ----
     def _query_problem(date=None, time=None, guests=None):

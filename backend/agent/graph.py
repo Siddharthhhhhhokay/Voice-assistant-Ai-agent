@@ -23,6 +23,11 @@ to chat() and which the agent never asks for: there is no email slot, the summar
 looked up by booking id plus that same number, and the replies come from the phone templates (nothing to type or tap).
 The web path (phone=False) is unchanged.
 
+Unverified values: when a language model (cloud or local mode) fills a slot the rules could not read and the user's words do not
+support it, the value is used but its slot name is kept in state["unverified"] until the user states that slot again and the rules
+read it, or changes it. The summary then starts with a read-back of each such value ("Please check what I heard: ..."). The
+confirm gate, the proposal hash and the idempotent booking are not touched by this: a yes to that summary is the confirmation.
+
 `book` is reachable only through the `confirm` node's yes edge, and the book
 tool independently refuses without a confirmation for the same proposal.
 """
@@ -39,7 +44,7 @@ from backend.agent.nlu import keep_language
 from backend.agent.nlu_who import split_email
 from backend.agent.nlu_when import number_kind, number_reading, resolve_option
 from backend.agent.prompts.phone_templates import say_phone, spell
-from backend.agent.prompts.templates import ack_change, guests, say as _say, spoken_date
+from backend.agent.prompts.templates import ack_change, guests, readback, say as _say, spoken_date
 from backend.agent.tools import BookingTools
 from backend.booking import browse
 from backend.booking.seed import SLOT_GRID
@@ -50,6 +55,7 @@ REQUIRED_CHOOSING = ["city", "restaurant_id", "date", "time", "party_size", "cus
 SLOT_KEYS = ["city", "restaurant_id", "cuisine", "date", "time", "party_size", "customer_name", "email"]
 PROPOSAL_SLOTS = SLOT_KEYS
 DETAIL_SLOTS = ("city", "date", "time", "party_size", "cuisine", "restaurant_id")  # what a new booking request says
+READ_BACK_ORDER = ("city", "cuisine", "date", "time", "party_size", "customer_name")
 MAX_BOOK_ATTEMPTS = 3
 MAX_CANCEL_MISSES = 2
 BOOKING_ID = re.compile(r"\bbk_[0-9a-f]{12}\b", re.I)
@@ -85,10 +91,33 @@ class AgentState(TypedDict, total=False):
     tool_log: list  # (tool name, ok, error code), no argument values
     change_note: Optional[str]  # "Okay, 5 guests.": what the user just changed at the summary, said before the new summary
     number_choice: Optional[dict]  # {"n", "time"}: the user said a bare number at the summary and was asked "guests or that time?"
+    unverified: list  # slot names whose value only a language model gave and the user's own words do not support (read back in the summary)
 
 
 def _log(state, name, res):
     return state.get("tool_log", []) + [(name, res.ok, res.error.code if res.error else None)]
+
+
+def track(previous, extracted: dict) -> list:
+    """The unverified slot names after a turn: a slot the user states this turn leaves the set when the rules (or the user's own
+    edit) gave it, and joins it when only a model did. Slots not mentioned this turn keep their state."""
+    flagged, out = set(extracted.get("unverified") or []), set(previous or [])
+    for k in SLOT_KEYS:
+        if extracted.get(k) is not None:
+            out.add(k) if k in flagged else out.discard(k)
+    return sorted(out)
+
+
+def plain_answer(text: str) -> bool:
+    """A bare yes, or a short no with no number in it: it carries no detail for the booking."""
+    verdict = classify(text)
+    return verdict == "yes" or (verdict == "no" and len(text.split()) <= 3 and not re.search(r"\d", text))
+
+
+def heard_unverified(unverified, slots: dict) -> list:
+    """The slots to read back: unverified, still set, and part of what is being booked (a cuisine does not matter once the user has
+    chosen the restaurant). In the order the summary reads them."""
+    return [k for k in READ_BACK_ORDER if k in (unverified or []) and slots.get(k) and not (k == "cuisine" and slots.get("restaurant_id"))]
 
 
 def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: Callable[[], _date] = _date.today,
@@ -151,7 +180,11 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
             return {"same": True}
         new = {**slots, key: reading[1]}
         return {"slots": new, "stage": "collecting", "proposal": None, "confirmed": False, "number_choice": None, "misses": 0,
-                "change_note": note_for(lang, slots, new)}
+                "change_note": note_for(lang, slots, new), "unverified": without(state, key)}
+
+    def without(state, *keys):
+        """The unverified slots of this conversation, minus the ones the user has just settled."""
+        return [k for k in state.get("unverified") or [] if k not in keys]
 
     def route(state):
         # a fresh turn: nothing is confirmed yet
@@ -189,15 +222,22 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
             return dict(state["updates"])
         text = BOOKING_ID.sub(lambda m: m.group(0).lower(), state["user_text"])  # a spoken or typed id may be in capitals
         out = extractor.extract(text, asking=None if asking in ("restaurant", "cancel_confirm") else asking).model_dump()
+        if plain_answer(text):
+            # a bare "yes" or short "no" says no detail, in any node (the summary, the cancel read-back, a question): whatever a
+            # model added to it is not the user's. Values the rules read stay.
+            flagged = set(out.get("unverified") or [])
+            out = {k: (None if k in flagged else v) for k, v in out.items()}
+            out["unverified"] = []
         if phone:
             out["email"] = None  # an email heard on a call is not used: the contact is the caller's number
         r = named_restaurant(state, text, out, asking)
         if r:
-            out["restaurant_id"], out["city"] = r["id"], r["city"]
+            out["restaurant_id"], out["city"] = r["id"], r["city"]  # named by the user: the city is not a model's guess
+            out["unverified"] = [k for k in out.get("unverified") or [] if k != "city"]
         options = state.get("time_options") or []
         if asking == "time" and out.get("time") is None and options:
             i = pick_index(text, len(options), digits=False)
-            out["time"] = options[i] if i is not None else None
+            out["time"] = options[i] if i is not None else None  # picked from the times offered: not a model's guess
         return out
 
     def merge(slots, extracted):
@@ -267,6 +307,7 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
             update["cancel_misses"] = 0
         refused = merge(slots, extracted)
         options = extracted.get("date_options")
+        picked = None
         if extracted.get("date") is None:
             if options:
                 slots.pop("date", None)
@@ -280,7 +321,10 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
         if extracted.get("restaurant_id") and not slots.get("time") and state.get("offer_time"):
             slots["time"] = state["offer_time"]  # the user took another restaurant for the time that was full
         misses = state.get("misses", 0) + 1 if state.get("asking") and slots == state["slots"] else 0
-        update.update(slots=slots, date_options=options, misses=misses, refused_city=refused)
+        unverified = track(state.get("unverified"), extracted)
+        if picked:
+            unverified = [k for k in unverified if k != "date"]  # the user chose it from the two days offered
+        update.update(slots=slots, date_options=options, misses=misses, refused_city=refused, unverified=unverified)
         if cancelling:
             update["stage"] = "cancelling"
             if bid:
@@ -299,7 +343,8 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
                 kind = number_kind(text)
                 if kind:
                     new = {**old, "party_size": pending["n"]} if kind == "party" else {**old, "time": pending["time"]}
-                    return {"slots": new, "number_choice": None, "misses": 0, "change_note": note_for(lang, old, new)}
+                    return {"slots": new, "number_choice": None, "misses": 0, "change_note": note_for(lang, old, new),
+                            "unverified": without(state, "party_size" if kind == "party" else "time")}
                 turn = bare_number_turn(state, old, pending.get("restaurant_id"))
                 if turn and not turn.get("same"):
                     return turn
@@ -447,6 +492,9 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
                     summary = say(lang, "no_cuisine", cuisine=dropped_cuisine, city=r["city"]) + " " + summary
                 if state.get("change_note"):
                     summary = state["change_note"] + " " + summary  # what the user just changed, before the new summary
+                heard = heard_unverified(state.get("unverified"), slots)
+                if heard:  # values only a model gave: said first, so the user's yes to this summary covers them
+                    summary = readback(lang, slots, heard, say) + " " + summary
                 return out(summary, None, "awaiting_confirm", proposal=proposal)
             if first_alternatives is None:
                 first_alternatives = res.data["alternative_times"]
@@ -496,6 +544,7 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
         lang, p = state["lang"], state["proposal"]
         # 1) did the user change a detail? Then the old proposal is void.
         extracted = read(state, None)
+        unverified = track(state.get("unverified"), extracted)
         slots = dict(state["slots"])
         refused = merge(slots, extracted)
         changed = slots != state["slots"] or bool(refused)
@@ -508,7 +557,8 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
         if changed:  # a leading "no" with a change in it ("no, make it 5 people") is a change, not a decline
             note = "" if state.get("updates") else note_for(lang, state["slots"], slots)
             return {"slots": slots, "date_options": options, "misses": 0, "stage": "collecting", "proposal": None,
-                    "confirmed": False, "refused_city": refused, "change_note": note, "number_choice": None}
+                    "confirmed": False, "refused_city": refused, "change_note": note, "number_choice": None,
+                    "unverified": unverified}
         verdict = classify(state["user_text"])
         if verdict == "yes":
             return {"confirmed": True}
@@ -520,9 +570,11 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
                 verdict = "unclear"  # it names what is already there
         if verdict == "no":
             return {"confirmed": False, "stage": "collecting", "proposal": None, "reply": say(lang, "declined")}
-        return {"confirmed": False,
-                "reply": say(lang, "reconfirm", restaurant=p["restaurant"], date=p["date"], time=p["time"],
-                             party_size=p["party_size"])}
+        reply = say(lang, "reconfirm", restaurant=p["restaurant"], date=p["date"], time=p["time"], party_size=p["party_size"])
+        heard = heard_unverified(unverified, slots)
+        if heard:
+            reply = readback(lang, slots, heard, say) + " " + reply  # the read-back said again: the yes is for it too
+        return {"confirmed": False, "reply": reply, "unverified": unverified}
 
     def after_confirm(state):
         if state.get("confirmed") is True:
@@ -557,7 +609,7 @@ def build_graph(tools: BookingTools, extractor, gate: ConfirmationGate, today: C
             return {"reply": say(lang, "booked", booking_id=d["booking_id"], restaurant=p["restaurant"],
                                  date=d["date"], time=d["time"], party_size=d["party_size"]),
                     "stage": "done", "booking": d, "proposal": None, "slots": {}, "asking": None,
-                    "confirmation_id": cid, "tool_log": log}
+                    "confirmation_id": cid, "tool_log": log, "unverified": []}
         slots = dict(state["slots"])
         if res.error.code in ("slot_full", "day_full"):  # someone took the slot while we were talking
             slots.pop("time", None)
@@ -631,4 +683,5 @@ class BookingAgent:
                 "restaurants": self._restaurants(out.get("offered") or [], slots),
                 "alternatives": out.get("alternatives") or [],
                 "cancelled_booking_id": out.get("cancelled_booking_id"),
+                "unverified": heard_unverified(out.get("unverified"), slots),
                 "date_options": (out.get("date_options") or []) if out.get("asking") == "date" else []}

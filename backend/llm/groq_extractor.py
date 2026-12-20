@@ -1,7 +1,10 @@
 """Groq-backed slot extractor (free tier). Falls back to the rule extractor on any failure.
 
+The rules read each message first and the model fills the gaps; both are combined by backend/llm/merge.py.
+A rate-limit or quota error is never retried outside strict (eval) mode: that turn is read by the rules, so a live app stays in the free limit.
+
 The API key is read from the GROQ_API_KEY environment variable. It is never logged.
-Only the model's JSON output is parsed, then validated with the Slots schema.
+Only the model's JSON output is parsed; each value is checked by merge() before it is used.
 """
 import json
 import os
@@ -9,10 +12,9 @@ import re
 from datetime import date
 from typing import Optional
 
-from backend.agent.nlu import MAX_TEXT, RuleExtractor, extract_email
-from backend.agent.nlu_who import plausible_name
+from backend.agent.nlu import MAX_TEXT, RuleExtractor
 from backend.agent.schemas import Slots
-from backend.llm.grounding import grounded
+from backend.llm.merge import merge
 
 # llama-3.3-70b-versatile is no longer offered on Groq (checked 2026-12-14). Free-tier model, override with GROQ_MODEL.
 MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
@@ -24,9 +26,6 @@ city (lowercase), cuisine (lowercase), date (YYYY-MM-DD, resolve words like tomo
 time (HH:MM, 24-hour), party_size (integer), customer_name, email, booking_id (like bk_ followed by 12 hex chars),
 cancel (true only if the user wants to cancel a booking).
 The agent last asked about: {asking}."""
-
-
-GROUNDED = ("date", "time", "party_size", "customer_name", "booking_id")  # model values the user's text must support
 
 
 class DailyLimitReached(Exception):
@@ -41,6 +40,7 @@ class GroqExtractor:
         self.today = today
         self.rules = RuleExtractor(today)
         self._client = client
+        self.fill_date = True  # False (the old hybrid_nodatefill eval): a date only the model found is never used
         self.strict = strict  # evals set this: abort on auth errors instead of silently using the rules
         self.stats = {"llm_used": 0, "fallback": {}}  # fallback reasons are error type names only
 
@@ -48,7 +48,8 @@ class GroqExtractor:
         if self._client is None:
             from groq import Groq
 
-            self._client = Groq(api_key=os.environ["GROQ_API_KEY"])
+            # no hidden SDK retries: a 429 is not sent again, so a live app stays inside the free limit (this turn uses the rules)
+            self._client = Groq(api_key=os.environ["GROQ_API_KEY"], max_retries=0, timeout=15)
         return self._client
 
     def _complete(self, system: str, user: str) -> str:
@@ -72,19 +73,17 @@ class GroqExtractor:
         )
         return resp.choices[0].message.content or ""
 
-    def note_dropped(self, field: str) -> None:
-        """Count a model value the user's text did not support (only when it happens, so a clean run has no extra key)."""
-        dropped = self.stats.setdefault("ungrounded", {})
-        dropped[field] = dropped.get(field, 0) + 1
-
     def extract(self, text: str, asking: Optional[str] = None) -> Slots:
+        """The rules read the message first; the model fills what they could not. The merge is backend/llm/merge.py: the rules
+        win, a model value the user's words do not support is used but marked in Slots.unverified (the agent reads it back)."""
         text = (text or "")[:MAX_TEXT]
         base = self.rules.extract(text, asking)
         try:
             system = PROMPT.format(today=self.today().isoformat(), asking=asking or "nothing")
             raw = re.sub(r"```(?:json)?", "", self._complete(system, text)).strip()
             data = json.loads(raw)
-            llm = Slots.model_validate({k: v for k, v in data.items() if v is not None})
+            if not isinstance(data, dict):
+                raise ValueError("not an object")
         except Exception as e:  # any failure: use the rules, never crash a turn (but count it)
             name = type(e).__name__
             if self.strict and name in self.FATAL:
@@ -92,20 +91,4 @@ class GroqExtractor:
             self.stats["fallback"][name] = self.stats["fallback"].get(name, 0) + 1
             return base
         self.stats["llm_used"] += 1
-        merged = base.model_dump()
-        base_values = dict(merged)
-        for k, v in llm.model_dump().items():
-            if v in (None, False) or k in ("email", "date_options", "cancel"):
-                continue  # email and cancel come from the rules: a model flag alone never cancels
-            if k == "customer_name" and not plausible_name(v):
-                continue  # "Yes" or "Haan Kar Do" is never a name, whatever the model says
-            if k == "date" and base.date_options:
-                continue  # "next Friday" is ambiguous: let the agent ask instead of taking the model's guess
-            if k in ("date", "time", "party_size") and base_values.get(k) is not None:
-                continue  # the rules found it: the model only fills what the rules could not read
-            if k in GROUNDED and not grounded(k, v, text, self.today(), asking):
-                self.note_dropped(k)  # the user never said it: drop it, so the agent asks
-                continue
-            merged[k] = v
-        merged["email"] = extract_email(text) or merged.get("email")
-        return Slots.model_validate(merged)
+        return merge(base, data, text, self.today(), asking, self.stats, fill_date=self.fill_date)

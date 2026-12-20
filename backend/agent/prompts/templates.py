@@ -61,6 +61,15 @@ T = {
         "cancel_not_found": "I couldn't find a booking with that ID and email.",
         "cancel_limit": "That's too many tries for now. Please wait a while and try again.",
         "error": "Sorry, something went wrong. Nothing was booked. Please try again.",
+        # read-back of values only a language model heard (see readback() below); said first in the summary
+        "rb_intro": "Please check what I heard: {heard}.",
+        "rb_city": "in {city}",
+        "rb_cuisine": "{cuisine} food",
+        "rb_date": "{date}",
+        "rb_time": "at {time}",
+        "rb_party_size": "for {n} people",
+        "rb_party_size_one": "for 1 person",
+        "rb_customer_name": "under the name {name}",
     },
     "hi": {
         "again_city": "माफ़ करें, शहर समझ नहीं आया। मैं इन शहरों में बुक कर सकता हूँ: {cities}।",
@@ -116,6 +125,14 @@ T = {
         "cancel_not_found": "इस ID और ईमेल से कोई बुकिंग नहीं मिली।",
         "cancel_limit": "अभी बहुत कोशिशें हो चुकी हैं। कृपया कुछ देर बाद दोबारा कोशिश करें।",
         "error": "माफ़ करें, कुछ गड़बड़ हो गई। कोई बुकिंग नहीं हुई। कृपया दोबारा कोशिश करें।",
+        "rb_intro": "कृपया जांच लें कि मैंने सही सुना: {heard}।",
+        "rb_city": "{city} में",
+        "rb_cuisine": "{cuisine} खाना",
+        "rb_date": "{date}",
+        "rb_time": "{time}",
+        "rb_party_size": "{n} लोगों के लिए",
+        "rb_party_size_one": "1 व्यक्ति के लिए",
+        "rb_customer_name": "नाम {name}",
     },
 }
 
@@ -207,6 +224,31 @@ def _spoken(lang: str, key: str, value) -> str:
 
 def say(lang: str, key: str, **kw) -> str:
     return render(T, lang, key, kw)
+
+
+def readback(lang: str, slots: dict, fields, say_fn=None) -> str:
+    """"Please check what I heard: Tuesday 15 December at 8:00 pm, for 4 people." / "कृपया जांच लें कि मैंने सही सुना: ...।"
+    for the slots in `fields` (city, cuisine, date, time, party_size, customer_name; only the ones with a value are said).
+    `say_fn` is say or the phone say. Only English and Hindi have these lines; any other language is read back in English."""
+    say_fn = say_fn or say
+    lang = lang if lang in ("en", "hi") else "en"
+    parts = []
+    for k in ("city", "cuisine", "date", "time", "party_size", "customer_name"):
+        v = slots.get(k)
+        if k not in fields or v in (None, ""):
+            continue
+        if k == "party_size":
+            parts.append((k, say_fn(lang, "rb_party_size_one" if v == 1 else "rb_party_size", n=v)))
+        elif k == "customer_name":
+            parts.append((k, say_fn(lang, "rb_customer_name", name=v)))
+        else:
+            parts.append((k, say_fn(lang, "rb_" + k, **{k: v})))
+    heard = ""
+    for i, (k, text) in enumerate(parts):
+        if i:
+            heard += " " if (k == "time" and parts[i - 1][0] == "date") else ", "  # "15 December at 8:00 pm, for 4 people"
+        heard += text
+    return say_fn(lang, "rb_intro", heard=heard)
 
 
 def render(table: dict, lang: str, key: str, kw: dict) -> str:
