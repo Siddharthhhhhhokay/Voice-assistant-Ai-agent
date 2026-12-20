@@ -105,21 +105,21 @@ On the held-out tests the hybrid tied the rules on the blind set and made one mo
 
 Both model modes work the same way, so they can be compared:
 - **The rules win.** A model value is used only where the rules found nothing, and it never replaces something the user already said.
-- **Unsure values are read back, not dropped.** When the user's words do not clearly support a model value, it is kept, marked unverified, and read out first in the summary ("Please check what I heard: ..."). The web form marks those fields "Check this".
+- **The model never supplies a date.** If the user gave no clear date ("sometime next week"), the agent asks for one instead of letting the model guess.
+- **Other unsure values are read back, not dropped.** When the user's words do not clearly support a model value (a time, party size, name or city), it is kept, marked unverified, and read out first in the summary ("Please check what I heard: ..."). The web form marks those fields "Check this".
 - **Nothing books without a yes** to that summary, exactly as before. Email and cancelling come only from the rules.
 - **A mode that cannot start** (no key, no model files) falls back to the rules and says so in `GET /api/health` and the footer badge. It never crashes a request or a phone call.
 
-Measured on 2026-12-21 (simulated users, English and Hindi conversations; the simulated user always says yes without checking the read-back, so a wrong read-back value becomes a wrong booking here, which a real caller could catch):
+Measured with simulated users on English and Hindi conversations. The simulated user always says yes without checking the read-back, so a wrong value that is read back still becomes a wrong booking here; a real caller could catch it.
 
-| Mode | Conversations | Booked correctly | Wrong bookings | of them read back first | Unverified values (correct) |
+| Mode | Conversations | Booked correctly | Wrong bookings | Unverified values (correct) | Source |
 |---|---|---|---|---|---|
-| rules | 68 | 68 | 0 | - | 0 |
-| local (fine-tuned Qwen, MLX) | 68 | 63 | 5 | 5 | 7 (2) |
-| cloud (Groq gpt-oss-20b) | 13, stopped at the free daily limit | 13 | 0 | - | 0 (0) |
-| local, the same 13 | 13 | 12 | 1 | 1 | |
+| rules | 68 | 68 | 0 | 0 | CI gate |
+| local (fine-tuned Qwen, MLX) | 68 | 68 | 0 | 0 | [`nodates`](evals/results/agent_eval_hybrid_mlx_nodates_2026-12-20.json) |
+| cloud (Groq gpt-oss-20b) | 13, stopped at the free daily limit | 13 | 0 | 0 | [`free16`](evals/results/agent_eval_groq_free16_2026-12-20.json) |
 
-All 5 local wrong bookings are dates the model filled in when the user gave none ("sometime next week"): each was read back as unverified before the yes. Groq is only run within the free tier; the run stops cleanly at the limit.
-Sources: [`local`](evals/results/agent_eval_hybrid_mlx_2026-12-20.json), [`cloud`](evals/results/agent_eval_groq_free16_2026-12-20.json). The messy-input set is not run yet: the runner (`evals/run_messy_input.py`) waits for `vaiu-plan/messy-input-test/sample_cases.jsonl`.
+Before the date rule, local mode booked 63 of 68 correctly: all 5 wrong bookings were dates the model filled in when the user gave none, each read back as unverified before the simulated yes ([`earlier run`](evals/results/agent_eval_hybrid_mlx_2026-12-20.json)). The cloud run is from before the date rule too, but Groq filled no unverified values in it, so the rule would not change it; it is rerun when the free quota resets. Groq is only run within the free tier, and the run stops cleanly at the limit.
+The messy-input set is not run yet: the runner (`evals/run_messy_input.py`) waits for `vaiu-plan/messy-input-test/sample_cases.jsonl`.
 
 Voice needs a browser with Web Speech, such as Chrome, which sends the audio to Google. Without it the same page works by typing.
 
