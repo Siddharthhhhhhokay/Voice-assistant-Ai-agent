@@ -18,7 +18,8 @@ from backend.booking.limits import CLIENT
 from backend.phone import twiml
 from backend.phone.calls import CallRegistry
 from backend.phone.settings import PhoneSettings
-from backend.phone.speech import clean_speech, language_choice, normalize_spoken_id, wants_repeat
+from backend.phone.speech import (KEYPAD_QUESTIONS, clean_speech, keypad_answer, language_choice, normalize_spoken_id,
+                                  spoken_answer, wants_repeat)
 
 log = logging.getLogger("vaiu.phone")
 
@@ -50,6 +51,19 @@ LINES = {
     },
 }
 YES_NO_HINTS = {"en": ["yes", "no", "repeat", "goodbye", "cancel"], "hi": ["हाँ", "नहीं", "दोहराएं", "रद्द", "नमस्ते"]}
+NUMBER_HINTS = {"en": ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "people"],
+                "hi": ["एक", "दो", "तीन", "चार", "पांच", "छह", "सात", "आठ", "नौ", "दस", "लोग"]}
+# Said after the agent's question wherever the keypad also works (the real call on 2026-12-20 ended after "how many people?"
+# failed three times; the recogniser most likely wrote "four" as "for").
+KEYPAD_LINES = {
+    "en": {"party_size": "You can also type the number on your keypad, then press hash.",
+           "restaurant": "Or press its number on your keypad.",
+           "confirm": "Or press 1 for yes, or 2 for no."},
+    "hi": {"party_size": "आप कीपैड पर संख्या दबाकर हैश भी दबा सकते हैं।",
+           "restaurant": "या कीपैड पर उसका नंबर दबाएं।",
+           "confirm": "या हाँ के लिए 1, नहीं के लिए 2 दबाएं।"},
+}
+KEYPAD_LINES["en"]["cancel_confirm"], KEYPAD_LINES["hi"]["cancel_confirm"] = KEYPAD_LINES["en"]["confirm"], KEYPAD_LINES["hi"]["confirm"]
 LANG_PROMPT = [
     ("Welcome to Vaiu. English or Hindi? Say English or Hindi, or press 1 for English or 2 for Hindi.", "en"),
     ("वाइयू में आपका स्वागत है। अंग्रेज़ी या हिंदी? अंग्रेज़ी या हिंदी बोलें, या अंग्रेज़ी के लिए 1, हिंदी के लिए 2 दबाएं।", "hi"),
@@ -159,9 +173,15 @@ class PhoneService:
             return self._language_turn(call, speech, digits)
         if call.booking_id:
             return self._after_booking(call, speech)
+        question = call.snap[0] if call.snap else "start"
+        if digits and question in KEYPAD_QUESTIONS:  # a key press at a question that offers the keypad
+            text = keypad_answer(question, digits, call.lang)
+            if text is None:
+                return self._miss(call, question, silence=False)
+            return self._agent_turn(call, text, first=False)
         if not speech:
-            return self._miss(call, call.snap[0] if call.snap else "start", silence=True)
-        return self._agent_turn(call, normalize_spoken_id(speech), first=False)
+            return self._miss(call, question, silence=True)
+        return self._agent_turn(call, spoken_answer(question, normalize_spoken_id(speech), call.lang), first=False)
 
     # ---------------------------------------------------------------- the parts of a call
     def _language_turn(self, call, speech, digits):
@@ -188,6 +208,8 @@ class PhoneService:
         snap = (key, tuple(sorted((out.get("slots") or {}).items())), repr(out.get("proposal")))
         stuck = call.snap == snap and not first  # the same question again, nothing new understood
         call.snap = snap
+        if key in KEYPAD_LINES[lang]:
+            reply = reply + " " + KEYPAD_LINES[lang][key]
         call.prompt = reply
         if stuck:
             return self._miss(call, key, silence=False)
@@ -231,18 +253,27 @@ class PhoneService:
         says = [self._say(t, lang) for t, lang in LANG_PROMPT]
         if prefix:
             says = [self._say(prefix, "en")] + says
-        return twiml.gather(says, action=self._action(call), language=SAY_LANG["en"], hints="English, Hindi", dtmf=True)
+        return twiml.gather(says, action=self._action(call), language=SAY_LANG["en"], hints="English, Hindi", dtmf=True,
+                            num_digits=1)
 
     def _gather(self, call, text):
+        question = call.snap[0] if call.snap and not call.booking_id else None
+        keys = {}
+        if question in KEYPAD_QUESTIONS:  # party size takes 1-2 digits and #; a restaurant (3 at most per city) or yes / no takes one
+            keys = {"dtmf": True, "num_digits": None if question == "party_size" else 1}
         return twiml.gather(self._says(call.lang, text), action=self._action(call), language=SAY_LANG[call.lang],
-                            hints=self._hints(call.lang))
+                            hints=self._hints(call.lang, question), **keys)
 
     def _id_speech(self, lang, booking_id) -> str:
         return f"{LINES[lang]['id_intro']} {spell(booking_id)}. {LINES[lang]['repeat_offer']}"
 
-    def _hints(self, lang) -> str:
-        """Words the recogniser should expect: the served cities, the restaurant names and the yes / no words."""
-        words = [city_name(lang, c["id"]) for c in self.tools.store.cities()]
+    def _hints(self, lang, question=None) -> str:
+        """Words the recogniser should expect: the served cities, the restaurant names and the yes / no words. The words for the
+        question being asked come first, since the list is cut at MAX_HINTS."""
+        first = {"party_size": NUMBER_HINTS[lang], "restaurant": NUMBER_HINTS[lang][:4], "confirm": YES_NO_HINTS[lang],
+                 "cancel_confirm": YES_NO_HINTS[lang]}.get(question, [])
+        words = list(first)
+        words += [city_name(lang, c["id"]) for c in self.tools.store.cities()]
         words += [r["name"] for r in self.tools.store.search_restaurants(limit=100)]
         words += YES_NO_HINTS[lang]
         out, size = [], 0

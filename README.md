@@ -141,6 +141,8 @@ Twilio turns speech into text (`<Gather input="speech">`) and reads our reply al
 - After booking, the booking ID is read one character at a time ("b, k, 4, 0, 7, ..."); "say repeat" reads it again.
 - To cancel, the caller says the booking ID and calls from the same number the booking was made from, then says yes.
 - Silence or speech that does not help is asked again; after 3 tries on one question the call ends politely with nothing booked.
+- Numbers can also be typed: the party size on the keypad followed by #, the restaurant by its number, and at "Shall I book it?" 1 for yes, 2 for no. Anywhere else a key press is ignored.
+- At "how many people?" and "which one?", a lone word the recogniser often writes in place of a number is read as that number ("for" 4, "to" 2, "tree" 3, "ate" 8, "won" 1), and so is a number word ("two", "दो"). The summary still reads the number back before the yes. Not yet checked on a real call.
 - Twilio retries are safe: a repeated request gets the same answer and does not run the agent again, and a booking can never be made twice.
 
 Settings (environment variables; `.env.example` lists them). **The feature is off unless the first two are set**; then `/twilio/*` returns 404 and the app behaves as before.
