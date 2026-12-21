@@ -59,4 +59,5 @@ Shorter, if five bullets fit better: replace the Groq and fine-tuning bullets wi
 - The 0 of 50 is after reading the 11 flagged cases: all were new safety steps (cancel read-back, choosing a restaurant), not refusals.
 - No speed-up multiple is claimed for MLX: the Mac was under varying load, so the runtime file gives no MLX-against-PyTorch ratio. MLX 8-bit
   took 0.456 s median per sentence in that run.
-- The fine-tuned model alone is weaker than the rules on real phrasing: that is why the rules run first in both modes.
+- On its own the fine-tuned model produced 14 wrong values on the 58 held-out sentences, against 2 to 3 behind the rule guards: that is why
+  the rules run first in both modes.
